@@ -1,0 +1,68 @@
+"""Verify fitted cell notation for the entire catalogue in a real Tk canvas."""
+from pathlib import Path
+import tempfile
+import tkinter as tk
+from unittest.mock import patch
+
+from boustro.editor import Editor
+from boustro.files import DEMOS, EXAMPLES, SHOWCASES
+
+
+def check_fit(ui, context):
+    ui.draw()
+    canvas = ui.canvas
+    ox, oy, right, bottom = canvas.coords("grid_area")
+    assert 0 <= ox < right <= canvas.winfo_width() and 0 <= oy < bottom <= canvas.winfo_height(), context
+    w, h = ui.size()
+    expected = {p for p, node in ui.e.grid.items() if node.op != "empty"}
+    found = set()
+    for item in canvas.find_withtag("score_label"):
+        x, y = canvas.coords(item)
+        cell = int((x - ox) // w), int((y - oy) // h)
+        assert canvas.itemcget(item, "text").strip() not in ("", "…"), (context, cell)
+        found.add(cell)
+    assert found == expected, (context, len(expected - found), len(found - expected))
+    if w < 28 or h < 12:
+        expected_lines = (ui.e.w - 1 if w >= 6 else 0) + (ui.e.h - 1 if h >= 6 else 0)
+        assert len(canvas.find_withtag("grid_division")) == expected_lines, context
+    else:
+        outlined = sum(canvas.itemcget(i, "outline") == "#d9e1e2"
+                       for i in canvas.find_all() if canvas.type(i) == "rectangle")
+        assert outlined == ui.e.w * ui.e.h, context
+
+
+def main():
+    bundled = {EXAMPLES / filename for _, filename in DEMOS}
+    bundled.update(EXAMPLES / "showcases" / filename for _, filename in SHOWCASES)
+    paths = sorted(bundled | set(EXAMPLES.glob("*.json")) | set((EXAMPLES / "showcases").glob("*.json")))
+    with tempfile.TemporaryDirectory() as tmp, patch(
+        "boustro.layout.preference_path", return_value=Path(tmp) / "layout.json"
+    ):
+        root = tk.Tk()
+        ui = Editor(root, paths[0])
+        try:
+            for size in ("1080x640", "800x460"):
+                root.geometry(size)
+                for path in paths:
+                    ui.open_path(path, view=ui.grid_view)
+                    root.update()
+                    ui.fit_view()
+                    root.update_idletasks()
+                    check_fit(ui, (path.name, size, "open"))
+                    # Replay the opening deterministically, including any cell writes.
+                    while ui.e.next_due() is not None and ui.e.next_due() <= 16:
+                        ui.e.advance()
+                    ui.t.audible = 16
+                    check_fit(ui, (path.name, size, "beat 16"))
+                    w, h = ui.size()
+                    ox, oy = ui.origin()
+                    ui.canvas.event_generate("<Button-1>", x=round(ox + (ui.e.w - .5)*w),
+                                             y=round(oy + (ui.e.h - .5)*h))
+                    assert ui.sel == (ui.e.w - 1, ui.e.h - 1), (path.name, size)
+        finally:
+            ui.close()
+    print(f"{len(paths)} scores ({len(bundled)} bundled) passed both window sizes, at opening and beat 16.")
+
+
+if __name__ == "__main__":
+    main()

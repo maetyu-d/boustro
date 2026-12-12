@@ -292,9 +292,9 @@ SynthDef(\dxkGong1, {|t_trig = 1, freq = 100, amp = 1, dr = 1, out = 0, pan = 0|
 		Env(levels: [ 0, 0.3, 1, 0.5, 0], times: [0.15 * dr, 0.15 *dr, 0.45*dr, 0.25*dr]), t_trig,
 		doneAction: 2);
 
-	// Exp curve...
+	// Linear attack from silence; exponential decay between positive levels.
 	ampenv = EnvGen.kr(
-		Env(levels: [ 0, 1, 0.001], times: [0.002, dr - 0.002], curve: \exp), t_trig,
+		Env(levels: [ 0, 1, 0.001], times: [0.002, dr - 0.002], curve: [\lin, \exp]), t_trig,
 		doneAction: 2);
 
 	modsig = Mix.new(SinOsc.ar(modf) * ((idx + idxscaler)*modenv));

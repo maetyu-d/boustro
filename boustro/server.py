@@ -17,14 +17,25 @@ from .instruments import bound_definitions
 
 BLOCK_SIZES = (1, 32)
 DEFAULT_BLOCK_SIZE = 1
+AUTO_LIVE_BLOCK = 0
+LIVE_BLOCK_SIZES = (*BLOCK_SIZES, 64)
 CONTROL_BUSES = 16384
 AUDIO_BUSES = 4096
 
 
-def synth_resources(block_size):
-    require(type(block_size) is int and block_size in BLOCK_SIZES, "Choose a 1- or 32-sample processing block")
-    return ("-z", str(block_size), "-m", "65536", "-w", "256",
+def synth_resources(block_size, *, memory_kib=65536):
+    require(type(block_size) is int and block_size in LIVE_BLOCK_SIZES, "Choose a 1-, 32- or 64-sample processing block")
+    return ("-z", str(block_size), "-m", str(memory_kib), "-w", "256",
             "-c", str(CONTROL_BUSES), "-a", str(AUDIO_BUSES))
+
+
+def live_resources(bindings, block_size=AUTO_LIVE_BLOCK):
+    # These stock graphs contain per-voice resonators or delay networks.
+    heavy = any(b["synthDef"].startswith("galdr") or b["synthDef"] in ("gutterBody", "gutterSynth")
+                for b in bindings.values())
+    if type(block_size) is int and block_size == AUTO_LIVE_BLOCK:
+        block_size = 64 if heavy else DEFAULT_BLOCK_SIZE
+    return synth_resources(block_size, memory_kib=262144 if heavy else 65536)
 
 
 # Older scripts writing their own raw NRT timestamps use the 32-frame clock.
@@ -404,7 +415,7 @@ class VoiceCommands:
 
 
 class Server(VoiceCommands):
-    def __init__(self, bindings, directory, port=57110, managed=False, executable=None, *, block_size=DEFAULT_BLOCK_SIZE):
+    def __init__(self, bindings, directory, port=57110, managed=False, executable=None, *, block_size=AUTO_LIVE_BLOCK):
         self.bindings = bindings
         self.directory = Path(directory)
         self.prepare_ramps()
@@ -435,7 +446,7 @@ class Server(VoiceCommands):
                     self.port = probe.getsockname()[1]
                 command = [
                     binary,
-                    *synth_resources(block_size),
+                    *live_resources(bindings, block_size),
                     "-u",
                     str(self.port),
                     "-B",
@@ -499,7 +510,8 @@ class Server(VoiceCommands):
             probe = self.allocate()
             self.send(message("/s_new", info_synth, probe, 0, group))
             info = self.await_reply("/boustro/timing", probe)
-            self.single_sample = info[2] == 1
+            self.processing_block = int(info[2])
+            self.single_sample = self.processing_block == 1
             self.server_rate = round(info[4])
             if len(reply) >= 3:
                 self.assign_ramp_buses(int(info[3]), int(info[5]), int(info[6]), client, reply[2])

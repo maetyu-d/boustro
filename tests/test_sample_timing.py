@@ -6,7 +6,7 @@ from boustro.core import Engine, ControlChange, RampStart
 from boustro.files import EXAMPLES, load
 from boustro.instruments import binding_timing, controls
 from boustro.render import Score, frame_timetag
-from boustro.server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Transport, bundle, decode, synth_resources
+from boustro.server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Transport, bundle, decode, live_resources, synth_resources
 
 
 class SampleTiming(unittest.TestCase):
@@ -34,6 +34,16 @@ class SampleTiming(unittest.TestCase):
             transport.check_deadline(10, True)
         self.assertEqual(transport.late, 1)
         self.assertAlmostEqual(transport.max_lateness, 0.00025)
+
+    def test_live_defaults_fit_bell_siphon_and_preserve_explicit_precision(self):
+        score = load(EXAMPLES / "showcases/bell-siphon.json")
+        self.assertEqual(live_resources(score.bindings)[:4], ("-z", "64", "-m", "262144"))
+        for name in ("gutterBody", "galdrFrozenChoir"):
+            renamed = {"userAlias": dict(score.bindings[name], id="userAlias")}
+            self.assertEqual(live_resources(renamed)[:2], ("-z", "64"))
+        self.assertEqual(live_resources(score.bindings, 1)[:2], ("-z", "1"))
+        self.assertEqual(live_resources(score.bindings, 32)[:2], ("-z", "32"))
+        self.assertEqual(live_resources({"acid": score.bindings["accent303"]}), synth_resources(1))
 
     def test_private_block_size(self):
         self.assertEqual((DEFAULT_BLOCK_SIZE, BLOCK_SIZES), (1, (1, 32)))

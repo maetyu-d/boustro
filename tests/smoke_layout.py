@@ -6,6 +6,7 @@ import tkinter as tk
 from unittest.mock import patch
 
 from boustro.editor import Editor
+from boustro.files import EXAMPLES
 
 
 def open_grid(size):
@@ -73,5 +74,26 @@ with tempfile.TemporaryDirectory() as tmp, patch(
     assert not layout.path.exists()
     root, ui = open_grid("800x460")
     assert positions(ui.grid_layout) == defaults
+    ui.open_path(EXAMPLES / "showcases/black-tie-optional.json")
+    root.geometry("1080x640")
+    root.update()
+    ui.views.select(ui.grid_view)
+    root.update()
+    ui.fit_view()
+    w, h = ui.size()
+    assert 14 <= w < 28 and h >= 12, (w, h)
+    c = ui.canvas
+    labels = {c.itemcget(i, "text") for i in c.find_withtag("score_label")}
+    assert {"Set", "–", "♪"} <= labels, labels
+    assert len(c.find_withtag("score_label")) == len(ui.e.grid)
+    assert len(c.find_withtag("grid_division")) == ui.e.w + ui.e.h - 2
+    ox, oy = ui.origin()
+    c.event_generate("<Button-1>", x=round(ox + 32.5*w), y=round(oy + 23.5*h))
+    assert ui.sel == (32, 23)
+    ui.scale(2)
+    ui.draw()
+    assert c.find_withtag("score_label") and not c.find_withtag("grid_division")
+    ui.fit_view()
+    assert c.find_withtag("grid_division")
     ui.close()
 print("Grid layout round trip, smaller window, tab switching and menu reset passed")

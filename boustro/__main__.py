@@ -5,7 +5,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 from .files import DEMOS, EXAMPLES, load
-from .server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Transport, Server
+from .server import LIVE_BLOCK_SIZES, AUTO_LIVE_BLOCK, Transport, Server
 
 
 def main():
@@ -27,12 +27,12 @@ def main():
     p.add_argument("--controls", action="store_true", help="include sounding-voice control changes in the trace")
     p.add_argument("--connect", type=int, metavar="PORT")
     p.add_argument("--scsynth")
-    p.add_argument("--block-size", type=int, choices=BLOCK_SIZES,
-                   help=f"private scsynth processing block in samples (default {DEFAULT_BLOCK_SIZE})")
+    p.add_argument("--block-size", type=int, choices=LIVE_BLOCK_SIZES,
+                   help="private scsynth processing block in samples (default: automatic by instrument)")
     a = p.parse_args()
     if a.connect and a.block_size is not None:
         p.error("--block-size applies to a private server")
-    block_size = a.block_size or DEFAULT_BLOCK_SIZE
+    block_size = a.block_size or AUTO_LIVE_BLOCK
     if a.mode == "editor":
         from .editor import launch
 

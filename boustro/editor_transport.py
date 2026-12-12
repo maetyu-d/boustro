@@ -1,4 +1,5 @@
 """Audio scheduling for the desktop editor, independent of Tk's event loop."""
+import sys
 import threading
 
 from .server import Transport
@@ -15,6 +16,9 @@ class EditorTransport(Transport):
     def start(self, count_in=0):
         self.stop_worker()
         self._error = None
+        # Dense live arrangements can spend over 100 ms computing a section boundary.
+        # Timestamp farther ahead on the private server's larger processing block.
+        self.lookahead = 0.4 if getattr(self.server, "processing_block", 0) == 64 else 0.1
         super().start(count_in)
         if self.server:
             self._stop.clear()
@@ -23,6 +27,16 @@ class EditorTransport(Transport):
 
     def _schedule(self):
         try:
+            if sys.platform == "darwin":
+                # This thread sends timestamped audio events. Keep its short bursts
+                # responsive even when the macOS editor window is in the background.
+                try:
+                    import ctypes
+                    set_qos = ctypes.CDLL(None).pthread_set_qos_class_self_np
+                except (ImportError, AttributeError):
+                    pass  # Optional on non-bundled Python builds.
+                else:
+                    set_qos(0x21, 0)  # QOS_CLASS_USER_INTERACTIVE
             while self.playing and not self._stop.is_set():
                 with self.state_lock:
                     super().pump()

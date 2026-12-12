@@ -24,7 +24,7 @@ from .files import (
     snapshot,
     restart,
 )
-from .server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Server
+from .server import AUTO_LIVE_BLOCK, BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Server
 from .editor_transport import EditorTransport
 from .material import transformed
 from .history import EditHistory
@@ -42,7 +42,7 @@ from .audition import Audition, capture_head, phrase_events, vary_phrase
 from .voice_browser import VoiceBrowser
 
 class Editor:
-    def __init__(self, root, path, *, block_size=DEFAULT_BLOCK_SIZE):
+    def __init__(self, root, path, *, block_size=AUTO_LIVE_BLOCK):
         self.root = root
 
         @lru_cache(maxsize=2048)
@@ -199,7 +199,8 @@ class Editor:
         command(audio_menu, "Audition Instrument…", self.audition_instrument)
         audio_menu.add_separator()
         timing_menu = submenu(audio_menu, "Private server block size")
-        for label, size in (("1 sample (precise)", 1), ("32 samples (lower CPU)", 32)):
+        for label, size in (("Automatic (by instrument)", AUTO_LIVE_BLOCK), ("1 sample", 1),
+                            ("32 samples", 32), ("64 samples", 64)):
             timing_menu.add_radiobutton(label=label, value=size, variable=self.block_size,
                                         command=lambda: self.guard(self.change_block_size))
         command(audio_menu, "Start private scsynth", lambda: self.audio(True))
@@ -1442,7 +1443,7 @@ class Editor:
         self.server = Server(self.e.bindings, self.asset_dir, managed=managed, block_size=self.block_size.get())
         self.server.seconds_per_beat = self.t.spb
         self.t.server = self.server
-        self.message.set("Ready · scsynth")
+        self.message.set(f"Ready · scsynth · {self.server.processing_block}-sample blocks")
 
     def change_silent(self):
         if self.silent.get():
@@ -1722,7 +1723,7 @@ class Editor:
             return x, y, x + w, y + h
 
         c.create_rectangle(ox, oy, ox + self.e.w * w, oy + self.e.h * h,
-                           fill="#ffffff", outline="#839698", width=1, tags="grid_area")
+                           fill="#f4f7f8", outline="#839698", width=1, tags="grid_area")
         compact = w < 28 or h < 12
         if compact:
             cells = self.e.grid.keys() | future.keys() | flashes.keys()
@@ -1758,8 +1759,11 @@ class Editor:
         if compact:
             cells |= lit_cells.keys()
         has_flow = False
+        canvas_width, canvas_height = c.winfo_width(), c.winfo_height()
         for p in cells:
             left, t, r, b = box(p)
+            if r <= 0 or b <= 0 or left >= canvas_width or t >= canvas_height:
+                continue
             n = future.get(p, self.e.grid.get(p, EMPTY))
             label, detail, degrees, explicit, arrow = notation(n)
             base = base_instruction(n)
@@ -1767,25 +1771,18 @@ class Editor:
             binding = binding_at(p, explicit) if degrees else None
             colours = pitch_colours(degrees, binding, shift)
             raw = binding and binding["pitch"]["mode"] in ("raw", "variant")
-            flow_cell = show_flows and base.op == "call" and base.args[0] == "flow"
+            flow_cell = base.op == "call" and base.args[0] == "flow"
             has_flow = has_flow or flow_cell
+            pitch_name = None
             if len(colours) == len(degrees) == 1 and binding["pitch"]["mode"] == "midi":
                 degree = degrees[0] + shift
                 if degree.denominator == 1:
-                    label = f"{PITCH_NAMES[WHEEL.index(colours[0])]}{int(degree)//12-1}  {int(degree)}"
+                    pitch_name = f"{PITCH_NAMES[WHEEL.index(colours[0])]}{int(degree)//12-1}"
+                    label = f"{pitch_name}  {int(degree)}"
             elif raw and len(degrees) == 1 and degrees[0] is not None:
                 label = binding["id"]
                 value = format(float(degrees[0]), ".6g")
                 detail = f"{detail} · {value}" if " hits" in detail or "Mask " in detail else value
-            if compact:
-                if n != EMPTY or p in flashes or p in lit_cells:
-                    fill = ("#18756c" if flow_cell else colours[0] if colours else "#454545")
-                    if p in flashes:
-                        fill = part_colour(flashes[p])
-                    if p in lit_cells:
-                        fill = part_colour(lit_cells[p][0])
-                    c.create_rectangle(left, t, max(left + 1, r), max(t + 1, b), fill=fill, outline="")
-                continue
             if colours:
                 fill = colours[0]
             elif flow_cell:
@@ -1800,13 +1797,36 @@ class Editor:
                 fill = "#c7d9ef"
             if p in lit_cells:
                 fill = flow_fill(fill, *lit_cells[p])
+            if compact and p in flashes:
+                fill = part_colour(flashes[p])
             foreground = ink(fill)
-            c.create_rectangle(left, t, r, b, fill=fill, outline="#d9e1e2")
+            c.create_rectangle(left, t, r, b, fill=fill, outline="" if compact else "#d9e1e2")
             if len(colours) > 1:
                 stripe = (w - 2) / len(colours)
                 for j, colour in enumerate(colours):
                     c.create_rectangle(left + 1 + j * stripe, b - 4, left + 1 + (j + 1) * stripe,
                                        b - 1, fill=colour, outline="", tags="pitch_colour")
+            if compact:
+                if label and min(w, h) >= 5:
+                    if degrees:
+                        compact_label = pitch_name or ("↗" if base.args[0] == "emit" else "♪")
+                    elif base.op == "call" and base.args[0] in ("rest", "wait"):
+                        compact_label = "–" if base.args[0] == "rest" else "W"
+                    elif flow_cell:
+                        compact_label = "F"
+                    else:
+                        compact_label = label
+                    size = min(12, int(h * .8), int(w - 1))
+                    if size >= 10 and w >= 14:
+                        text, font = self.fit_label(compact_label, int(w - 3), size, "bold")
+                        if text.endswith("…"):
+                            text = compact_label[0]
+                    else:
+                        text = compact_label[0]
+                        font = ("Helvetica", -size, "bold")
+                    c.create_text((left + r) / 2, (t + b) / 2, text=text, font=font,
+                                  fill=foreground, tags="score_label")
+                continue
             if label:
                 top = t + (13 if p in occupied and h >= 32 else 1)
                 room = b - top - 4
@@ -1832,11 +1852,26 @@ class Editor:
                     outline=part_colour(flashes[p]),
                     width=2,
                 )
+        if compact:
+            # Sparse overviews need boundaries even through runs of empty cells.
+            # Skip subpixel-scale divisions and limit lines to the viewport.
+            if w >= 6:
+                for x in range(max(1, math.ceil(-ox / w)),
+                               min(self.e.w, math.ceil((c.winfo_width() - ox) / w))):
+                    c.create_line(ox + x*w, oy, ox + x*w, oy + self.e.h*h,
+                                  fill="#c4cfd1", tags="grid_division")
+            if h >= 6:
+                for y in range(max(1, math.ceil(-oy / h)),
+                               min(self.e.h, math.ceil((c.winfo_height() - oy) / h))):
+                    c.create_line(ox, oy + y*h, ox + self.e.w*w, oy + y*h,
+                                  fill="#c4cfd1", tags="grid_division")
         for i, p in trail[-64:]:
             if show_flows and stacks.get(i):
                 continue
             left, t, r, b = box(p)
-            c.create_line(left + 5, b - 6, r - 5, b - 6, fill=part_colour(i), width=2)
+            inset = min(5, w / 5)
+            y = b - min(6, h / 5)
+            c.create_line(left + inset, y, r - inset, y, fill=part_colour(i), width=2)
         if show_flows:
             grid = self.e.w, self.e.h
             instruction = future.get(self.sel, self.e.grid.get(self.sel, EMPTY))
@@ -1876,7 +1911,8 @@ class Editor:
                 c.create_text(r - 5, t + 2, text="!", anchor="ne", fill="black")
         for i, p in markers:
             left, t, r, b = box(p)
-            c.create_oval(r - 12, b - 12, r - 6, b - 6, fill=part_colour(i), outline="")
+            dot = min(6, w / 4, h / 4)
+            c.create_oval(r - 2*dot, b - 2*dot, r - dot, b - dot, fill=part_colour(i), outline="")
         rect = self.rect()
         left, t, _, _ = box((rect.x, rect.y))
         c.create_rectangle(
@@ -1943,7 +1979,7 @@ class Editor:
             self.details.yview_moveto(scroll)
 
 
-def launch(path, *, block_size=DEFAULT_BLOCK_SIZE):
+def launch(path, *, block_size=AUTO_LIVE_BLOCK):
     root = tk.Tk()
     Editor(root, path, block_size=block_size)
     root.mainloop()

@@ -46,7 +46,7 @@ To hear what forcing does, start **Back pressure** in Arrangement, then change t
 
 ## Bell Siphon
 
-Open **File → Examples → Bell Siphon** for the refrain version of *Iron Current*. The GutterSynth breath opens with C♯–E–G♯–G♯, then A–G♯–E–C♯ in the same rhythm. Under it the distorted Galdr organ and 303 approach G♯ through G. The transport runs at 88 BPM. At 0:22 the two-step enters at a 176 BPM feel and a solo organ takes up the tune. The sub-bass plays in its gaps. At 2:00, **Glass current** lifts the melody an octave over the choir.
+Open **File → Examples → Bell Siphon** for the refrain version of *Iron Current*. The GutterSynth breath opens with C♯–E–G♯–G♯, then A–G♯–E–C♯ in the same rhythm. Under it the distorted Galdr organ and 303 approach G♯ through G. The transport runs at 88 BPM. At 0:22 the two-step enters at a 176 BPM feel and a solo organ takes up the tune. The sub-bass plays in its gaps. At 2:00, **Glass current** lifts the melody an octave over the choir. This score binds its organ and choir to lean Galdr graphs with the native oscillators, the patch filters and the eight-line reverb. The full factory patches remain available in the instrument browser.
 
 From 3:27, **Press** and **Release** exchange two bars at a time. The third reply takes the refrain up an octave into **Confluence** at 4:00. **Silt** stretches it to twice its length, with a final D over the low C♯. In Grid, select the `bell` and `siphon` playheads to follow the accelerating mallet and slowing 303 through the same eight pitches from world cell (0, 1). Their first Arrangement `cfg` value sets the handoff. [Editable score](examples/showcases/bell-siphon.json)
 
@@ -192,7 +192,7 @@ python3 -m boustro play examples/overlap.json --beats 8
 
 The first command opens the editor with First Steps. Press **Play** to start the private audio server and hear it. Choose **Audio → Silent playback** to inspect the score silently. The second command prints one JSON record per event in the half-open beat window. The third starts a private sound server and closes it after playback.
 
-Install SuperCollider for audio. boustro searches for `scsynth` on PATH and in the standard macOS application bundle. Private playback defaults to one sample per processing block. Use `--block-size 32` to reduce CPU use. The CLI accepts `--scsynth /path/to/scsynth` or `--connect 57110` for an existing local server. On Windows, use `py -3` in place of `python3` and put the SuperCollider installation directory on PATH.
+Install SuperCollider for audio. boustro searches for `scsynth` on PATH and in the standard macOS application bundle. Private playback chooses 64-sample blocks for projects using Galdr or GutterSynth and one sample for other projects. Use `--block-size` to override it. The CLI accepts `--scsynth /path/to/scsynth` or `--connect 57110` for an existing local server. On Windows, use `py -3` in place of `python3` and put the SuperCollider installation directory on PATH.
 
 The compiled stereo fixture is included. To rebuild it with SuperCollider’s language executable, run the following from the repository root.
 
@@ -320,11 +320,11 @@ Projects are sparse, versioned UTF-8 JSON. See the examples for binding fields a
 
 boustro checks each single-definition v2 instrument file against its project mapping before opening the audio device or rendering a WAV. A missing control is reported with the instrument and parameter names. Two revisions with the same internal SynthDef name can play side by side. The browser shows which mapped controls support SynthDef ramps.
 
-Private playback, auditions and WAV exports default to **one sample per processing block**. Notes, ratchet strokes, curved flows, gates and persistent 303 changes use the same output-frame grid. A range export rounds positions against the full song, so cropping preserves the timing of earlier events.
+WAV exports default to **one sample per processing block**. Private playback and auditions automatically choose 64-sample blocks for Galdr or GutterSynth and one sample otherwise. Notes, ratchet strokes, curved flows, gates and persistent 303 changes use the same output-frame grid. A range export rounds positions against the full song, so cropping preserves the timing of earlier events.
 
 The `ramp` command also works sample by sample on ordinary continuous controls in imported SynthDefs. For each active sweep boustro runs a linear envelope in scsynth and maps the sounding voices to it. It matches the bus to the input’s control or audio rate. Notes can join mid-sweep, and a released voice holds its value through the tail. Instruments with their own ramp inputs continue to run their own envelopes. [Control ramps](LANGUAGE.md#control-ramps) · [SuperCollider control mapping](https://doc.sccode.org/Reference/Server-Command-Reference.html#/n_map)
 
-For a demanding Galdr arrangement, choose **Audio → Private server block size → 32 samples (lower CPU)**. Both WAV export dialogs still default to one sample. At 32, updates to existing nodes use the longer control period. All 42 stock voices preserve the sample offset of new notes. Gated stock voices with `i_boustroHold` can time their own releases.
+Use **Audio → Private server block size** to override automatic selection. Both WAV export dialogs still default to one sample. At 32, updates to existing nodes use the longer control period. All 42 stock voices preserve the sample offset of new notes. Gated stock voices with `i_boustroHold` can time their own releases.
 
 When connecting to an existing scsynth, boustro reads its actual processing block size and sample rate. It uses the upper half of its assigned client partitions for ramp buses. If a partition fills, or an older shared server supplies no client partition information, additional ordinary ramps use 1/96-beat updates. The playhead inspector counts those ramps and late host sends. Hardware buffers, late packets and an instrument’s own attack, smoothing or delay can affect when you hear a change. [SuperCollider offline scheduler](https://github.com/supercollider/supercollider/blob/Version-3.14.1/server/scsynth/SC_World.cpp#L588-L645)
 
@@ -343,10 +343,13 @@ python3 -m unittest -q
 python3 scripts/build_macos.py
 python3 -m tests.smoke_macos
 python3 -m tests.smoke_editor
+python3 -m tests.smoke_demo_grids
 python3 tests/smoke_resize.py
 python3 -m tests.smoke_render
 python3 -m tests.smoke_sample_timing
 codesign --verify --deep --strict dist/boustro.app
 ```
+
+For a live dropout check, set the dedicated BlackHole 2ch loopback device to 48 kHz and run `caffeinate -i python3 -m tests.smoke_demo_audio` with a Tk-enabled Python. This keeps the Mac awake between scores until the check finishes. It plays each score to its ending (64 beats for repeating patterns) and measures missing frames, phase discontinuities and late sends. Pass a score filename to check one piece.
 
 Release verification covers local Apple Silicon use. Windows, Intel Mac execution, other audio devices and sample-level real-time accuracy remain unverified.

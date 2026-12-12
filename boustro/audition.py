@@ -4,7 +4,7 @@ import copy
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from .server import DEFAULT_BLOCK_SIZE, Server, beat_seconds
+from .server import AUTO_LIVE_BLOCK, Server, beat_seconds
 
 
 class Audition:
@@ -13,7 +13,7 @@ class Audition:
         self.stop = threading.Event()
         self.future = None
 
-    def start(self, bindings, directory, tempo, events, duration, port=None, *, block_size=DEFAULT_BLOCK_SIZE):
+    def start(self, bindings, directory, tempo, events, duration, port=None, *, block_size=AUTO_LIVE_BLOCK):
         if self.future and not self.future.done():
             raise ValueError("An audition is already playing")
         if self.future:
