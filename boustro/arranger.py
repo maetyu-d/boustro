@@ -10,6 +10,21 @@ from .syntax import bind, parse, require, source
 from .notation import ARROWS, SELECTION, ink, notation, part_colour, short
 
 
+def entry_caption(text):
+    if not text:
+        return ""
+    instr = parse(text)
+    if instr.op == "call" and instr.args[0] == "set":
+        fields = bind(*instr.args)
+        label = " · ".join(f"{k[:1].upper()}{k[1:]} {short(v)}" for k, v in fields.items())
+    elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp")):
+        title, detail = notation(instr)[:2]
+        label = f"{title} · {detail}"
+    else:
+        label = notation(instr)[0] if instr.op == "dir" else source(instr)
+    return label
+
+
 def rows(text):
     for line in text.splitlines():
         if line.strip():
@@ -261,6 +276,22 @@ class ArrangementView(ttk.Frame):
             ),
         )
 
+    def zoom_factor(self):
+        value = self.zoom.get()
+        levels = {"Fit song":1, "2×":2, "4×":4}
+        return levels[value] if value in levels else float(value.rstrip("%")) / 100
+
+    def zoom_at(self, factor, x):
+        if not self.editor.e.song or not hasattr(self,"scale"):
+            return
+        beat = self.chart.canvasx(x) / self.scale
+        percent = round(100 * max(1,min(16,self.zoom_factor()*factor)))
+        self.zoom.set({100:"Fit song",200:"2×",400:"4×"}.get(percent,f"{percent}%"))
+        self.invalidate()
+        self.draw()
+        self.chart.xview_moveto(max(0,beat*self.scale-x) / (self.edges[-1]+1))
+        self.draw()
+
     def scroll_rows(self, *args):
         self.chart.yview(*args)
         self.labels.yview(*args)
@@ -452,9 +483,12 @@ class ArrangementView(ttk.Frame):
         e = self.editor.e
         song = e.song
         parts = e.project["playheads"]
+        graphics = getattr(self.editor,"graphics",None)
+        native = graphics and graphics.active == "song"
         key = (
             id(e),
             self.index,
+            bool(native),
             self.part,
             self.chart.winfo_width(),
             tuple((p["id"], p["instrument"], p["sequence"]) for p in parts),
@@ -483,6 +517,8 @@ class ArrangementView(ttk.Frame):
                     text="Choose Add Section… to start arranging this grid.",
                     anchor="nw",
                 )
+                if native:
+                    graphics.draw_song(self)
                 return
             self.parts = parts
             if self.part not in e.heads:
@@ -495,98 +531,104 @@ class ArrangementView(ttk.Frame):
                 f"{song.names[self.index]} · {length} bars    /    {bars} bars total"
             )
             self.cell_info.set("Double-click to edit · Shift-click to toggle · Gold corner = occurrence override · Edits reset playback")
-            factor = {"Fit song": 1, "2×": 2, "4×": 4}[self.zoom.get()]
+            factor = self.zoom_factor()
             self.scale = max(1, c.winfo_width() - 2) * factor / float(song.end)
             self.edges = [float(v) * self.scale for v in song.starts]
             bottom = 58 + 30 * len(parts)
             c.configure(scrollregion=(0, 0, self.edges[-1] + 1, bottom + 2))
             self.labels.configure(scrollregion=(0, 0, 158, bottom + 2))
-            self.labels.create_text(
-                12, 39, text="Playhead / part", anchor="w", font="TkHeadingFont", fill="#395553"
-            )
-            for j, p in enumerate(parts):
-                y = 58 + j * 30
-                label = p["sequence"] if p["sequence"] != "main" else p["instrument"]
-                self.labels.create_rectangle(5, y + 5, 38, y + 25,
-                                             fill=part_colour(p["id"]), outline="")
-                self.labels.create_text(21, y + 15, text=f"{p['id']}{ARROWS[p['direction']]}", font=("Menlo", -10, "bold"), fill=ink(part_colour(p["id"])))
-                self.labels.create_text(44, y + 15, text=label, anchor="w", width=112, fill="#192f36")
-                self.labels.create_line(0, y + 30, 158, y + 30, fill="#d6ddda")
-            for i, name in enumerate(song.names):
-                x, r = self.edges[i : i + 2]
-                active = i == self.index
-                c.create_rectangle(
-                    x,
-                    0,
-                    r,
-                    58,
-                    fill="#c8e3de" if active else "#eef3f3",
-                    outline="white",
+            if native:
+                if self.part is not None:
+                    name = song.names[self.index]
+                    data = e.project["song"]
+                    k = str(self.part)
+                    override = data["timeline"][self.index].get("overrides",{}).get(k)
+                    on = override["enabled"] if override else self.part in song.scenes[name]
+                    text = override["source"] if override else data.get("entryCells",{}).get(name,{}).get(k,"")
+                    scope = "This occurrence" if override else "Scene"
+                    self.cell_info.set(f"{name} · {e.heads[self.part].sequence} · {scope}    {text or ('Play' if on else 'Off')}")
+            else:
+                self.labels.create_text(
+                    12, 39, text="Playhead / part", anchor="w", font="TkHeadingFont", fill="#395553"
                 )
-                fg = "#193c3a"
-                if r - x >= 32:
-                    c.create_text(
-                        x + 5,
-                        12,
-                        text=str(1 + song.starts[i] / song.meter),
-                        anchor="w",
-                        fill=fg,
-                    )
-                    title, font = self.editor.fit_label(name, int(r-x-8), 13, "bold")
-                    c.create_text(x + 4, 37, text=title, anchor="w", font=font, fill=fg)
                 for j, p in enumerate(parts):
                     y = 58 + j * 30
-                    override = e.project["song"]["timeline"][i].get("overrides", {}).get(str(p["id"]))
-                    on = override["enabled"] if override else p["id"] in song.scenes[name]
+                    label = p["sequence"] if p["sequence"] != "main" else p["instrument"]
+                    self.labels.create_rectangle(5, y + 5, 38, y + 25,
+                                                 fill=part_colour(p["id"]), outline="")
+                    self.labels.create_text(21, y + 15, text=f"{p['id']}{ARROWS[p['direction']]}", font=("Menlo", -10, "bold"), fill=ink(part_colour(p["id"])))
+                    self.labels.create_text(44, y + 15, text=label, anchor="w", width=112, fill="#192f36")
+                    self.labels.create_line(0, y + 30, 158, y + 30, fill="#d6ddda")
+                for i, name in enumerate(song.names):
+                    x, r = self.edges[i : i + 2]
+                    active = i == self.index
                     c.create_rectangle(
                         x,
-                        y,
+                        0,
                         r,
-                        y + 30,
-                        fill="#f0f6f3" if active else "white",
-                        outline="#dbe2de",
+                        58,
+                        fill="#c8e3de" if active else "#eef3f3",
+                        outline="white",
                     )
-                    if on:
-                        c.create_rectangle(
-                            x + 1,
-                            y + 5,
-                            max(x + 2, r - 1),
-                            y + 25,
-                            fill=part_colour(p["id"]),
-                            outline="",
+                    fg = "#193c3a"
+                    if r - x >= 32:
+                        c.create_text(
+                            x + 5,
+                            12,
+                            text=str(1 + song.starts[i] / song.meter),
+                            anchor="w",
+                            fill=fg,
                         )
-                    text = e.project["song"].get("entryCells", {}).get(name, {}).get(str(p["id"]), "")
-                    if override:
-                        text = override["source"]
-                        corner = min(9, r - x)
-                        c.create_polygon(r-corner, y+1, r-1, y+1, r-1, y+corner,
-                                         fill="#e5a21e", outline="#745418", tags="occurrence_override")
-                    if text and r - x >= 20:
-                        instr = parse(text)
-                        if instr.op == "call" and instr.args[0] == "set":
-                            fields = bind(*instr.args)
-                            label = " · ".join(f"{k[:1].upper()}{k[1:]} {short(v)}" for k, v in fields.items())
-                        elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp")):
-                            title, detail = notation(instr)[:2]
-                            label = f"{title} · {detail}"
-                        else:
-                            label = notation(instr)[0] if instr.op == "dir" else source(instr)
-                        summary, font = self.editor.fit_label(label, int(r-x-10), 12, "normal")
-                        c.create_text(x + 4, y + 15, anchor="w", font=font, text=summary,
-                                      fill=ink(part_colour(p["id"])) if on else "#172e35", tags="entry_summary")
-                    if active and self.part == p["id"]:
-                        scope = "This occurrence" if override else "Scene"
-                        self.cell_info.set(f"{name} · {p['sequence']} · {scope}    "
-                                           + (text or ("Play" if on else "Off")))
-                        c.create_rectangle(x + 1, y + 1, r - 1, y + 29,
-                                           outline=SELECTION, width=2)
-                if active:
-                    c.create_line(x, 56, r, 56, fill=SELECTION, width=3)
-            self.cursor = c.create_line(0, 0, 0, bottom, fill="#c73c3c", width=2)
+                        title, font = self.editor.fit_label(name, int(r-x-8), 13, "bold")
+                        c.create_text(x + 4, 37, text=title, anchor="w", font=font, fill=fg)
+                    for j, p in enumerate(parts):
+                        y = 58 + j * 30
+                        override = e.project["song"]["timeline"][i].get("overrides", {}).get(str(p["id"]))
+                        on = override["enabled"] if override else p["id"] in song.scenes[name]
+                        c.create_rectangle(
+                            x,
+                            y,
+                            r,
+                            y + 30,
+                            fill="#f0f6f3" if active else "white",
+                            outline="#dbe2de",
+                        )
+                        if on:
+                            c.create_rectangle(
+                                x + 1,
+                                y + 5,
+                                max(x + 2, r - 1),
+                                y + 25,
+                                fill=part_colour(p["id"]),
+                                outline="",
+                            )
+                        text = e.project["song"].get("entryCells", {}).get(name, {}).get(str(p["id"]), "")
+                        if override:
+                            text = override["source"]
+                            corner = min(9, r - x)
+                            c.create_polygon(r-corner, y+1, r-1, y+1, r-1, y+corner,
+                                             fill="#e5a21e", outline="#745418", tags="occurrence_override")
+                        if text and r - x >= 20:
+                            label = entry_caption(text)
+                            summary, font = self.editor.fit_label(label, int(r-x-10), 12, "normal")
+                            c.create_text(x + 4, y + 15, anchor="w", font=font, text=summary,
+                                          fill=ink(part_colour(p["id"])) if on else "#172e35", tags="entry_summary")
+                        if active and self.part == p["id"]:
+                            scope = "This occurrence" if override else "Scene"
+                            self.cell_info.set(f"{name} · {p['sequence']} · {scope}    "
+                                               + (text or ("Play" if on else "Off")))
+                            c.create_rectangle(x + 1, y + 1, r - 1, y + 29,
+                                               outline=SELECTION, width=2)
+                    if active:
+                        c.create_line(x, 56, r, 56, fill=SELECTION, width=3)
+                self.cursor = c.create_line(0, 0, 0, bottom, fill="#c73c3c", width=2)
         if song:
             x = min(float(song.end), self.editor.t.audible) * self.scale
-            self.chart.coords(self.cursor, x, 0, x, 58 + 30 * len(parts))
+            if not native:
+                self.chart.coords(self.cursor, x, 0, x, 58 + 30 * len(parts))
             if self.follow.get() and self.editor.t.playing:
                 left = self.chart.canvasx(0)
                 if x < left or x > left + self.chart.winfo_width() - 2:
                     self.chart.xview_moveto(x / self.edges[-1])
+        if native:
+            graphics.draw_song(self)

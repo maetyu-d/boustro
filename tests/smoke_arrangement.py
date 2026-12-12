@@ -62,8 +62,14 @@ def main():
         assert ui.t.playing and ui.t.count_length == 0
         assert ui.t.audible == ui.e.song.starts[second]
         ui.pause()
+        def overrides():
+            if ui.graphics:
+                return any(cell["override"] for section in ui.graphics.song.property("sections")
+                           for cell in section["cells"])
+            return view.chart.find_withtag("occurrence_override")
+
         view.part = 8
-        assert view.chart.find_withtag("occurrence_override")
+        assert overrides()
         def operate(command):
             dialog, = (child for child in view.winfo_children() if isinstance(child, EntryCellDialog))
             try:
@@ -74,7 +80,7 @@ def main():
 
         root.after(80, lambda: operate(lambda dialog: dialog.revert()))
         view.edit_cell()
-        assert not view.chart.find_withtag("occurrence_override")
+        assert not overrides()
 
         def set_override(dialog):
             dialog.scope.set("occurrence")
@@ -85,7 +91,7 @@ def main():
 
         root.after(80, lambda: operate(set_override))
         view.edit_cell()
-        assert view.chart.find_withtag("occurrence_override")
+        assert overrides()
         assert "overrides" not in ui.e.project["song"]["timeline"][first]
         view.select(first)
         view.duplicate()

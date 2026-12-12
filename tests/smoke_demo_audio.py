@@ -33,7 +33,7 @@ def catalogue():
     return scores
 
 
-def check(path, monitor, exercise_grid=False):
+def check(path, monitor, exercise_grid=False, switch_views=False):
     root = tk.Tk()
     ui = Editor(root, path)
     if exercise_grid:
@@ -76,6 +76,9 @@ def check(path, monitor, exercise_grid=False):
                 else:
                     ui.scale(1.5)
                     ui.draw()
+                if switch_views:
+                    tab = (ui.grid_view,ui.arrangement,ui.flows)[(changes//3)%3]
+                    ui.views.select(tab)
                 changes += 1
                 next_change = time.monotonic() + 1
             if not ui.e.song:
@@ -116,6 +119,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scores", nargs="*", help="Filename, e.g. false-landing.json")
     parser.add_argument("--exercise-grid", action="store_true", help="Resize the score pane and alternate zoom and Fit during playback")
+    parser.add_argument("--switch-views", action="store_true", help="Cycle Grid, Arrangement and Flows while resizing during playback")
     args = parser.parse_args()
     available = {p.name: p for p in catalogue()}
     unknown = set(args.scores) - available.keys()
@@ -128,7 +132,7 @@ def main():
                         "-framework", "CoreFoundation", "-o", str(monitor)], check=True)
         for name in args.scores or available:
             try:
-                result = check(available[name], monitor, args.exercise_grid)
+                result = check(available[name], monitor, args.exercise_grid or args.switch_views, args.switch_views)
             except Exception as error:
                 result = dict(score=name, passed=False, error=str(error))
             print(json.dumps(result), flush=True)

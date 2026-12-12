@@ -1,5 +1,6 @@
 """Verify fitted cell notation for the entire catalogue in a real Tk canvas."""
 from pathlib import Path
+import time
 import tempfile
 import tkinter as tk
 from unittest.mock import patch
@@ -11,6 +12,29 @@ from boustro.files import DEMOS, EXAMPLES, SHOWCASES
 def check_fit(ui, context):
     ui.draw()
     canvas = ui.canvas
+    if ui.graphics:
+        root = ui.graphics.grid
+        assert root.property("zoom")==1 and root.property("cols")==ui.e.w and root.property("rows")==ui.e.h, context
+        ui.root.lift()
+        end=time.monotonic()+2
+        while not ui.graphics.views["grid"].isExposed() and time.monotonic()<end:
+            ui.root.update()
+            ui.graphics.pump()
+            time.sleep(.003)
+        view=ui.graphics.views["grid"]
+        assert view.isVisible() and view.width()>0 and view.height()>0, (context,ui.graphics.active,view.geometry())
+        assert not view.grabWindow().isNull(), context
+        def children(item):
+            for child in item.childItems():
+                yield child
+                yield from children(child)
+        tiles=[item for item in children(root) if item.metaObject().indexOfProperty("filled")>=0]
+        expected={x+y*ui.e.w for (x,y),node in ui.e.grid.items() if node.op!="empty"}
+        assert {t.property("idx") for t in tiles if t.property("filled")}==expected, context
+        for tile in tiles:
+            if tile.property("filled"):
+                assert tile.property("caption") and tile.property("mark"), (context,tile.property("idx"))
+        return
     ox, oy, right, bottom = canvas.coords("grid_area")
     assert 0 <= ox < right <= canvas.winfo_width() and 0 <= oy < bottom <= canvas.winfo_height(), context
     w, h = ui.size()
@@ -56,8 +80,12 @@ def main():
                     check_fit(ui, (path.name, size, "beat 16"))
                     w, h = ui.size()
                     ox, oy = ui.origin()
-                    ui.canvas.event_generate("<Button-1>", x=round(ox + (ui.e.w - .5)*w),
-                                             y=round(oy + (ui.e.h - .5)*h))
+                    if ui.graphics:
+                        ui.graphics.cell(ui.e.w-1,ui.e.h-1,False)
+                        ui.graphics.pump()
+                    else:
+                        ui.canvas.event_generate("<Button-1>", x=round(ox + (ui.e.w - .5)*w),
+                                                 y=round(oy + (ui.e.h - .5)*h))
                     assert ui.sel == (ui.e.w - 1, ui.e.h - 1), (path.name, size)
         finally:
             ui.close()

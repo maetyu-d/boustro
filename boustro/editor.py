@@ -455,7 +455,17 @@ class Editor:
         root.protocol("WM_DELETE_WINDOW", self.close)
         if root.tk.call("tk", "windowingsystem") == "aqua":
             root.createcommand("tk::mac::Quit", self.close)
+        self.graphics = None
         self.install(self.e)
+        if mac:
+            try:
+                from .graphics.native import Graphics
+            except ModuleNotFoundError as exc:
+                if exc.name != "PySide6":
+                    raise
+            else:
+                root.update_idletasks()
+                self.graphics = Graphics(self)
         root.bind(f"<{modifier}-1>", lambda _: self.views.select(self.grid_view))
         root.bind(f"<{modifier}-2>", lambda _: self.arrange_song())
         root.bind(f"<{modifier}-3>", lambda _: self.views.select(self.flows))
@@ -612,16 +622,24 @@ class Editor:
         )
 
     def fit_view(self):
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.fit()
         self.fit_grid = True
         self.draw()
 
     def scale(self, f):
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.zoomCentre(f)
+            return
         self.fit_grid = False
         old = self.zoom
         self.zoom = min(max(3, old), max(min(old, 0.02), old * f))
         self.scroll = [v * self.zoom / old for v in self.scroll]
 
     def scroll_by(self, x, y):
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.scroll(x,y)
+            return
         self.fit_grid = False
         w, h = self.size()
         self.scroll = [max(0, self.scroll[0] + x * w), max(0, self.scroll[1] + y * h)]
@@ -844,6 +862,8 @@ class Editor:
         self.place(m, prior_work=draft.work)
 
     def change_view(self, event=None):
+        if getattr(self,"graphics",None):
+            self.graphics.place()
         if self.views.select() == str(self.arrangement):
             self.arrangement.invalidate()
             self.arrangement.draw()
@@ -1100,6 +1120,8 @@ class Editor:
             min(region.x * w, max(0, self.e.w * w - self.canvas.winfo_width())),
             min(region.y * h, max(0, self.e.h * h - self.canvas.winfo_height())),
         ]
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.follow(*origin)
         self.canvas.focus_set()
         self.message.set(f"Selected {name} · {region.w} × {region.h} cells")
 
@@ -1673,6 +1695,8 @@ class Editor:
         finally:
             self.exporter.close()
             self.audition.close()
+            if self.graphics:
+                self.graphics.close()
             self.root.destroy()
 
     def tick(self):
@@ -1691,6 +1715,8 @@ class Editor:
                     self.message.set(str(exc))
             self.release_exited_audio()
             self.t.pump()
+            if self.graphics:
+                self.graphics.pump()
             if self.views.select() == str(self.arrangement):
                 self.update_beat_display()
                 self.arrangement.draw()
@@ -1757,7 +1783,6 @@ class Editor:
             return
         self.last_draw = state
         self.grid_caption.configure(text=f"Score grid   ·   {self.e.w} × {self.e.h}")
-        c.delete("all")
         w, h = self.size()
         sx, sy = self.scroll
         audible = self.t.audible
@@ -1793,6 +1818,11 @@ class Editor:
             self.e.heads.get(int(self.selected.get())) if self.selected.get() else None
         )
         stacks, flow_trails = self.audible_routes(traces) if show_flows else ({}, {})
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.draw_grid(traces, future, positions)
+            self.draw_inspector(head, directions, traces, audible, stacks)
+            return
+        c.delete("all")
         if not self.fit_grid and self.follow.get() and head and head.id in positions:
             x, y = positions[head.id]
             sx = max(0, x * w - c.winfo_width() / 2)
@@ -2012,6 +2042,9 @@ class Editor:
         c.create_rectangle(
             left + 1, t + 1, left + w * rect.w - 1, t + h * rect.h - 1, width=2, outline=SELECTION
         )
+        self.draw_inspector(head, directions, traces, audible, stacks)
+
+    def draw_inspector(self, head, directions, traces, audible, stacks):
         if (
             self.e.grid.get(self.sel, EMPTY) != self.displayed
             and not self.input.edit_modified()

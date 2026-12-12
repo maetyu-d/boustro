@@ -329,7 +329,8 @@ def main():
             assert ui.phrase is original
             assert ui.e is melody
             ui.draw()
-            assert ui.canvas.find_all() and ui.server is None
+            assert ui.server is None
+            assert ui.graphics.grid.property("cols")==ui.e.w if ui.graphics and ui.graphics.active=="grid" else ui.canvas.find_all()
         print(
             "Packaged resize menus passed: expand, protect draft and code, shrink, save and reopen."
         )

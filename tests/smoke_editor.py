@@ -83,7 +83,7 @@ def exercise():
         ui.edit_menu.invoke("Undo Grid Edit")
         assert not ui.e.edits
         ui.pause()
-        ui.scale(0.5)
+        ui.scale(1.5 if ui.graphics else 0.5)
         ox, oy = ui.origin()
         w, h = ui.size()
         ui.select(SimpleNamespace(x=ox + w / 2, y=oy + h / 2), False)
@@ -94,9 +94,10 @@ def exercise():
         ui.paste()
         ui.follow.set(True)
         ui.draw()
-        assert not ui.fit_grid
+        assert ui.graphics.grid.property("zoom")>1 if ui.graphics else not ui.fit_grid
         ui.fit_view()
-        assert ui.fit_grid and ui.size() == size and ui.canvas.find_withtag("grid_area")
+        assert ui.fit_grid and ui.size() == size
+        assert ui.graphics.grid.property("zoom")==1 if ui.graphics else ui.canvas.find_withtag("grid_area")
     except Exception as e:
         errors.append(e)
     finally:

@@ -76,6 +76,8 @@ def build(work, python, supercollider):
     for library in ("libpython3.12.dylib", "libtcl9.0.dylib", "libtcl9tk9.0.dylib"):
         shutil.copy2(lib / library, frameworks / library)
     shutil.copytree(ROOT / "boustro", resources / "boustro", ignore=IGNORE)
+    from qt_runtime import install
+    install(resources, ROOT / "build/quick-wheels")
     copy_examples(resources / "examples")
     shutil.copy2(ROOT / "README.md", resources)
     shutil.copy2(ROOT / "LANGUAGE.md", resources)
@@ -140,7 +142,7 @@ def build(work, python, supercollider):
         CFBundleIconFile="boustro.icns",
         CFBundleShortVersionString="0.1.1",
         CFBundleVersion="2",
-        LSMinimumSystemVersion="11.0",
+        LSMinimumSystemVersion="12.0",
         NSHighResolutionCapable=True,
     )
     with (contents / "Info.plist").open("wb") as stream:

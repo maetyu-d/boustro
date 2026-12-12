@@ -4,7 +4,7 @@ boustro plays a grid of instructions. Arrows route playheads, notes and waits ad
 
 ## Standalone macOS app
 
-Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of ten demos. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
+Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, Qt Quick with the Metal renderer, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of ten demos. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
 
 This local build targets Apple Silicon and uses an ad-hoc signature. Public Developer ID signing and notarization require separate release credentials.
 
@@ -13,9 +13,12 @@ This local build targets Apple Silicon and uses an ad-hoc signature. Public Deve
 On an Apple Silicon Mac with Xcode Command Line Tools, run the following from this directory.
 
 ```sh
+python3 -m pip download --only-binary=:all: --platform macosx_12_0_arm64 --python-version 312 --dest build/quick-wheels PySide6-Essentials==6.8.3
 python3 scripts/build_macos.py
 python3 -m tests.smoke_macos
 ```
+
+The standalone app requires an Apple Silicon Mac running macOS 12 or later. In Grid, use the scroll wheel or pinch to zoom under the pointer. Shift-click or drag to select a rectangle. In Arrangement, section widths follow their lengths, row badges use the Grid playhead colours, amber corners mark occurrence overrides, and the peach line shows playback. Pinch or Command-scroll to zoom around a beat. Double-click a part cell to edit its program or shift-click to toggle it.
 
 The builder uses the local Codex runtime by default. For another build environment, supply `--python-prefix /path/to/prefix` for an arm64 relocatable CPython 3.12 install-only distribution with Tcl/Tk 9.0, and `--supercollider /path/to/SuperCollider.app` for SuperCollider 3.14.1. These are build-time inputs. The smoke test opens a relocated copy through Launch Services, checks the example trace, and observes actual synth creation and release on the private bundled server.
 
