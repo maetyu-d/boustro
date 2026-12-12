@@ -1,3 +1,4 @@
+import re
 import math
 import shutil
 import heapq
@@ -9,7 +10,7 @@ from tkinter.scrolledtext import ScrolledText
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog, messagebox
 from pathlib import Path
-from .core import DIR, Engine, EMPTY, F, source, parse
+from .core import DIR, Engine, EMPTY, F, source, parse, positive, ramp_control, ramp_level
 from .files import (
     DEMOS,
     EXAMPLES,
@@ -33,11 +34,11 @@ from .panels import Panel
 from .layout import GridLayout
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
 from .flow_monitor import FlowMonitor
-from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, part_colour, pitch_colours, written_interval
+from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, overview_label, part_colour, pitch_paper, pitch_colours, written_interval
 from .arranger import ArrangementView, SongDialog
 from .dialogs import fields, show_phrase_events
 from .render import Exporter
-from .instruments import standard_banks
+from .instruments import controls, standard_banks
 from .audition import Audition, capture_head, phrase_events, vary_phrase
 from .voice_browser import VoiceBrowser
 
@@ -97,17 +98,22 @@ class Editor:
 
         file_menu = submenu(menu, "File")
         command(file_menu, "New Project", self.new)
-        examples_menu = submenu(file_menu, "Examples")
-        for number, (title, filename) in enumerate(DEMOS, start=1):
-            command(examples_menu, f"{number:02d}  {title}",
-                    lambda path=EXAMPLES / filename: self.open_path(path))
-        examples_menu.add_separator()
-        for title, filename in SHOWCASES:
-            command(examples_menu, title, lambda name=filename: self.open_path(
-                EXAMPLES / "showcases" / name, view=self.flows if name == "compass-rose.json" else None))
-        file_menu.add_separator()
         command(file_menu, "Open…", self.open)
         command(file_menu, "Open Project Folder…", self.open_folder)
+        examples_menu = submenu(file_menu, "Examples")
+        lessons = submenu(examples_menu, "Guided demos")
+        for number, (title, filename) in enumerate(DEMOS, start=1):
+            command(lessons, f"{number:02d}  {title}", lambda path=EXAMPLES / filename: self.open_path(path))
+        studies = submenu(examples_menu, "Flow studies")
+        pieces = submenu(examples_menu, "Full pieces")
+        flow_studies = {"timed-flows.json", "compass-rose.json", "borrowed-seconds.json"}
+        for title, filename in SHOWCASES:
+            if filename in flow_studies:
+                command(studies, title, lambda name=filename: self.open_path(
+                    EXAMPLES / "showcases" / name, view=self.flows if name == "compass-rose.json" else None))
+        for title, filename in sorted(SHOWCASES):
+            if filename not in flow_studies:
+                command(pieces, title, lambda name=filename: self.open_path(EXAMPLES / "showcases" / name))
         file_menu.add_separator()
         command(file_menu, "Save", self.save)
         command(file_menu, "Save As…", self.save_as)
@@ -139,15 +145,7 @@ class Editor:
             ),
         )
 
-        view_menu = submenu(menu, "View")
-        command(view_menu, "Grid", lambda: self.views.select(self.grid_view))
-        command(view_menu, "Arrangement", self.arrange_song)
-        command(view_menu, "Flows", lambda: self.views.select(self.flows))
-        view_menu.add_separator()
-        command(view_menu, "Reset Grid Layout", lambda: self.grid_layout.reset())
-
         score_menu = submenu(menu, "Score")
-        command(score_menu, "Song Arranger…", self.arrange_song)
         command(score_menu, "Set Tempo…", self.tempo)
         command(score_menu, "Resize Grid…", self.resize_grid)
         score_menu.add_separator()
@@ -191,36 +189,50 @@ class Editor:
         command(phrase_menu, "Save Captured Phrase as Project…", self.save_phrase)
         command(phrase_menu, "Export Captured Phrase as WAV…", self.export_phrase_wav)
 
-        audio_menu = submenu(menu, "Audio")
+        instruments = submenu(menu, "Instruments")
+        command(instruments, "Browse and Audition…", self.audition_instrument)
+        command(instruments, "Import SynthDefs…", self.import_instrument)
+        instruments.add_separator()
         for family, bank in standard_banks(EXAMPLES).items():
-            command(audio_menu, f"Add {family} Instrument…",
-                    lambda group=bank, title=family: self.add_bank_instrument(group, title))
-        command(audio_menu, "Import SynthDefs…", self.import_instrument)
-        command(audio_menu, "Audition Instrument…", self.audition_instrument)
-        audio_menu.add_separator()
-        timing_menu = submenu(audio_menu, "Private server block size")
+            presets = submenu(instruments, f"{family} presets")
+            for key in sorted(bank, key=str.casefold):
+                title = key
+                if family == "Galdr":
+                    title = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", key[len("galdr"):]) or "Init"
+                command(presets, title, lambda group=family, name=key: VoiceBrowser(self, preset=(group, name)))
+
+        playback = submenu(menu, "Playback")
+        command(playback, "Play", self.play)
+        command(playback, "Pause", self.pause)
+        command(playback, "Stop", self.stop)
+        command(playback, "All Sound Off", self.all_sound_off)
+        playback.entryconfigure("All Sound Off", accelerator="Esc")
+        playback.add_separator()
+        playback.add_checkbutton(label="One-bar count-in", variable=self.count_in)
+        playback.add_checkbutton(label="Silent playback", variable=self.silent,
+                                 command=lambda: self.guard(self.change_silent))
+        playback.add_separator()
+        command(playback, "Restart on Current Grid", lambda: self.reset(False))
+        command(playback, "Restore Authored Grid", lambda: self.reset(True))
+        playback.add_separator()
+        server_menu = submenu(playback, "Audio server")
+        command(server_menu, "Start private scsynth", lambda: self.audio(True))
+        command(server_menu, "Connect to localhost", lambda: self.audio(False))
+        command(server_menu, "Disconnect", self.disconnect)
+        server_menu.add_separator()
+        timing_menu = submenu(server_menu, "Private server block size")
         for label, size in (("Automatic (by instrument)", AUTO_LIVE_BLOCK), ("1 sample", 1),
                             ("32 samples", 32), ("64 samples", 64)):
             timing_menu.add_radiobutton(label=label, value=size, variable=self.block_size,
                                         command=lambda: self.guard(self.change_block_size))
-        command(audio_menu, "Start private scsynth", lambda: self.audio(True))
-        command(audio_menu, "Connect to localhost", lambda: self.audio(False))
-        command(audio_menu, "Disconnect", self.disconnect)
-        audio_menu.add_separator()
 
-        audio_menu.add_checkbutton(label="One-bar count-in", variable=self.count_in)
-        audio_menu.add_checkbutton(
-            label="Silent playback",
-            variable=self.silent,
-            command=lambda: self.guard(self.change_silent),
-        )
-        transport_menu = submenu(menu, "Transport")
-        command(transport_menu, "Play", self.play)
-        command(transport_menu, "Pause", self.pause)
-        command(transport_menu, "Stop", self.stop)
-        transport_menu.add_separator()
-        command(transport_menu, "Restart on Current Grid", lambda: self.reset(False))
-        command(transport_menu, "Restore Authored Grid", lambda: self.reset(True))
+        view_menu = submenu(menu, "View")
+        command(view_menu, "Grid", lambda: self.views.select(self.grid_view))
+        command(view_menu, "Arrangement", self.arrange_song)
+        command(view_menu, "Flows", lambda: self.views.select(self.flows))
+        view_menu.add_separator()
+        command(view_menu, "Reset Grid Layout", lambda: self.grid_layout.reset())
+
         bar = ttk.Frame(root, padding=(8, 5))
         bar.pack(fill="x")
         for label, fn in [
@@ -237,7 +249,7 @@ class Editor:
                 width=len(label),
                 command=lambda f=fn: self.guard(f),
             ).pack(side="left")
-        ttk.Label(bar, textvariable=self.beat, font="TkHeadingFont").pack(side="right", padx=8)
+        ttk.Label(bar, textvariable=self.beat, font="TkHeadingFont", anchor="w", width=45).pack(side="right", padx=8, fill="x", expand=True)
         ttk.Separator(root).pack(fill="x")
         # Reserve the status line before the expanding notebook claims the window.
         ttk.Label(root, padding=(9, 3), textvariable=self.message, anchor="w").pack(side="bottom", fill="x")
@@ -291,29 +303,43 @@ class Editor:
         template_button.pack(anchor="w", pady=(0, 4))
         templates = tk.Menu(template_button, tearoff=False)
         template_button.configure(menu=templates)
+        def template(group, title, instruction):
+            command(group, title, lambda: self.use_template(instruction))
+
+        group = submenu(templates, "Notes and rhythm")
         for title, instruction in (
             ("Note", "note(0, step: 1/4)"),
-            ("Ratchet", "note(0, step: 1/4, hits: 3)"),
-            ("Rhythmic mask", "mask([1, 0, 1, 1], { note(0, step: 1/4) }, rotate: 0)"),
-            ("Flow-step melody", "note([0, 2, 4, 2][flowStep % 4], amp: 0.1 + 0.1 * flowProgress)"),
+            ("Rest", "rest(1/4)"),
             ("Chord", "note([0, 2, 4])"),
             ("Transposed note", "transpose(7, { note(0, step: 1/4) })"),
+            ("Ratchet", "note(0, step: 1/4, hits: 3)"),
+            ("Rhythmic mask", "mask([1, 0, 1, 1], { note(0, step: 1/4) }, rotate: 0)"),
             ("Emit", "emit(0)"),
-            ("Rest", "rest(1/4)"),
+        ):
+            template(group, title, instruction)
+        group = submenu(templates, "Control and state")
+        for title, instruction in (
             ("Set defaults", "set(step: 1/4, hold: 1/8)"),
             ("Ramp a control", r"ramp(\cutoff, to: 3200, beats: 8)"),
             ("Local variable", "pitch = (t * 3) % 7"),
+        ):
+            template(group, title, instruction)
+        group = submenu(templates, "Routing")
+        for title, instruction in (
             ("Branch", r"branch(t % 8 == 0, \down, \right)"),
             ("Stop", "stop()"),
-            ("Empty cell", ""),
+            ("Flow-step melody", "note([0, 2, 4, 2][flowStep % 4], amp: 0.1 + 0.1 * flowProgress)"),
         ):
-            templates.add_command(label=title, command=lambda s=instruction: self.use_template(s))
-        templates.add_separator()
-        for title, curve in (("Timed flow", None), ("Accelerating flow", "accelerate")):
-            headings = submenu(templates, title)
+            template(group, title, instruction)
+        group.add_separator()
+        for title, curve in (("Timed flow", None), ("Accelerating flow", "accelerate"),
+                             ("Decelerating flow", "decelerate")):
+            headings = submenu(group, title)
             for direction, arrow in ARROWS.items():
-                headings.add_command(label=f"{arrow}  {direction.title()}",
-                                     command=lambda d=direction, c=curve: self.use_flow_template(d, c))
+                command(headings, f"{arrow}  {direction.title()}",
+                        lambda d=direction, c=curve: self.use_flow_template(d, c))
+        templates.add_separator()
+        template(templates, "Empty cell", "")
         self.input = tk.Text(
             cell.body, height=4, wrap="char", font=("Menlo", 12), padx=7, pady=6,
             undo=True, foreground="#203642", background="#fafcfd", insertbackground="#203642",
@@ -347,6 +373,20 @@ class Editor:
         self.picker.pack(side="left")
         self.head_name = ttk.Label(head_row)
         self.head_name.pack(side="left", padx=5)
+        control_row = ttk.Frame(playhead.body)
+        control_row.pack(fill="x", pady=(4, 0))
+        self.control_name = tk.StringVar()
+        self.control_picker = ttk.Combobox(control_row, textvariable=self.control_name,
+                                          state="readonly", width=9)
+        self.control_picker.pack(side="left", fill="x", expand=True)
+        self.control_picker.bind("<<ComboboxSelected>>", lambda _: self.update_control_actions())
+        self.control_set = ttk.Button(control_row, text="Set…", width=4,
+                                     command=lambda: self.guard(lambda: self.control_draft(False)))
+        self.control_ramp = ttk.Button(control_row, text="Ramp…", width=5,
+                                      command=lambda: self.guard(lambda: self.control_draft(True)))
+        for button in (self.control_set, self.control_ramp):
+            button.pack(side="left")
+        self.control_binding = None
         self.details = ScrolledText(
             playhead.body,
             wrap="word",
@@ -645,6 +685,64 @@ class Editor:
                     return "break"
         self.guard(lambda: self.reverse(redo))
         return "break"
+
+    def show_controls(self, binding):
+        if self.control_binding is binding and binding is not None:
+            return
+        self.control_binding = binding
+        names = sorted(binding.get("controls", {})) if binding else []
+        self.control_picker.configure(values=names)
+        if self.control_name.get() not in names:
+            self.control_name.set(names[0] if names else "")
+        self.update_control_actions()
+
+    def update_control_actions(self):
+        key = self.control_name.get()
+        self.control_set.state(["!disabled" if key else "disabled"])
+        try:
+            if not key:
+                raise ValueError()
+            ramp_control(self.control_binding, key)
+        except ValueError:
+            self.control_ramp.state(["disabled"])
+        else:
+            self.control_ramp.state(["!disabled"])
+
+    def control_draft(self, ramp):
+        if self.input.edit_modified():
+            self.message.set("Commit or revert the current draft before writing a control.")
+            return
+        key = self.control_name.get()
+        head = self.selected_head()
+        binding = self.e.bindings[head.binding]
+        spec = ramp_control(binding, key) if ramp else binding["controls"][key]
+        native = spec.get("control", key)
+        local = head.defaults.get(head.binding, {})
+        value = local.get("params", {}).get(key, local.get(key, binding.get("defaults", {}).get(key)))
+        if value is None:
+            _, parameters = controls(self.asset_dir / binding["file"])
+            value = format(parameters[native][0], ".7g")
+        value = F(str(value))
+        value = min(max(value, F(str(spec.get("min", value)))), F(str(spec.get("max", value))))
+        label = f"{key} · {binding['id']} · cell {self.sel}"
+        bounds = f"{spec.get('min', '−∞')} … {spec.get('max', '∞')}"
+        target = f"Value ({bounds})"
+        rows = [("From", value, None)] if ramp else []
+        rows.append((target, value, None))
+        if ramp:
+            rows.append(("Duration (beats)", "1", None))
+        form = fields(self.root, label, *rows)
+        if not form:
+            return
+        level = ramp_level(spec, F(form[target]))
+        if ramp:
+            start = ramp_level(spec, F(form["From"]))
+            beats = positive(F(form["Duration (beats)"]))
+            text = f"ramp(\\{key}, from: {start}, to: {level}, beats: {beats})"
+        else:
+            text = f"set({key}: {level})"
+        parse(text)
+        self.use_template(text)
 
     def edit(self):
         self.submit([(*self.sel, self.input.get("1.0", "end-1c"))])
@@ -1394,20 +1492,6 @@ class Editor:
             "Auditioning mirrored phrase" if mirror else "Auditioning captured phrase"
         )
 
-    def add_bank_instrument(self, bank, family):
-        available = tuple(name for name in bank if name not in self.e.bindings)
-        if not available:
-            self.message.set(f"All {family} instrument names are already in use")
-            return
-        form = fields(
-            self.root, f"Add {family} instrument", ("Instrument", available[0], available)
-        )
-        if form:
-            binding = dict(bank[form["Instrument"]])
-            path = (EXAMPLES / binding["file"]).resolve()
-            binding["file"] = str(path)
-            self.install_instrument(binding, path)
-
     def import_instrument(self):
         paths = VoiceBrowser.choose_files(self.root)
         if paths:
@@ -1725,6 +1809,7 @@ class Editor:
         c.create_rectangle(ox, oy, ox + self.e.w * w, oy + self.e.h * h,
                            fill="#f4f7f8", outline="#839698", width=1, tags="grid_area")
         compact = w < 28 or h < 12
+        overview = w < 58 or h < 22
         if compact:
             cells = self.e.grid.keys() | future.keys() | flashes.keys()
         else:
@@ -1778,13 +1863,16 @@ class Editor:
                 degree = degrees[0] + shift
                 if degree.denominator == 1:
                     pitch_name = f"{PITCH_NAMES[WHEEL.index(colours[0])]}{int(degree)//12-1}"
-                    label = f"{pitch_name}  {int(degree)}"
+                    label = pitch_name
+            elif binding and len(degrees) == 1 and degrees[0] is not None and binding["pitch"]["mode"] == "scaleDegree":
+                label = str(degrees[0])
+                detail = "Scale degree" + (" · " + detail if detail else "")
             elif raw and len(degrees) == 1 and degrees[0] is not None:
                 label = binding["id"]
                 value = format(float(degrees[0]), ".6g")
                 detail = f"{detail} · {value}" if " hits" in detail or "Mask " in detail else value
             if colours:
-                fill = colours[0]
+                fill = colours[0] if overview else pitch_paper(colours[0])
             elif flow_cell:
                 fill = "#18756c"
             elif n == EMPTY:
@@ -1794,37 +1882,40 @@ class Editor:
             elif base.op == "call" and base.args[0] in ("rest", "wait"):
                 fill = "#dce9ef"
             else:
-                fill = "#c7d9ef"
-            if p in lit_cells:
+                fill = "#e0e5ed"
+            if p in lit_cells and not colours:
                 fill = flow_fill(fill, *lit_cells[p])
             if compact and p in flashes:
                 fill = part_colour(flashes[p])
             foreground = ink(fill)
             c.create_rectangle(left, t, r, b, fill=fill, outline="" if compact else "#d9e1e2")
-            if len(colours) > 1:
+            if colours and (len(colours) > 1 or not compact):
                 stripe = (w - 2) / len(colours)
                 for j, colour in enumerate(colours):
                     c.create_rectangle(left + 1 + j * stripe, b - 4, left + 1 + (j + 1) * stripe,
                                        b - 1, fill=colour, outline="", tags="pitch_colour")
-            if compact:
+            if overview:
                 if label and min(w, h) >= 5:
-                    if degrees:
-                        compact_label = pitch_name or ("↗" if base.args[0] == "emit" else "♪")
-                    elif base.op == "call" and base.args[0] in ("rest", "wait"):
-                        compact_label = "–" if base.args[0] == "rest" else "W"
-                    elif flow_cell:
-                        compact_label = "F"
+                    if raw:
+                        compact_label = label if w >= 32 else "●"
+                    elif degrees:
+                        compact_label = pitch_name or "♪"
                     else:
-                        compact_label = label
-                    size = min(12, int(h * .8), int(w - 1))
+                        compact_label = overview_label(base, label, arrow)
+                    badge_room = 9 if p in occupied and w >= 20 and h >= 19 else 0
+                    size = min(12, int((h - badge_room) * .8), int(w - 1))
                     if size >= 10 and w >= 14:
                         text, font = self.fit_label(compact_label, int(w - 3), size, "bold")
                         if text.endswith("…"):
-                            text = compact_label[0]
+                            text = "♪" if pitch_name else compact_label[0]
+                            if pitch_name:
+                                pc = PITCH_NAMES[WHEEL.index(colours[0])]
+                                if self.fit_label(pc, int(w - 3), size, "bold")[0] == pc:
+                                    text = pc
                     else:
-                        text = compact_label[0]
+                        text = "♪" if pitch_name else compact_label[0]
                         font = ("Helvetica", -size, "bold")
-                    c.create_text((left + r) / 2, (t + b) / 2, text=text, font=font,
+                    c.create_text((left + r) / 2, (t + badge_room + b) / 2, text=text, font=font,
                                   fill=foreground, tags="score_label")
                 continue
             if label:
@@ -1893,19 +1984,22 @@ class Editor:
         for i, hd in self.e.heads.items():
             pos = positions.get(i, (hd.x, hd.y))
             left, t, r, b = box(pos)
-            if h < 32 or w < 36:
+            small_badge = overview and w >= 20 and h >= 19
+            if (h < 32 or w < 36) and not small_badge:
                 c.create_line(left, t + 1, r, t + 1, fill=part_colour(i), width=2)
                 continue
             badge = f"{i}{ARROWS[directions.get(i, hd.direction)]}"
-            badge_width = 7 * len(badge) + 6
+            badge_height = 8 if small_badge else 12
+            badge_width = (5 if small_badge else 7) * len(badge) + 4
             left += badge_offsets.get(pos, 0)
             if left + badge_width + 2 > r:
                 c.create_line(r - 3, t + 2, r - 3, t + 12, fill=part_colour(i), width=2)
                 continue
             badge_offsets[pos] = badge_offsets.get(pos, 0) + badge_width + 1
-            c.create_rectangle(left + 2, t + 1, left + 2 + badge_width, t + 13,
+            c.create_rectangle(left + 2, t + 1, left + 2 + badge_width, t + 1 + badge_height,
                                fill=part_colour(i), outline="", tags="playhead_badge")
-            c.create_text(left + 5, t + 7, font=("Menlo", -10, "bold"), text=badge,
+            c.create_text(left + 4, t + 1 + badge_height / 2,
+                          font=("Menlo", -8 if small_badge else -10, "bold"), text=badge,
                           anchor="w", fill=ink(part_colour(i)))
             if hd.error:
                 c.create_text(r - 5, t + 2, text="!", anchor="ne", fill="black")
@@ -1923,6 +2017,7 @@ class Editor:
             and not self.input.edit_modified()
         ):
             self.refresh()
+        self.show_controls(self.e.bindings[head.binding] if head else None)
         if head:
             self.playhead_heading.configure(text=f"Playhead {head.id} · {head.sequence}")
             self.head_name.configure(text=head.binding)

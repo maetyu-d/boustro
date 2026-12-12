@@ -96,7 +96,7 @@ def draw_flows(canvas, box, grid, selected, preview, stacks, trails, beat, focus
     left, top, right, bottom = box((0, 0))
     w, h = right - left, bottom - top
     radius = min(6, w * .18, h * .18)
-    stroke = max(1, min(5, min(w, h) * .085))
+    stroke = max(1, min(3, min(w, h) * .065))
 
     def inside(pos):
         return 0 <= pos[0] < grid[0] and 0 <= pos[1] < grid[1]

@@ -33,10 +33,12 @@ def catalogue():
     return scores
 
 
-def check(path, monitor):
+def check(path, monitor, exercise_grid=False):
     root = tk.Tk()
     ui = Editor(root, path)
-    if path.name == "compass-rose.json":
+    if exercise_grid:
+        ui.views.select(ui.grid_view)
+    elif path.name == "compass-rose.json":
         ui.views.select(ui.flows)
     callback_errors = []
     root.report_callback_exception = lambda kind, error, tb: callback_errors.append(str(error))
@@ -60,8 +62,22 @@ def check(path, monitor):
         deadline = time.monotonic() + (target + 4) * 60 / ui.e.tempo + 15
         complete = False
 
+        changes = 0
+        next_change = time.monotonic()
+
         def poll():
-            nonlocal target, complete
+            nonlocal target, complete, changes, next_change
+            if exercise_grid and time.monotonic() >= next_change:
+                pane = ui.grid_layout.splits[0]
+                _, y = pane.sash_coord(0)
+                pane.sash_place(0, int(pane.winfo_width() * (.62 if changes % 2 else .74)), y)
+                if changes % 2:
+                    ui.fit_view()
+                else:
+                    ui.scale(1.5)
+                    ui.draw()
+                changes += 1
+                next_change = time.monotonic() + 1
             if not ui.e.song:
                 with ui.t.state_lock:
                     if ui.e.next_due() is None:
@@ -82,10 +98,10 @@ def check(path, monitor):
         errors = [*callback_errors, *server.errors, *(h.error for h in ui.e.heads.values() if h.error)]
         passed = (complete and not errors and not ui.t.late and observer.returncode == 0
                   and wave["pilot_frames"] >= target * 60 / ui.e.tempo * 48000 - 1
-                  and wave["music_peak"] > 0 and not any(wave[k] for k in
+                  and (not exercise_grid or changes >= 2) and wave["music_peak"] > 0 and not any(wave[k] for k in
                       ("missing_frames", "device_gaps", "phase_errors", "invalid_samples")))
         return dict(score=path.name, passed=passed, beats=target, block=server.processing_block,
-                    late_sends=ui.t.late, worst_lateness_ms=ui.t.max_lateness*1000, errors=errors, **wave)
+                    grid_changes=changes, late_sends=ui.t.late, worst_lateness_ms=ui.t.max_lateness*1000, errors=errors, **wave)
     finally:
         if observer and observer.poll() is None:
             observer.terminate()
@@ -99,6 +115,7 @@ def check(path, monitor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scores", nargs="*", help="Filename, e.g. false-landing.json")
+    parser.add_argument("--exercise-grid", action="store_true", help="Resize the score pane and alternate zoom and Fit during playback")
     args = parser.parse_args()
     available = {p.name: p for p in catalogue()}
     unknown = set(args.scores) - available.keys()
@@ -111,7 +128,7 @@ def main():
                         "-framework", "CoreFoundation", "-o", str(monitor)], check=True)
         for name in args.scores or available:
             try:
-                result = check(available[name], monitor)
+                result = check(available[name], monitor, args.exercise_grid)
             except Exception as error:
                 result = dict(score=name, passed=False, error=str(error))
             print(json.dumps(result), flush=True)

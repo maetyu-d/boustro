@@ -3,13 +3,15 @@
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
+import copy
 import json
 import tkinter as tk
 from tkinter import ttk, simpledialog, filedialog, messagebox
 
+from .audition import first_playhead_bar, revoice_bar
 from .core import Engine
 from .syntax import ident
-from .files import EXAMPLES
+from .files import EXAMPLES, authored_for_save
 from .dialogs import fields
 from .instruments import binding_ramps, controls, imported_binding, standard_banks, suggest_import
 
@@ -101,12 +103,13 @@ def voice_catalog(project, directory):
 
 
 class VoiceBrowser(simpledialog.Dialog):
-    def __init__(self, editor, paths=()):
+    def __init__(self, editor, paths=(), *, preset=None):
         self.editor = editor
         self.audition = editor.audition
         self.voices = voice_catalog(editor.e, editor.asset_dir)
         self.opened = {}
         self.paths = paths
+        self.preset = preset
         self.initial = next(reversed(editor.e.bindings), None)
         self.poll_id = None
         super().__init__(editor.root, "Instrument browser")
@@ -117,7 +120,7 @@ class VoiceBrowser(simpledialog.Dialog):
                                            filetypes=[("Compiled SynthDefs", "*.scsyndef")])
 
     def body(self, frame):
-        self.query = tk.StringVar()
+        self.query = tk.StringVar(value=self.preset[0] if self.preset else "")
         search = ttk.Frame(frame)
         search.grid(row=0, column=0, sticky="ew", pady=(0, 4))
         ttk.Label(search, text="Find voice or bank").pack(side="left", padx=(0, 6))
@@ -157,6 +160,11 @@ class VoiceBrowser(simpledialog.Dialog):
         self.add.pack(side="left")
         ttk.Checkbutton(files, text="Opened files only", variable=self.only_opened,
                         command=self.change_filter).pack(side="right")
+        head = self.editor.selected.get()
+        if head:
+            name = self.editor.e.heads[int(head)].sequence
+            ttk.Button(self, text=f"Preview playhead {head} · {name}",
+                       command=self.play_head).pack(anchor="w", padx=8, pady=2)
         bar = ttk.Frame(self, padding=6)
         bar.pack(fill="x")
         for label, fn in (("Play selected", lambda: self.play(False)), ("Play all", lambda: self.play(True)),
@@ -167,8 +175,13 @@ class VoiceBrowser(simpledialog.Dialog):
         self.note_menu = tk.Menu(self.write_note, tearoff=False, postcommand=self.populate_note_menu)
         self.write_note.configure(menu=self.note_menu)
         self.bind("<Escape>", self.cancel)
-        self.refresh(next((i for i in reversed(range(len(self.voices)))
-                           if self.voices[i].binding["id"] == self.initial), 0))
+        if self.preset:
+            initial = next(i for i, voice in enumerate(self.voices)
+                           if (voice.family, voice.binding["id"]) == self.preset)
+        else:
+            initial = next((i for i in reversed(range(len(self.voices)))
+                            if self.voices[i].binding["id"] == self.initial), 0)
+        self.refresh(initial)
         if self.paths:
             self.after_idle(lambda: self.open_files(self.paths))
 
@@ -330,18 +343,50 @@ class VoiceBrowser(simpledialog.Dialog):
         elif self.listing.selection():
             self.play_voice(int(self.listing.selection()[0]), False)
 
-    def play_voice(self, index, all_voices):
+    def play_head(self):
+        selection = self.listing.selection()
+        if selection:
+            self.stop()
+            self.play_voice(int(selection[0]), False, playhead=True)
+
+    def prepare_phrase(self, voice):
+        ui = self.editor
+        with ui.t.state_lock:
+            head = ui.selected_head().id
+            span = ui.e.song.meter if ui.e.song else 4
+            end = Fraction(str(ui.t.audible))
+            start = end - span
+            recent = []
+            if start >= ui.e.history_floor and start > ui.e.evicted_through:
+                recent = [e for e in ui.e.history if start <= e.beat < end and e.lane[0] == head]
+            sources = ui.e.bindings.copy()
+            project = None if recent else copy.deepcopy(authored_for_save(ui.e))
+            section = ui.e.song.starts[ui.arrangement.index] if ui.e.song else 0
+
+        def prepare(stop):
+            if recent:
+                events, beat, duration = recent, start, span
+            else:
+                events, beat, duration = first_playhead_bar(project, head, section, span, stop)
+            return revoice_bar(events, beat, duration, sources, voice.binding, voice.directory)
+        return prepare
+
+    def play_voice(self, index, all_voices, *, playhead=False):
         voice = self.voices[index]
         name = voice.binding["id"]
         try:
-            engine = Engine(voice.score("" if all_voices else self.primary.get(), tempo=self.editor.e.tempo))
-            events = []
-            while engine.next_due() is not None:
-                events.extend(engine.advance())
-                if engine.heads[0].error:
-                    raise ValueError(engine.heads[0].error)
-            self.audition.start(engine.bindings, voice.directory, engine.tempo, events, engine.now,
-                                block_size=self.editor.block_size.get())
+            if playhead:
+                self.audition.start_phrase(self.prepare_phrase(voice), voice.directory, self.editor.e.tempo,
+                                           self.editor.block_size.get())
+            else:
+                engine = Engine(voice.score("" if all_voices else self.primary.get(), tempo=self.editor.e.tempo))
+                events = []
+                while engine.next_due() is not None:
+                    events.extend(engine.advance())
+                    if engine.heads[0].error:
+                        raise ValueError(engine.heads[0].error)
+                self.audition.start(engine.bindings, voice.directory, engine.tempo, events, engine.now,
+                                    block_size=self.editor.block_size.get())
         except (ValueError, OSError, KeyError, ArithmeticError) as exc:
             self.status.set(f"{name} · {exc}")
             return

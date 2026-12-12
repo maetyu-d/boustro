@@ -33,7 +33,7 @@ def main():
         deadline = time.monotonic() + 4
         while (
             time.monotonic() < deadline
-            and len(set(editor.server.starts) & set(editor.server.ends)) < 3
+            and (len(editor.e.history) < 3 or len(set(editor.server.starts) & set(editor.server.ends)) < 3)
         ):
             editor.t.pump()
             time.sleep(0.005)

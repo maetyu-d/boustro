@@ -7,7 +7,7 @@ from tkinter import ttk, simpledialog
 
 from .song import Song, entry_instruction
 from .syntax import bind, parse, require, source
-from .notation import SELECTION, ink, notation, part_colour, short
+from .notation import ARROWS, SELECTION, ink, notation, part_colour, short
 
 
 def rows(text):
@@ -507,10 +507,10 @@ class ArrangementView(ttk.Frame):
             for j, p in enumerate(parts):
                 y = 58 + j * 30
                 label = p["sequence"] if p["sequence"] != "main" else p["instrument"]
-                self.labels.create_rectangle(7, y + 5, 32, y + 25,
+                self.labels.create_rectangle(5, y + 5, 38, y + 25,
                                              fill=part_colour(p["id"]), outline="")
-                self.labels.create_text(20, y + 15, text=str(p["id"]), fill=ink(part_colour(p["id"])))
-                self.labels.create_text(39, y + 15, text=label, anchor="w", width=112, fill="#192f36")
+                self.labels.create_text(21, y + 15, text=f"{p['id']}{ARROWS[p['direction']]}", font=("Menlo", -10, "bold"), fill=ink(part_colour(p["id"])))
+                self.labels.create_text(44, y + 15, text=label, anchor="w", width=112, fill="#192f36")
                 self.labels.create_line(0, y + 30, 158, y + 30, fill="#d6ddda")
             for i, name in enumerate(song.names):
                 x, r = self.edges[i : i + 2]
@@ -565,7 +565,7 @@ class ArrangementView(ttk.Frame):
                         instr = parse(text)
                         if instr.op == "call" and instr.args[0] == "set":
                             fields = bind(*instr.args)
-                            label = " · ".join(f"{k} {short(v)}" for k, v in fields.items())
+                            label = " · ".join(f"{k[:1].upper()}{k[1:]} {short(v)}" for k, v in fields.items())
                         elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp")):
                             title, detail = notation(instr)[:2]
                             label = f"{title} · {detail}"

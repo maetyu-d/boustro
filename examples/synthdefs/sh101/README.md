@@ -1,6 +1,6 @@
 # SH-101-style instruments
 
-These three original boustro SynthDefs run in the bundled scsynth. In **Audio → Add SH-101 Instrument…**, add a voice, then assign it to a playhead or select it with a `use` cell. All three take MIDI note numbers. Try each example on its own playhead.
+These three original boustro SynthDefs run in the bundled scsynth. In **Instruments → Import SynthDefs…**, open a compiled voice and choose **Add to project**, then assign it to a playhead or select it with a `use` cell. All three take MIDI note numbers. Try each example on its own playhead.
 
 | Voice | Sound | Try in a grid cell |
 | --- | --- | --- |

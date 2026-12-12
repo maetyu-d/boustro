@@ -16,6 +16,13 @@ PART_COLOURS = ("#ce235a", "#007eae", "#428222", "#8545b3", "#c05a09",
 SELECTION = "#176679"
 
 
+@lru_cache(maxsize=12)
+def pitch_paper(colour):
+    """Light pitch field behind notation, paired with a saturated pitch stripe."""
+    return "#" + "".join(f"{round(int(colour[i:i+2], 16) * .58 + 255 * .42):02x}"
+                         for i in (1, 3, 5))
+
+
 def part_colour(part_id):
     return PART_COLOURS[part_id % len(PART_COLOURS)] if part_id is not None else "#454545"
 
@@ -139,6 +146,21 @@ def notation(n):
     instrument = fields.get("instrument")
     binding = None if instrument is None else instrument.args[0] if instrument.op == "symbol" else ""
     return label, " · ".join(details), tuple(literal(v) for v in notes), binding, False
+
+
+def overview_label(instruction, label, arrow):
+    """A short mark for an instruction when the grid is fitted to the window."""
+    if arrow:
+        return label
+    if instruction.op == "assign":
+        return "≔"
+    if instruction.op != "call":
+        return "·"
+    name = instruction.args[0]
+    if name == "flow":
+        direction = bind(name, instruction.args[1])["direction"]
+        return ARROWS.get(direction.args[0], "ƒ") if direction.op in ("symbol", "string") else "ƒ"
+    return {"rest": "–", "wait": "W", "set": "=", "ramp": "↗", "stop": "■"}.get(name, "·")
 
 
 def pitch_colours(degrees, binding, semitones=0):

@@ -23,6 +23,7 @@ def main():
         bar = root.nametowidget(root.cget("menu"))
         file = bar.nametowidget(bar.entrycget("File", "menu"))
         examples = file.nametowidget(file.entrycget("Examples", "menu"))
+        examples = root.nametowidget(examples.entrycget("Flow studies", "menu"))
         examples.invoke("Compass Rose · Four-way flows")
         root.update()
         assert ui.views.select() == str(monitor) and len(monitor.calls) == 8

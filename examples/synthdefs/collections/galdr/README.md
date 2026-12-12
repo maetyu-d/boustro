@@ -1,6 +1,6 @@
 # Galdr for boustro and SuperCollider
 
-Open **Audio → Audition Instrument…**, search for **Galdr**, double-click a voice, and choose **Add to project**. The bank contains the editable Init voice (`galdr`) and 26 named factory sounds. Each compiled definition has its own defaults and accepts MIDI-pitched notes in boustro.
+Open **Instruments → Browse and Audition…**, search for **Galdr**, double-click a voice, and choose **Add to project**. The bank contains the editable Init voice (`galdr`) and 26 named factory sounds. Each compiled definition has its own defaults and accepts MIDI-pitched notes in boustro.
 
 ```text
 note(36, instrument: \galdrTundraBass, step: 1/2, hold: 1/3, cutoff: 820)

@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp, patch(
     assert 14 <= w < 28 and h >= 12, (w, h)
     c = ui.canvas
     labels = {c.itemcget(i, "text") for i in c.find_withtag("score_label")}
-    assert {"Set", "–", "♪"} <= labels, labels
+    assert {"=", "–", "♪"} <= labels, labels
     assert len(c.find_withtag("score_label")) == len(ui.e.grid)
     assert len(c.find_withtag("grid_division")) == ui.e.w + ui.e.h - 2
     ox, oy = ui.origin()

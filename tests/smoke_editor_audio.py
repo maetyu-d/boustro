@@ -41,6 +41,7 @@ def main():
     menu = root.nametowidget(root["menu"])
     file_menu = root.nametowidget(menu.entrycget("File", "menu"))
     examples = root.nametowidget(file_menu.entrycget("Examples", "menu"))
+    examples = root.nametowidget(examples.entrycget("Guided demos", "menu"))
     try:
         for index, (_, filename) in enumerate(DEMOS):
             examples.invoke(index)

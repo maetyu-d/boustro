@@ -54,7 +54,7 @@ def main():
             assert ui.e.regions["motif"].w == 2
             original = Path(__file__).resolve().parents[1] / "examples/synthdefs/boustroTone.scsyndef"
             lead = Path(d) / "lead.scsyndef"
-            lead.write_bytes(original.read_bytes().replace(b"boustroTone", b"userLead", 1))
+            lead.write_bytes(original.read_bytes().replace(b"\x0bboustroTone", b"\x08userLead", 1))
             invalid = Path(d) / "invalid.scsyndef"
             invalid.write_bytes(b"bad")
             failures = []
@@ -83,7 +83,7 @@ def main():
             with patch("tkinter.filedialog.askopenfilenames", return_value=(lead, original, invalid)), \
                  patch("boustro.voice_browser.messagebox.showerror") as rejected, \
                  patch.object(VoiceBrowser, "wait_window", audition_and_add):
-                invoke("Audio", "Import SynthDefs…")
+                invoke("Instruments", "Import SynthDefs…")
             if failures:
                 raise failures[0]
             assert invalid.name in rejected.call_args.args[1]

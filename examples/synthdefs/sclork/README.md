@@ -1,6 +1,6 @@
 # SCLOrkSynths for boustro
 
-The **Audio → Add SCLOrk Instrument** menu groups 108 instruments by the collection’s original 11 categories. **Audio → Audition Instrument…** plays a short example of each voice. Ten voices already shipped in the Acid bank and retain their boustro names there. The other 98 appear under SCLOrk in the audition browser. The previously removed snare909 is excluded.
+Open a compiled voice from this source collection with **Instruments → Import SynthDefs…**. Double-click it to audition, then choose **Add to project**.
 
 Pitched instruments normally take a MIDI note number. Unpitched instruments use a native control as their primary value, such as filter frequency for hihat1 or pan for blueNoise. The audition browser uses the SynthDef’s default for these raw controls. Instruments with a gate follow the note’s hold. Percussive envelopes ring out, and line, ping_mh and waveguideFlute receive a duration in seconds from boustro.
 

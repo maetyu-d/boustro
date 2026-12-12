@@ -1,6 +1,6 @@
 # boustro instrument collection sources
 
-GutterSynth and Galdr ship with boustro alongside the Acid bank. The dxkDrums, SynthDEFaults and PortedPlugins sources and compiled voices are archived here for older projects. Open a compiled file with **Audio → Import SynthDefs…** to audition or add an archived voice.
+GutterSynth and Galdr ship with boustro alongside the Acid bank. The dxkDrums, SynthDEFaults and PortedPlugins sources and compiled voices are archived here for older projects. Open a compiled file with **Instruments → Import SynthDefs…** to audition or add an archived voice.
 
 | Bank | Contents | Score controls |
 | --- | --- | --- |

@@ -40,7 +40,8 @@ try:
     assert tags('flow_preview') and not tags('flow_live')
     button = next(w for w in ui.input.master.winfo_children() if isinstance(w, ttk.Menubutton))
     templates = button.nametowidget(str(button.cget('menu')))
-    for title, suffix in (('Timed flow', ''), ('Accelerating flow', r', curve: \accelerate')):
+    templates = templates.nametowidget(templates.entrycget("Routing", "menu"))
+    for title, suffix in (('Timed flow', ''), ('Accelerating flow', r', curve: \accelerate'), ('Decelerating flow', r', curve: \decelerate')):
         choices = templates.nametowidget(templates.entrycget(title, 'menu'))
         for label, direction, target in (('↑  Up','up','0, 4'), ('↓  Down','down','0, 1'),
                                          ('←  Left','left','4, 0'), ('→  Right','right','1, 0')):

@@ -1,6 +1,6 @@
 # GutterSynth
 
-Search for **GutterSynth** in **Audio → Audition Instrument…**, then choose **Add to project**. boustro’s Apple Silicon app includes the native UGen and both compiled voices. An external scsynth server needs a compatible GutterSynth plugin.
+Search for **GutterSynth** in **Instruments → Browse and Audition…**, then choose **Add to project**. boustro’s Apple Silicon app includes the native UGen and both compiled voices. An external scsynth server needs a compatible GutterSynth plugin.
 
 ## Strikes and friction with gutterBody
 
