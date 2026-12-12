@@ -362,3 +362,28 @@ codesign --verify --deep --strict dist/boustro.app
 For a live dropout check, set the dedicated BlackHole 2ch loopback device to 48 kHz and run `caffeinate -i python3 -m tests.smoke_demo_audio` with a Tk-enabled Python. This keeps the Mac awake between scores until the check finishes. It plays each score to its ending (64 beats for repeating patterns) and measures missing frames, phase discontinuities and late sends. Pass a score filename to check one piece. Add `--exercise-grid` to alternate zoom and Fit and move the pane divider throughout playback.
 
 Release verification covers local Apple Silicon use. Windows, Intel Mac execution, other audio devices and sample-level real-time accuracy remain unverified.
+
+## External OSC output
+
+Choose **Playback → External OSC Output…**, select **On**, and enter the listening computer’s IPv4 address or hostname and UDP port. The default destination is localhost port 57120 (SuperCollider language). Press Play. Enable **Silent playback** to use only the external instrument. Editing an active output pauses playback and clears pending external notes. The app remembers your destination and routes locally. Sending starts off when you reopen boustro.
+
+Each event row has a send checkbox, a literal OSC address, and a space-separated argument list. Reorder or omit fields to match your receiver. For example, set the Note address to `/bass/hit` and its arguments to `pitch param:amp hold` to send three numbers. A missing named control sends zero. The `controls` field expands to all name/value pairs. Focus a row to see its available fields. **Restore standard routes** restores the mappings shown below.
+
+Each datagram is a plain OSC message sent at its scheduled musical time. Local scheduling and network latency affect arrival time. Ratchets and chords produce individual note messages. In the standard mapping, numeric controls follow the note arguments as alternating names and values.
+
+| Address | Arguments in order |
+| --- | --- |
+| `/boustro/note` | Playhead ID, instrument name, mapped pitch (Hz for pitched instruments, binding value for raw/variant instruments), hold in seconds, score beat, then control pairs |
+| `/boustro/control` | Playhead ID, instrument name, control name, value |
+| `/boustro/ramp` | Playhead ID, instrument name, control name, initial value, target value, duration in seconds |
+| `/boustro/part/stop` | Playhead ID leaving a section |
+| `/boustro/stop` | No arguments. Silence voices on pause, panic or output disconnect. |
+
+In SuperCollider, evaluate the following to inspect notes. Set boustro’s destination port to the number printed by the first line.
+
+```supercollider
+NetAddr.langPort.postln;
+OSCdef(\boustroNotes, { |msg| msg.postln }, '/boustro/note');
+```
+
+In vanilla Pd, connect `[netreceive -u -b 9000]` → `[oscparse]` → `[list trim]` → `[route boustro]` → `[route note control ramp part stop]`. Set boustro’s destination port to 9000. The first outlet delivers the note arguments in the order above.

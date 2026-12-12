@@ -64,6 +64,9 @@ class Editor:
         self.asset_dir = self.path.parent
         self.saved_project = copy.deepcopy(self.e.project)
         self.server = None
+        self.osc_output = None
+        from .osc_output import load_settings
+        self.osc_destination, self.osc_routes = load_settings()
         self.audition = Audition()
         self.exporter = Exporter()
         self.silent = tk.BooleanVar(value=False)
@@ -202,6 +205,8 @@ class Editor:
                 command(presets, title, lambda group=family, name=key: VoiceBrowser(self, preset=(group, name)))
 
         playback = submenu(menu, "Playback")
+        command(playback, "External OSC Output…", self.configure_osc)
+        playback.add_separator()
         command(playback, "Play", self.play)
         command(playback, "Pause", self.pause)
         command(playback, "Stop", self.stop)
@@ -488,6 +493,7 @@ class Editor:
         self.history = EditHistory(e)
         self.update_history_menu()
         self.t = EditorTransport(e, self.server)
+        self.t.osc_output = self.osc_output
         self.t.audible = float(e.now)
         self.picker["values"] = list(sorted(e.heads))
         if self.selected.get() not in [str(i) for i in e.heads]:
@@ -1536,6 +1542,33 @@ class Editor:
     def audition_instrument(self):
         VoiceBrowser(self)
 
+    def configure_osc(self):
+        from .osc_dialog import OSCDialog
+        from .osc_output import OSCOutput, save_settings
+
+        result = OSCDialog(self.root, self.osc_destination, self.osc_routes, self.osc_output).result
+        if result is None:
+            return
+        enabled, destination, routes = result
+        changed = (destination, routes) != (self.osc_destination, self.osc_routes)
+        if not changed and enabled == bool(self.osc_output):
+            return
+        output = OSCOutput(*destination, routes) if enabled else None
+        try:
+            if changed:
+                save_settings(destination, routes)
+            if self.osc_output or output:
+                self.pause()
+        except Exception:
+            if output:
+                output.close(notify=False)
+            raise
+        if self.osc_output:
+            self.osc_output.close()
+        self.osc_destination, self.osc_routes = destination, routes
+        self.osc_output = self.t.osc_output = output
+        self.message.set(f"OSC output to {destination[0]}:{destination[1]}" if enabled else "OSC output off")
+
     def change_block_size(self):
         if self.server and self.server.process:
             self.disconnect()
@@ -1593,6 +1626,7 @@ class Editor:
             self.audio(True)
         self.e = fresh
         self.t = EditorTransport(fresh, self.server)
+        self.t.osc_output = self.osc_output
         # Queued manual edits are now part of the authored score. Their old
         # scheduler IDs no longer identify transactions in the new performance.
         self.history.engine = fresh
@@ -1662,6 +1696,8 @@ class Editor:
 
     def all_sound_off(self):
         self.t.stop_worker()
+        if self.osc_output:
+            self.osc_output.silence()
         self.e.end_arrangement()
         self.t.playing = False
         self.t.count_length = self.t.count_number = 0
@@ -1693,6 +1729,8 @@ class Editor:
         try:
             self.disconnect()
         finally:
+            if self.osc_output:
+                self.osc_output.close()
             self.exporter.close()
             self.audition.close()
             if self.graphics:

@@ -672,6 +672,7 @@ class Server(VoiceCommands):
 class Transport:
     def __init__(self, engine, server=None, lookahead=0.1):
         self.engine = engine
+        self.osc_output = None
         self.server = server
         self.lookahead = lookahead
         self.spb = 60 / engine.tempo
@@ -701,7 +702,7 @@ class Transport:
         self.origin = self.count_start - self.score_seconds(self.start_beat - count_in)
         self.wall = time.time() - time.monotonic()
         self.playing = True
-        self.restore_pending = bool(self.server and (self.engine.voices or self.engine.ramps))
+        self.restore_pending = bool((self.server or self.osc_output) and (self.engine.voices or self.engine.ramps))
         if self.restore_pending and not count_in:
             self.restore_voices()
 
@@ -725,7 +726,10 @@ class Transport:
                 active.append(replace(event, beat=beat, hold=max(Fraction(0), remaining)))
         if active:
             when = self.origin + self.score_seconds(beat)
-            self.check_deadline(when, self.server.dispatch(beat, active, when + self.wall))
+            if self.server:
+                self.check_deadline(when, self.server.dispatch(beat, active, when + self.wall))
+            if self.osc_output:
+                self.osc_output.schedule(when, active, (), e, self.spb)
 
     def check_deadline(self, when, sent):
         if sent:
@@ -783,17 +787,21 @@ class Transport:
             if when > now + self.lookahead:
                 return
             advances = due == e.next_due()
-            events = e.advance(audio=self.server is not None) if advances else []
+            events = e.advance(audio=self.server is not None or self.osc_output is not None) if advances else []
             if self.server:
                 sent = self.server.dispatch(
                     due, events, when + self.wall, e.stopped_parts if advances else ()
                 )
                 self.check_deadline(when, sent)
+            if self.osc_output and advances:
+                self.osc_output.schedule(when, events, e.stopped_parts, e, self.spb)
         raise Error("transport horizon work limit")
 
     def pause(self):
         self.count_length = self.count_number = 0
         self.playing = False
+        if self.osc_output:
+            self.osc_output.silence()
         if self.server:
             self.server.silence()
         self.audible = max(self.audible, float(self.engine.now))
