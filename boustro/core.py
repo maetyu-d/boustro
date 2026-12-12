@@ -1,0 +1,1663 @@
+import copy
+import heapq
+import math
+import operator
+import random
+from bisect import bisect_right
+from types import SimpleNamespace
+from collections import deque
+from dataclasses import dataclass, field, replace
+from fractions import Fraction as F
+from .syntax import Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
+from .song import Song
+from .material import Material, transformed, integer
+
+DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
+ARROW = dict(zip("><^v", DIR))
+EMPTY = node("empty")
+MAX_FLOW_DEPTH = 32
+MAX_CURVE_SEGMENTS = 256
+RAMP_TICK = F(1, 96)
+
+
+def num(v):
+    require(type(v) in (F, int), "expected number")
+    v = F(v)
+    require(
+        v.numerator.bit_length() <= 127 and v.denominator.bit_length() <= 127,
+        "rational overflow",
+    )
+    if v.denominator == 1:
+        require(-(1 << 63) <= v < 1 << 63, "integer overflow")
+    return v
+
+
+def stroke_count(value):
+    count = integer(value)
+    require(1 <= count <= 65536, "hits must be a positive integer within the event limit")
+    return count
+
+
+def stroke_parameters(fields, controls, count, *, checking=False):
+    """Resolve control lists once per stroke. Degree arrays remain chords."""
+    explicit = fields.get("params", {})
+    require(isinstance(explicit, dict), "params must be a record")
+    direct = {k: v for k, v in fields.items() if k in controls and k not in explicit
+              and isinstance(v, tuple)}
+    nested = {k: v for k, v in explicit.items() if isinstance(v, tuple)}
+    lengths = {len(v) for v in (*direct.values(), *nested.values())}
+    if count is None:  # A nonconstant hits expression during editor validation.
+        count = next(iter(lengths), 1)
+    require(not lengths or lengths == {count} and count > 0,
+            "each stroke control list must have one value per hit")
+    for index in range(1 if checking and not lengths else count):
+        params = dict(fields)
+        params.update((k, values[index]) for k, values in direct.items())
+        if nested:
+            params["params"] = {**explicit, **{k: values[index] for k, values in nested.items()}}
+        yield params
+
+
+def boolean(v):
+    require(type(v) is bool, "expected boolean")
+    return v
+
+
+def rhythm_pattern(value):
+    require(type(value) is tuple and 1 <= len(value) <= 256,
+            "mask needs a pattern of 1 to 256 steps")
+    require(all(type(bit) in (bool, int, F) and bit in (0, 1) for bit in value),
+            "mask steps must be 0 or 1")
+    return value
+
+
+def positive(v):
+    require(num(v) > 0, "duration must be positive")
+    return v
+
+
+def is_constant(value):
+    if isinstance(value, Node):
+        return value.op in (
+            "number",
+            "symbol",
+            "bool",
+            "string",
+            "binary",
+            "unary",
+            "array",
+            "record",
+        ) and is_constant(value.args)
+    return not isinstance(value, tuple) or all(is_constant(x) for x in value)
+
+
+def lit(v):
+    if type(v) in (F, int):
+        return node("number", v)
+    if type(v) is bool:
+        return node("bool", v)
+    if isinstance(v, Symbol):
+        return node("symbol", str(v))
+    if type(v) is str:
+        return node("string", v)
+    if type(v) is dict:
+        return node("record", tuple((k, lit(i)) for k, i in v.items()))
+    if isinstance(v, tuple) and not isinstance(v, Node):
+        return node("array", *map(lit, v))
+    raise Error("expected literal")
+
+
+@dataclass(frozen=True)
+class Cell:
+    x: int
+    y: int
+
+
+def flow_knots(curve):
+    """Normalized performance times at equally spaced written beat positions."""
+    if isinstance(curve, str):
+        if curve == "linear":
+            return ()
+        require(curve in ("accelerate", "decelerate"), "unknown flow curve")
+        curve = tuple(range(9, 1, -1) if curve == "accelerate" else range(2, 10))
+    require(type(curve) is tuple and 1 <= len(curve) <= MAX_CURVE_SEGMENTS,
+            "flow curve needs 1 to 256 positive duration weights")
+    times = [F(0)]
+    for weight in curve:
+        times.append(num(times[-1] + positive(weight)))
+    if all(weight == curve[0] for weight in curve):
+        return ()
+    return tuple(num(t / times[-1]) for t in times)
+
+
+@dataclass(frozen=True)
+class TimedRoute:
+    cell: Cell
+    direction: str
+    end: F
+    start: F = F(0)
+    knots: tuple = ()
+    # A stack frame's cell/direction are its return address. Keep the launch
+    # information as well, so the editor can display an active or restored flow.
+    target: Cell = None
+    heading: str = None
+    caller: Cell = None
+    semitones: F = F(0)
+    resume_step: int = 0
+
+    def written_beat(self, performed):
+        span = self.end - self.start
+        phase = (performed - self.start) / span
+        i = bisect_right(self.knots, phase) - 1
+        fraction = (phase - self.knots[i]) / (self.knots[i + 1] - self.knots[i])
+        return num(self.start + span * (i + fraction) / (len(self.knots) - 1))
+
+    def performed_beat(self, written):
+        if written >= self.end:
+            return written  # A hold can ring beyond the flow at ordinary tempo.
+        span = self.end - self.start
+        segment = (written - self.start) * (len(self.knots) - 1) / span
+        i = int(segment)
+        phase = self.knots[i] + (segment - i) * (self.knots[i + 1] - self.knots[i])
+        return num(self.start + span * phase)
+
+    def performed_event(self, event, written):
+        onset = self.performed_beat(written)
+        hold = num(self.performed_beat(written + event.hold) - onset)
+        return replace(event, beat=onset, hold=hold)
+
+
+class Symbol(str):
+    pass
+
+
+@dataclass(frozen=True)
+class Rect:
+    x: int
+    y: int
+    w: int
+    h: int
+
+
+@dataclass(frozen=True)
+class Event:
+    beat: F
+    sequence: str
+    lane: tuple
+    ordinal: int
+    binding: str
+    degree: F
+    controls: tuple
+    hold: F
+    policy: str
+    identity: int
+    audible: bool
+    version: int = 1
+    semitones = F(0)
+
+    def transposed(self, interval):
+        data = vars(self).copy()
+        shift = num(data.pop("semitones", 0) + interval)
+        return TransposedEvent(**data, semitones=shift) if shift else Event(**data)
+
+
+@dataclass(frozen=True)
+class TransposedEvent(Event):
+    # Keep ordinary event traces and captured scores compatible with earlier boustro versions.
+    semitones: F = F(0)
+
+
+@dataclass
+class ControlRamp:
+    start: F
+    end: F
+    initial: F
+    target: F
+    due: F
+
+    def value(self, beat):
+        return self.initial + (self.target - self.initial) * (beat - self.start) / (self.end - self.start)
+
+
+@dataclass(frozen=True)
+class ControlChange:
+    beat: F
+    head: int
+    binding: str
+    control: str
+    value: F
+
+
+@dataclass(frozen=True)
+class RampStart(ControlChange):
+    target: F
+    end: F
+
+
+def ramp_control(binding, control):
+    require(binding["policy"] in ("gated", "persistent"), "ramp needs a gated or persistent instrument")
+    require(isinstance(control, str) and control in binding.get("controls", {}), "unknown ramp control")
+    spec = binding["controls"][control]
+    mapped = spec.get("control", control)
+    reserved = {binding["pitch"]["control"], binding.get("durationControl"), binding.get("tempoControl"),
+                binding.get("gate", {}).get("control"), binding.get("stop", {}).get("control")}
+    require(spec.get("rate") not in ("initial", "trigger") and not mapped.startswith("t_")
+            and mapped not in reserved, f"{control} is not a continuous voice control")
+    return spec
+
+
+def ramp_level(spec, value):
+    value = num(value)
+    require(spec.get("min", -math.inf) <= value <= spec.get("max", math.inf), "ramp level out of range")
+    return value
+
+
+@dataclass
+class Head:
+    id: int
+    sequence: str
+    x: int
+    y: int
+    direction: str
+    binding: str
+    audible: bool
+    step: F
+    rng: random.Random
+    due: F = F(0)
+    status: str = "running"
+    error: str = ""
+    flow_returns: list[TimedRoute] = field(default_factory=list)
+    # Next timed instruction in the current flow, or in the main part.
+    step_index: int = 0
+
+
+def grid_dimensions(width, height):
+    width, height = integer(width), integer(height)
+    require(
+        min(width, height) > 0 and width * height <= 1_000_000,
+        "Grid dimensions must be positive and contain at most 1,000,000 cells",
+    )
+    return width, height
+
+
+class Engine:
+    def __init__(self, project):
+        self.project = project = copy.deepcopy(project)
+        self.grid = {}
+        self.grid_revision = 0
+        self.frames = {}
+        self.regions = {}
+        self.heads = {}
+        self.now = F(0)
+        self.voices = {}
+        self.ramps = {}  # (playhead, binding, control) -> linear beat envelope
+        self.batch = []
+        self.include_controls = False
+        self.history = deque()
+        self.trace = deque(maxlen=2048)
+        self.queue = []
+        self.serial = 0
+        self.counter = 0
+        self.ordinal_beat = None
+        self.ordinal = 0
+        self.edits = []
+        self.history_floor = F(0)
+        self.evicted_through = F(-1)
+        self.work = 0
+        self.limit = integer(project.get("workLimit", 10000))
+        require(32 <= self.limit <= 100000, "invalid work limit")
+        require(project["version"] == 1, "unsupported project version")
+        require(
+            not set(project)
+            - set(
+                "version grid tempo tick defaultStep seed bindings sequences regions playheads cells retention workLimit song".split()
+            ),
+            "unknown project field",
+        )
+        self.w, self.h = grid_dimensions(
+            project["grid"]["width"], project["grid"]["height"]
+        )
+        self.tick = positive(F(str(project.get("tick", "1/4"))))
+        self.tempo = positive(F(str(project.get("tempo", 120))))
+        self.retention = positive(F(str(project.get("retention", 64))))
+        self.bindings = {}
+        require(project["bindings"], "project needs an instrument binding")
+        project.setdefault(
+            "sequences", [dict(id="main", x=0, y=0, width=self.w, height=self.h)]
+        )
+        require(project["sequences"], "project needs a sequence frame")
+        project.setdefault(
+            "playheads",
+            [
+                dict(
+                    id=0,
+                    sequence=project["sequences"][0]["id"],
+                    x=0,
+                    y=0,
+                    direction="right",
+                    instrument=project["bindings"][0]["id"],
+                )
+            ],
+        )
+        require(len(project["playheads"]) <= 64, "playhead limit")
+
+        def known(obj, fields):
+            require(
+                isinstance(obj, dict) and set(obj) <= set(fields.split()),
+                "unknown fields: " + str(set(obj) - set(fields.split())),
+            )
+
+        known(project["grid"], "width height")
+        for b in project["bindings"]:
+            require(
+                b["id"] not in self.bindings
+                and b["policy"] in ("persistent", "oneShot", "gated"),
+                "invalid binding",
+            )
+            known(
+                b,
+                "id version synthDef file policy pitch defaults controls gate stop durationControl tempoControl",
+            )
+            for key in ("id", "synthDef", "file"):
+                require(isinstance(b[key], str) and b[key], "invalid binding " + key)
+            if "tempoControl" in b:
+                require(isinstance(b["tempoControl"], str) and b["tempoControl"], "invalid tempo control")
+            pitch = b["pitch"]
+            known(pitch, "mode control rootHz ratios period divisions")
+            require(isinstance(pitch["control"], str), "missing pitch control")
+            if pitch["mode"] in ("scaleDegree", "table"):
+                require(
+                    pitch["ratios"]
+                    and all(float(r) > 0 and math.isfinite(r) for r in pitch["ratios"]),
+                    "invalid tuning ratios",
+                )
+            if "rootHz" in pitch:
+                require(pitch["rootHz"] > 0, "invalid tuning root")
+            if "period" in pitch:
+                require(pitch["period"] > 0, "invalid tuning period")
+            if pitch["mode"] == "nTet":
+                positive(integer(pitch["divisions"]))
+            mapped_pitch(b, 0)
+            if b["policy"] == "gated":
+                gate = b["gate"]
+                require(
+                    all(k in gate for k in ("control", "start", "release")),
+                    "invalid gate binding",
+                )
+            for c in b.get("controls", {}).values():
+                known(c, "min max control rate")
+                require(
+                    c.get("min", -math.inf) <= c.get("max", math.inf),
+                    "invalid control range",
+                )
+            self.bindings[b["id"]] = b
+            self.event(
+                SimpleNamespace(sequence="", id=0, audible=False), b["id"], 0, {}
+            )
+        for group, dest in [("sequences", self.frames), ("regions", self.regions)]:
+            for r in project.get(group, []):
+                known(r, "id x y width height")
+                require(r["id"] not in section_clocks, "reserved section clock name")
+                require(r["id"] not in flow_clocks, "reserved flow clock name")
+                require(
+                    r["id"] not in self.frames and r["id"] not in self.regions,
+                    "duplicate frame or region",
+                )
+                dest[r["id"]] = self.rect(r["x"], r["y"], r["width"], r["height"])
+        for c in project["cells"]:
+            known(c, "x y source")
+            p = self.pos(c["x"], c["y"])
+            require(p not in self.grid, "duplicate cell")
+            self.grid[p] = parse(c["source"])
+        for h in project["playheads"]:
+            known(h, "id sequence x y direction instrument audible")
+            require(h["id"] not in self.heads, "duplicate playhead")
+            self.heads[h["id"]] = self._make_head(h)
+        self.song = Song(project["song"], self.heads) if "song" in project else None
+        self.song_index = 0
+        self.stopped_parts = set()
+        self.next_head_id = max(self.heads, default=-1) + 1
+        for instr in self.grid.values():
+            self.work = 0
+            self.check_authored_instruction(instr)
+        self.work = 0
+
+    def _make_head(self, h):
+        i = integer(h["id"])
+        self.pos(h["x"], h["y"])
+        require(type(h.get("audible", True)) is bool, "audible must be boolean")
+        require(
+            h["sequence"] in self.frames
+            and h["direction"] in DIR
+            and h["instrument"] in self.bindings,
+            "invalid playhead",
+        )
+        head = Head(
+            i,
+            h["sequence"],
+            h["x"],
+            h["y"],
+            h["direction"],
+            h["instrument"],
+            h.get("audible", True),
+            positive(F(str(self.project.get("defaultStep", "1/4")))),
+            random.Random(self.project.get("seed", 0) + i),
+        )
+        head.locals = {}
+        head.defaults = {}
+        head.due = self.now
+        return head
+
+    def add_head(self, x, y, direction, sequence, instrument, audible):
+        require(len(self.heads) < 64, "playhead limit")
+        declaration = dict(
+            id=self.next_head_id,
+            x=x,
+            y=y,
+            direction=direction,
+            sequence=sequence,
+            instrument=instrument,
+            audible=audible,
+        )
+        head = self._make_head(declaration)
+        self.heads[head.id] = head
+        if self.song:
+            head.status = "stopped"
+        self.next_head_id += 1
+        self.project["playheads"].append(declaration)
+        return head
+
+    def duplicate_head(self, head_id):
+        require(head_id in self.heads, "unknown playhead")
+        source = next(h for h in self.project["playheads"] if h["id"] == head_id)
+        return self.add_head(
+            source["x"],
+            source["y"],
+            source["direction"],
+            source["sequence"],
+            source["instrument"],
+            source.get("audible", True),
+        )
+
+    def edit_head(self, head_id, x, y, direction, sequence, instrument, audible):
+        require(head_id in self.heads, "unknown playhead")
+        declaration = dict(
+            id=head_id,
+            x=x,
+            y=y,
+            direction=direction,
+            sequence=sequence,
+            instrument=instrument,
+            audible=audible,
+        )
+        head = self._make_head(declaration)
+        original = next(h for h in self.project["playheads"] if h["id"] == head_id)
+        if self.song and head_id not in self.scene_parts():
+            head.status = "stopped"
+        original.update(declaration)
+        self.heads[head_id] = head
+        self.clear_head_playback(head_id)
+        return head
+
+    def remove_head(self, head_id):
+        require(head_id in self.heads, "unknown playhead")
+        self.project["playheads"] = [
+            h for h in self.project["playheads"] if h["id"] != head_id
+        ]
+        if self.song:
+            for parts in self.song.scenes.values():
+                if head_id in parts:
+                    parts.remove(head_id)
+            for scene, cells in self.project["song"].get("entryCells", {}).items():
+                cells.pop(str(head_id), None)
+                self.song.entries.pop((scene, head_id), None)
+            for section, overrides in zip(self.project["song"]["timeline"], self.song.overrides):
+                overrides.pop(head_id, None)
+                if "overrides" in section:
+                    section["overrides"].pop(str(head_id), None)
+                    if not section["overrides"]:
+                        del section["overrides"]
+        del self.heads[head_id]
+        self.clear_head_playback(head_id)
+
+    def clear_head_playback(self, head_id):
+        self.cancel_queued_onsets(head_id)
+        self.voices = {k: e for k, e in self.voices.items() if e.lane[0] != head_id}
+        self.ramps = {k: r for k, r in self.ramps.items() if k[0] != head_id}
+
+    def cancel_queued_onsets(self, head_id):
+        self.queue = [item for item in self.queue if item[2].lane[0] != head_id]
+        heapq.heapify(self.queue)
+
+    def check_authored_instruction(self, instr):
+        base = base_instruction(instr)
+        if base.op == "call" and base.args[0] in ("note", "emit", "set", "use", "ramp"):
+            # A shared cell may execute under any configured binding.
+            failures = []
+            for b in self.bindings:
+                try:
+                    self.check_instruction(
+                        instr,
+                        SimpleNamespace(binding=b, sequence="", id=0, audible=False),
+                    )
+                    return
+                except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
+                    if self.work > self.limit:
+                        raise
+                    failures.append(str(exc))
+            raise Error("invalid event instruction: " + ", ".join(failures))
+        if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] == "flow") or (
+                base.op == "method" and base.args[1] == "transpose"):
+            self.check_instruction(instr, None)
+
+    def pos(self, x, y):
+        x = integer(x)
+        y = integer(y)
+        require(0 <= x < self.w and 0 <= y < self.h, "address outside world")
+        return x, y
+
+    def rect(self, x, y, w, h):
+        x, y = self.pos(x, y)
+        w = integer(w)
+        h = integer(h)
+        require(min(w, h) > 0, "empty rectangle")
+        self.pos(x + w - 1, y + h - 1)
+        return Rect(x, y, w, h)
+
+    def resize_grid(self, width, height):
+        """Keep world coordinates fixed. Check every retained address before publication."""
+        width, height = grid_dimensions(width, height)
+        if (self.w, self.h) == (width, height):
+            return
+        full_main = self.frames.get("main") == Rect(0, 0, self.w, self.h)
+
+        def inside(x, y):
+            return 0 <= x < width and 0 <= y < height
+
+        def check_point(x, y, label):
+            require(inside(x, y), f"{label} at ({x}, {y}) would be outside the grid")
+
+        def check_rect(rect, label):
+            check_point(rect.x + rect.w - 1, rect.y + rect.h - 1, label)
+
+        def check_local(value, label):
+            if isinstance(value, Cell):
+                check_point(value.x, value.y, label)
+            elif isinstance(value, Rect):
+                check_rect(value, label)
+            elif isinstance(value, dict):
+                for entry in value.values():
+                    check_local(entry, label)
+            elif isinstance(value, tuple) and not isinstance(value, Node):
+                for entry in value:
+                    check_local(entry, label)
+
+        if width < self.w or height < self.h:
+            for (x, y), instruction in self.grid.items():
+                if instruction != EMPTY:
+                    check_point(x, y, "Live instruction")
+            for cell in self.project["cells"]:
+                if cell["source"].strip():
+                    check_point(cell["x"], cell["y"], "Authored instruction")
+            for head in self.heads.values():
+                check_point(head.x, head.y, f"Playhead {head.id}")
+                for route in head.flow_returns:
+                    check_point(route.cell.x, route.cell.y, f"Flow return for playhead {head.id}")
+                for name, value in head.locals.items():
+                    check_local(value, f"Playhead {head.id} variable {name}")
+            for h in self.project["playheads"]:
+                check_point(h["x"], h["y"], f"Start of playhead {h['id']}")
+            for name, frame in self.frames.items():
+                if name != "main" or not full_main:
+                    check_rect(frame, f"Sequence {name}")
+            for name, region in self.regions.items():
+                check_rect(region, f"Region {name}")
+            for edit in self.edits:
+                for x, y in edit[2]:
+                    check_point(x, y, "Pending edit")
+            # Only explicit blanks can remain outside after these checks.
+            self.grid = {pos: n for pos, n in self.grid.items() if inside(*pos)}
+            self.project["cells"] = [
+                c for c in self.project["cells"] if inside(c["x"], c["y"])
+            ]
+            self.trace.clear()
+
+        self.w, self.h = width, height
+        self.project["grid"].update(width=width, height=height)
+        if full_main:
+            self.frames["main"] = Rect(0, 0, width, height)
+            next(f for f in self.project["sequences"] if f["id"] == "main").update(
+                width=width, height=height
+            )
+
+    def charge(self, n):
+        self.work += n
+        require(self.work <= self.limit, "activation work budget exceeded")
+
+    def measure(self, value):
+        """Count logical references, including nested arrays sharing the same values."""
+        self.charge(1)
+        if isinstance(value, Material):
+            self.charge(value.w * value.h)
+            if value.span:
+                for row in value.rows:
+                    self.charge(sum(map(len, row)))
+            else:
+                for row in value.rows:
+                    for n in row:
+                        self.measure(n)
+        elif isinstance(value, tuple):
+            for item in value:
+                self.measure(item)
+        elif isinstance(value, dict):
+            for item in value.values():
+                self.measure(item)
+
+    def material(self, v):
+        if isinstance(v, str) and v in self.frames:
+            v = self.frames[v]
+        if isinstance(v, Material):
+            return v
+        require(isinstance(v, Rect), "expected a region, patch or phrase")
+        self.charge(v.w * v.h)
+        return Material(
+            tuple(
+                tuple(self.grid.get((x, y), EMPTY) for x in range(v.x, v.x + v.w))
+                for y in range(v.y, v.y + v.h)
+            )
+        )
+
+    def plan(self, m, r, clear=False):
+        require(
+            isinstance(r, Rect) and not m.span and m.w <= r.w and m.h <= r.h,
+            "patch exceeds destination",
+        )
+        self.charge(r.w * r.h if clear else m.w * m.h)
+        for row in m.rows:
+            for instr in row:
+                self.measure(instr)
+        changes = (
+            {(r.x + x, r.y + y): EMPTY for y in range(r.h) for x in range(r.w)}
+            if clear
+            else {}
+        )
+        changes.update(
+            {
+                (r.x + x, r.y + y): v
+                for y, row in enumerate(m.rows)
+                for x, v in enumerate(row)
+            }
+        )
+        return changes
+
+    def commit(self, changes, owner):
+        previous = {p: self.grid.get(p, EMPTY) for p in changes}
+        self.grid.update(changes)
+        self.grid_revision += 1
+        self.trace.append((self.now, owner, "write", previous))
+
+    def _check_area_name(self, name):
+        require(
+            parse(name) == node("id", name)
+            and name not in read_only_names,
+            "Choose a boustro identifier",
+        )
+        require(
+            name not in self.frames
+            and name not in self.regions
+            and all(name not in head.locals for head in self.heads.values()),
+            "Name already in use",
+        )
+
+    def create_sequence(self, name, selection):
+        self._check_area_name(name)
+        r = self.rect(selection.x, selection.y, selection.w, selection.h)
+        self.project["sequences"].append(
+            dict(id=name, x=r.x, y=r.y, width=r.w, height=r.h)
+        )
+        self.frames[name] = r
+
+    def name_region(self, name, selection):
+        self._check_area_name(name)
+        r = self.rect(selection.x, selection.y, selection.w, selection.h)
+        self.project.setdefault("regions", []).append(
+            dict(id=name, x=r.x, y=r.y, width=r.w, height=r.h)
+        )
+        self.regions[name] = r
+
+    def redefine_region(self, name, selection):
+        self._redefine_area(name, selection, self.regions, "regions")
+
+    def redefine_sequence(self, name, selection):
+        self._redefine_area(name, selection, self.frames, "sequences")
+
+    def _redefine_area(self, name, selection, areas, group):
+        require(name in areas, "Unknown area")
+        r = self.rect(selection.x, selection.y, selection.w, selection.h)
+        declaration = next(item for item in self.project[group] if item["id"] == name)
+        declaration.update(x=r.x, y=r.y, width=r.w, height=r.h)
+        areas[name] = r
+
+    def instantiate(self, name, original, x, y):
+        self.work = 0
+        self._check_area_name(name)
+        m = self.material(self.frames[original])
+        r = self.rect(x, y, m.w, m.h)
+        changes = self.plan(m, r)
+        self.apply_editor(changes)
+        self.frames[name] = r
+        self.project["sequences"].append(
+            dict(id=name, x=r.x, y=r.y, width=r.w, height=r.h)
+        )
+
+    def assign_head(self, head_id, sequence):
+        require(
+            sequence in self.frames and head_id in self.heads,
+            "unknown playhead or frame",
+        )
+        self.heads[head_id].sequence = sequence
+        for declaration in self.project["playheads"]:
+            if declaration["id"] == head_id:
+                declaration["sequence"] = sequence
+
+    def edit(self, cells, beat=None, *, prior_work=0):
+        self.work = prior_work
+        changes = {}
+        sources = {}
+        for x, y, s in cells:
+            self.charge(1)
+            pos = self.pos(x, y)
+            require(pos not in changes, "duplicate edit coordinate")
+            changes[pos] = parse("" if s is None else s)
+            sources[pos] = s
+            self.measure(changes[pos])
+            self.check_authored_instruction(changes[pos])
+        require(len(self.edits) < 256, "pending edit limit")
+        due = self.now if beat is None else F(beat)
+        require(due >= self.now, "edit behind frontier")
+        self.serial += 1
+        heapq.heappush(self.edits, (due, self.serial, changes, sources))
+        return self.serial
+
+    def apply_editor(self, changes, sources=None):
+        self.commit(changes, None)
+        cells = {(c["x"], c["y"]): c for c in self.project["cells"]}
+        for (x, y), instr in changes.items():
+            text = source(instr) if sources is None else sources[x, y]
+            if text is None:
+                cells.pop((x, y), None)
+            else:
+                cells[x, y] = dict(x=x, y=y, source=text)
+        self.project["cells"] = list(cells.values())
+
+    def scene_parts(self):
+        if self.song and 0 < self.song_index <= len(self.song.names):
+            return self.song.parts(self.song_index - 1)
+        return ()
+
+    def end_arrangement(self):
+        self.ramps.clear()
+        for head in self.heads.values():
+            if head.flow_returns:
+                head.step_index = head.flow_returns[0].resume_step
+            head.flow_returns.clear()
+        if self.song:
+            self.song_index = len(self.song.starts)
+
+    def change_scene(self):
+        previous = set(self.scene_parts())
+        self.song_index += 1
+        current = set(self.scene_parts())
+        self.stopped_parts = previous - current
+        for i in self.stopped_parts:
+            self.clear_head_playback(i)
+        for declaration in self.project["playheads"]:
+            i = declaration["id"]
+            if i not in current:
+                self.heads[i].status = "stopped"
+                if self.heads[i].flow_returns:
+                    self.trace.append((self.now, i, "flow", tuple(self.heads[i].flow_returns)))
+                self.heads[i].flow_returns.clear()
+            elif i not in previous:
+                self.heads[i] = self._make_head(declaration)
+            if i in current:
+                scene = self.song.names[self.song_index - 1]
+                instruction = self.song.instruction(self.song_index - 1, i)
+                head = self.heads[i]
+                if instruction and head.status == "running":
+                    self.work = 0
+                    rng = head.rng.getstate()
+                    try:
+                        route = self.eval(instruction, head)
+                        if isinstance(route, TimedRoute):
+                            self.enter_flow(head, route, section_entry=True)
+                    except (ValueError, KeyError, ArithmeticError, TypeError, IndexError, RecursionError) as exc:
+                        head.rng.setstate(rng)
+                        head.status = "paused"
+                        head.error = f"Section {scene}: {source(instruction)} — {exc}"
+
+    def next_due(self):
+        return min(
+            [h.due for h in self.heads.values() if h.status == "running"]
+            + [r.due for r in self.ramps.values()]
+            + [q[0] for q in self.queue[:1] + self.edits[:1]]
+            + (
+                self.song.starts[self.song_index : self.song_index + 1]
+                if self.song
+                else []
+            ),
+            default=None,
+        )
+
+    def next_cell(self, h):
+        dx, dy = DIR[h.direction]
+        return (h.x + dx) % self.w, (h.y + dy) % self.h
+
+    def advance(self, *, audio=False):
+        now = self.next_due()
+        if now is None:
+            return []
+        self.now = now
+        self.stopped_parts = set()
+        self.batch = []
+        self.include_controls = audio
+        # Return before processing entry code or fetching a cell at the endpoint.
+        for h in self.heads.values():
+            while h.status == "running" and h.flow_returns and h.flow_returns[-1].end <= now:
+                self.trace.append((now, h.id, "flow", tuple(h.flow_returns)))
+                resume = h.flow_returns.pop()
+                h.x, h.y, h.direction = resume.cell.x, resume.cell.y, resume.direction
+                h.step_index = resume.resume_step
+        self.voices = {
+            k: e
+            for k, e in self.voices.items()
+            if e.policy == "persistent" or e.beat + e.hold > now
+        }
+        for key, ramp in list(self.ramps.items()):
+            if ramp.due == now:
+                self.update_sounding(key, ramp.value(now))
+                if now == ramp.end:
+                    head, binding, control = key
+                    defaults = self.heads[head].defaults.setdefault(binding, {})
+                    if control in defaults.get("params", {}):
+                        defaults["params"] = {**defaults["params"], control: ramp.target}
+                    else:
+                        defaults[control] = ramp.target
+                    del self.ramps[key]
+                else:
+                    ramp.due = min(now + RAMP_TICK, ramp.end)
+        if self.song and self.song.starts[self.song_index : self.song_index + 1] == [now]:
+            self.change_scene()
+        self.history_floor = max(self.history_floor, now - self.retention)
+        while self.history and self.history[0].beat < self.history_floor:
+            self.history.popleft()
+        while self.queue and self.queue[0][0] == now:
+            self.publish(*heapq.heappop(self.queue)[2:])
+        while self.edits and self.edits[0][0] == now:
+            self.apply_editor(*heapq.heappop(self.edits)[2:])
+        for i, h in sorted(self.heads.items()):
+            if h.due != now or h.status != "running":
+                continue
+            self.work = 0
+            self.immediate = 0
+            while h.due == now and h.status == "running":
+                n = self.grid.get((h.x, h.y), EMPTY)
+                rng = h.rng.getstate()
+                try:
+                    self.charge(1)
+                    route = self.eval(n, h)
+                    visit = (h.x, h.y, h.direction)
+                    if h.flow_returns:
+                        visit += (h.flow_returns[-1],)
+                    self.trace.append((now, i, "visit", visit))
+                    if isinstance(route, TimedRoute):
+                        self.enter_flow(h, route)
+                    elif h.status == "running":
+                        h.x, h.y = self.next_cell(h)
+                except (
+                    ValueError,
+                    KeyError,
+                    ArithmeticError,
+                    TypeError,
+                    IndexError,
+                    RecursionError,
+                ) as e:
+                    h.rng.setstate(rng)
+                    h.status = "paused"
+                    h.error = f"({h.x},{h.y}) {source(n)} — {e}"
+        return self.batch
+
+    def enter_flow(self, h, route, *, section_entry=False):
+        end = route.end
+        direction = h.direction
+        before = tuple(h.flow_returns)
+        resume_step = h.step_index
+        if section_entry:
+            # An entry redirects the part on the downbeat, even during a long step.
+            if h.flow_returns:
+                resume = h.flow_returns[0]
+                cell, direction = resume.cell, resume.direction
+                resume_step = resume.resume_step
+            else:
+                cell = Cell(h.x, h.y)
+            h.flow_returns.clear()
+            self.cancel_queued_onsets(h.id)
+        else:
+            require(len(h.flow_returns) < MAX_FLOW_DEPTH, "flow nesting limit reached")
+            cell = Cell(*self.next_cell(h))
+            resume_step += 1
+            if h.flow_returns:
+                end = min(end, h.flow_returns[-1].end)
+                route = replace(route, semitones=num(h.flow_returns[-1].semitones + route.semitones))
+        self.trace.append((self.now, h.id, "flow", before))
+        h.flow_returns.append(replace(route, cell=cell, direction=direction, end=end,
+                                      target=route.cell, heading=route.direction, resume_step=resume_step,
+                                      caller=None if section_entry else Cell(h.x, h.y)))
+        h.x, h.y, h.direction = route.cell.x, route.cell.y, route.direction
+        h.step_index = 0
+        h.due = self.now
+
+    def with_ramp_levels(self, e, beat):
+        if self.ramps:
+            levels = {control: r.value(beat) for (head, binding, control), r in self.ramps.items()
+                      if head == e.lane[0] and binding == e.binding and r.start <= beat <= r.end}
+            if levels:
+                e = replace(e, controls=tuple((dict(e.controls) | levels).items()))
+        return e
+
+    def publish(self, e, origin=None):
+        e = self.with_ramp_levels(e, self.now)
+        self.counter += 1
+        if self.ordinal_beat != self.now:
+            self.ordinal = 0
+            self.ordinal_beat = self.now
+        e = replace(e, beat=self.now, ordinal=self.ordinal, identity=self.counter)
+        self.ordinal += 1
+        self.batch.append(e)
+        self.history.append(e)
+        if e.audible and e.policy == "gated" and e.hold:
+            self.voices[e.identity] = e
+        if e.audible and e.policy == "persistent":
+            self.voices[(e.lane, e.binding)] = e
+        head = self.heads.get(e.lane[0])
+        if head:
+            # Older snapshots have no source address for pending strokes.
+            cell = (head.x, head.y) if origin is None else origin
+            self.trace.append((self.now, head.id, "event", cell))
+        if len(self.history) > 65536:
+            self.history_floor = max(self.history_floor, self.history[0].beat)
+            oldest = self.history.popleft().beat
+            self.evicted_through = oldest
+            while self.history and self.history[0].beat == oldest:
+                self.history.popleft()
+
+    def update_sounding(self, key, value, ramp=None):
+        head, binding, control = key
+        for identity, voice in self.voices.items():
+            if voice.lane[0] == head and voice.binding == binding:
+                controls = dict(voice.controls)
+                controls[control] = value
+                self.voices[identity] = replace(voice, controls=tuple(controls.items()))
+        if self.include_controls:
+            self.batch.append(RampStart(self.now, *key, value, ramp.target, ramp.end) if ramp
+                              else ControlChange(self.now, *key, value))
+
+    def start_ramp(self, h, p):
+        control = p["control"]
+        binding = self.bindings[h.binding]
+        spec = ramp_control(binding, control)
+        key = (h.id, h.binding, control)
+        end = num(self.now + positive(p["beats"]))
+        target = ramp_level(spec, p["to"])
+        if "from" in p:
+            initial = p["from"]
+        elif key in self.ramps:
+            initial = self.ramps[key].value(self.now)
+        else:
+            defaults = h.defaults.get(h.binding, {})
+            initial = defaults.get("params", {}).get(control, defaults.get(control))
+            if initial is None and control in binding.get("defaults", {}):
+                initial = F(str(binding["defaults"][control]))
+            sounding = (e for e in self.voices.values() if e.lane[0] == h.id and e.binding == h.binding
+                        and control in dict(e.controls))
+            latest = max(sounding, key=lambda e: e.identity, default=None)
+            if latest is not None:
+                initial = dict(latest.controls)[control]
+            require(initial is not None, "ramp needs from: when the starting control value is unknown")
+        initial = ramp_level(spec, initial)
+        self.ramps[key] = ControlRamp(self.now, end, initial, target, min(self.now + RAMP_TICK, end))
+        self.update_sounding(key, initial, self.ramps[key])
+
+    def eval(self, n, h, *, semitones=F(0), sounding=True):
+        self.charge(1)
+        op, a = n
+
+        def ev(child):
+            return self.eval(child, h)
+
+        if op == "transpose":
+            return self.eval(a[1], h, semitones=num(semitones + num(ev(a[0]))), sounding=sounding)
+        if op == "mask":
+            pattern = rhythm_pattern(ev(a[0]))
+            rotation = integer(ev(a[2])) if a[2] is not None else 0
+            enabled = pattern[(h.step_index - rotation) % len(pattern)]
+            return self.eval(a[1], h, semitones=semitones, sounding=sounding and bool(enabled))
+        if op == "empty":
+            return
+        if op == "number":
+            return num(a[0])
+        if op == "symbol":
+            return Symbol(a[0])
+        if op in ("bool", "string", "quote"):
+            return a[0]
+        if op == "dir":
+            h.direction = ARROW[a[0]]
+            return
+        if op == "id":
+            k = a[0]
+            if k == "t":
+                return self.now // self.tick
+            if k == "beat":
+                return self.now
+            if k in flow_clocks:
+                require(h.flow_returns, f"{k} requires an active flow")
+                if k == "flowStep":
+                    return h.step_index
+                route = h.flow_returns[-1]
+                return num((self.now - route.start) / (route.end - route.start))
+            if k in section_clocks:
+                require(self.song and 0 < self.song_index <= len(self.song.names),
+                        f"{k} requires an active arrangement section")
+                start, end = self.song.starts[self.song_index - 1:self.song_index + 1]
+                if k == "sectionLength":
+                    return num(end - start)
+                if k == "sectionBeat":
+                    return num(self.now - start)
+                return num((self.now - start) / (end - start))
+            if k in h.locals:
+                return h.locals[k]
+            if k in self.regions:
+                return self.regions[k]
+            if k in self.frames or k in ("world", "here"):
+                return k
+            raise Error("undefined variable " + k)
+        if op == "assign":
+            require(a[0] in h.locals or len(h.locals) < 128, "variable limit")
+            value = ev(a[1])
+            self.measure(value)
+            h.locals[a[0]] = value
+            return
+        if op == "array":
+            return tuple(map(ev, a))
+        if op == "record":
+            return {k: ev(v) for k, v in a[0]}
+        if op == "index":
+            arr = ev(a[0])
+            i = integer(ev(a[1]))
+            require(type(arr) is tuple and 0 <= i < len(arr), "invalid index")
+            return arr[i]
+        if op == "unary":
+            if a[0] == "-" and a[1].op == "number":
+                return num(-a[1].args[0])
+            k, v = a[0], ev(a[1])
+            if k == "+":
+                return num(v)
+            if k == "!":
+                return not boolean(v)
+            return num(-num(v) if k == "-" else ~integer(v))
+        if op == "binary":
+            k, left, right = a
+            left = ev(left)
+            if k == "&&":
+                return boolean(left) and boolean(ev(right))
+            if k == "||":
+                return boolean(left) or boolean(ev(right))
+            right = ev(right)
+            if k in ("==", "!="):
+                return (
+                    (
+                        type(left) is type(right)
+                        or type(left) in (int, F)
+                        and type(right) in (int, F)
+                    )
+                    and left == right
+                ) == (k == "==")
+            left = num(left)
+            right = num(right)
+            binary = {
+                "+": operator.add,
+                "-": operator.sub,
+                "*": operator.mul,
+                "/": operator.truediv,
+                "%": operator.mod,
+                "<": operator.lt,
+                ">": operator.gt,
+                "<=": operator.le,
+                ">=": operator.ge,
+            }
+            if k in binary:
+                if k == "%":
+                    integer(left)
+                    require(integer(right) > 0, "modulo requires positive divisor")
+                v = binary[k](left, right)
+                return v if type(v) is bool else num(v)
+            left = integer(left)
+            right = integer(right)
+            if k in ("<<", ">>"):
+                require(0 <= right <= 63, "invalid shift")
+                mask = (1 << 64) - 1
+                u = (left << right) & mask if k == "<<" else (left & mask) >> right
+                return num(u - (1 << 64) if u >> 63 else u)
+            return num(
+                {"&": operator.and_, "^": operator.xor, "|": operator.or_}[k](
+                    left, right
+                )
+            )
+        receiver = ev(a[0]) if op == "method" else None
+        name, args = a[-2:]
+        fields = bind(name, args, op == "method")
+        if name == "branch":
+            direction = ev(fields["yes" if boolean(ev(fields["condition"])) else "no"])
+            require(direction in DIR, "invalid direction")
+            h.direction = direction
+            return
+        p = {k: ev(v) for k, v in fields.items()}
+        if name in ("cell", "region", "offset"):
+            if name == "offset":
+                require(receiver == "here", "expected here")
+                return Cell(*self.pos(h.x + integer(p["dx"]), h.y + integer(p["dy"])))
+            require(receiver in (None, "world"), "invalid address receiver")
+            f = (
+                self.frames[h.sequence]
+                if receiver is None
+                else Rect(0, 0, self.w, self.h)
+            )
+            x, y = integer(p["x"]), integer(p["y"])
+            w, hgt = integer(p.get("width", 1)), integer(p.get("height", 1))
+            require(
+                x >= 0 and y >= 0 and x + w <= f.w and y + hgt <= f.h,
+                "address outside frame",
+            )
+            return (
+                Cell(*self.pos(f.x + x, f.y + y))
+                if name == "cell"
+                else self.rect(f.x + x, f.y + y, w, hgt)
+            )
+        if op == "method" and name in ("instruction", "get", "replace", "set", "transpose"):
+            require(isinstance(receiver, Cell), "expected cell")
+            receiver = (receiver.x, receiver.y)
+            old = self.grid.get(receiver, EMPTY)
+            if name == "instruction":
+                return old
+            if name == "transpose":
+                interval = num(p["semitones"])
+                if not interval:
+                    return
+                if old.op == "transpose" and is_constant(old.args[0]):
+                    interval = num(interval + num(ev(old.args[0])))
+                    old = old.args[1]
+                new = node("transpose", lit(interval), old) if interval else old
+                self.check_authored_instruction(new)
+                self.commit({receiver: new}, h.id)
+                return
+            if name == "replace":
+                new = p["instruction"]
+                require(isinstance(new, Node), "expected quote")
+            else:
+                wrappers = []
+                while old.op in ("transpose", "mask"):
+                    wrappers.append(old)
+                    old = old.args[1]
+                require(old.op in ("call", "method"), "cell has no arguments")
+                k = p["field"]
+                d = bind(old.args[-2], old.args[-1], old.op == "method")
+                if name == "get":
+                    return d[k]
+                d[k] = lit(p["value"])
+                new = Node(old.op, old.args[:-1] + (tuple(d.items()),))
+                for wrapper in reversed(wrappers):
+                    new = node(wrapper.op, wrapper.args[0], new, *wrapper.args[2:])
+            self.check_instruction(new, h)
+            self.commit({receiver: new}, h.id)
+            return
+        if op == "method" and name in ("sustain", "follow"):
+            return self.phrase_answer(receiver, name, p, h)
+        if op == "method":
+            items = (
+                list(receiver)
+                if name.startswith("interleave") and type(receiver) is tuple
+                else [receiver]
+            )
+            require(items, "empty materials")
+            materials = [self.material(i) for i in items]
+            if (
+                name == "randomise"
+                and "values" in p
+                and p["target"] in ("columns", "rows", "bundles")
+            ):
+                p["values"] = tuple(self.material(v) for v in p["values"])
+            m = transformed(name, materials, p, h.rng, self.charge, self.validate_event)
+            if name == "randomise" and not m.span:
+                for row in m.rows:
+                    for instr in row:
+                        self.check_instruction(instr, h)
+            if name == "randomise" and m.span:
+
+                def resolved(e):
+                    self.validate_event(e)
+                    b = self.bindings[e.binding]
+                    return replace(e, policy=b["policy"], version=b.get("version", 1))
+
+                m = Material(
+                    tuple(
+                        tuple(
+                            tuple((off, resolved(e)) for off, e in bundle)
+                            for bundle in row
+                        )
+                        for row in m.rows
+                    ),
+                    m.span,
+                )
+            return m
+        if name == "rand":
+            n = integer(p["n"])
+            require(n > 0, "invalid rand")
+            return h.rng.randrange(n)
+        if name == "stop":
+            if h.flow_returns:
+                h.due = h.flow_returns[-1].end
+            else:
+                h.status = "stopped"
+            return
+        if name == "flow":
+            require(isinstance(p["from"], Cell), "flow must start from a cell")
+            require(isinstance(p["direction"], str) and p["direction"] in DIR, "invalid flow direction")
+            knots = flow_knots(p.get("curve", "linear"))
+            return TimedRoute(p["from"], p["direction"], num(self.now + positive(p["beats"])),
+                              self.now, knots, semitones=semitones)
+        if name == "turn":
+            require(p["direction"] in DIR, "invalid direction")
+            h.direction = p["direction"]
+            return
+        if name == "use":
+            require(p["instrument"] in self.bindings, "missing binding")
+            h.binding = p["instrument"]
+            return
+        if name == "ramp":
+            self.start_ramp(h, p)
+            return
+        if name in ("wait", "rest"):
+            self.schedule_cell(h, positive(p.get("beats", h.step)))
+            return
+        if name == "place":
+            self.commit(
+                self.plan(
+                    self.material(p["patch"]), p["into"], boolean(p.get("clear", False))
+                ),
+                h.id,
+            )
+            return
+        if name == "capture":
+            return self.capture(p)
+        if name == "play":
+            m = p["phrase"]
+            require(isinstance(m, Material) and m.span, "expected phrase")
+            if not sounding:
+                self.schedule_cell(h, m.w * m.span)
+                return
+            self.charge(m.w * m.h)
+            pending = []
+            for y, row in enumerate(m.rows):
+                for x, b in enumerate(row):
+                    for off, e in b:
+                        self.charge(1)
+                        pending.append(
+                            replace(
+                                e,
+                                beat=self.now + x * m.span + off,
+                                sequence=h.sequence,
+                                lane=(h.id, y),
+                                audible=h.audible,
+                                policy=self.bindings[e.binding]["policy"],
+                                version=self.bindings[e.binding].get("version", 1),
+                            )
+                        )
+            self.schedule_cell(h, m.w * m.span, pending, semitones=semitones)
+            return
+        b = p.get("instrument", h.binding)
+        controls = self.bindings[b].get("controls", {}) if b in self.bindings else {}
+        # Preserve older instruments with an actual control named hits.
+        ratchet = name == "note" and "hits" in p and "hits" not in controls
+        count = stroke_count(p.pop("hits")) if ratchet else 1
+        self.check_fields(h, p)
+        defaults = dict(h.defaults.get(b, {}))
+        if name == "set":
+            require(not set(p) & {"degree", "instrument"}, "invalid default field")
+            step = positive(p.get("step", h.step))
+            defaults.update({k: v for k, v in p.items() if k != "step"})
+            self.event(h, b, 0, defaults)
+            h.step = step
+            h.defaults[b] = defaults
+            return
+        step = positive(p.get("step", h.step))
+        defaults.update(p)
+        degree = p["degree"]
+        chord = degree if type(degree) is tuple else (degree,)
+        if ratchet:
+            self.charge(count * max(1, len(chord)))
+            spacing = num(step / count)
+            events = []
+            for index, params in enumerate(stroke_parameters(defaults, controls, count)):
+                onset = num(self.now + index * spacing)
+                for d in chord:
+                    events.append(replace(self.event(h, b, d, params), beat=onset))
+        else:
+            events = [self.event(h, b, d, defaults) for d in chord]
+        self.schedule_cell(h, step if name == "note" else 0, events if sounding else (), semitones=semitones)
+
+    def schedule_cell(self, h, duration, pending=(), *, semitones=0):
+        due = self.now + duration
+        if h.flow_returns:
+            route = h.flow_returns[-1]
+            semitones = num(semitones + route.semitones)
+            if route.knots:
+                # Cell offsets are relative to now. Map both ends of each note
+                # so chords, ratchets and phrase gates share the playhead clock.
+                offset = route.written_beat(self.now) - self.now
+                due = route.performed_beat(min(due + offset, route.end))
+                pending = [route.performed_event(e, e.beat + offset) for e in pending
+                           if e.beat + offset < route.end]
+            else:
+                due = min(due, route.end)
+                pending = [e for e in pending if e.beat < route.end]
+        if pending:
+            if semitones:
+                shifted = []
+                for event in pending:
+                    if self.bindings[event.binding]["pitch"]["mode"] not in ("raw", "variant"):
+                        event = event.transposed(semitones)
+                        self.validate_event(event)
+                    shifted.append(event)
+                pending = shifted
+            self.schedule_events(pending, (h.x, h.y))
+        if duration:
+            h.due = due
+            h.step_index += 1
+
+    def schedule_events(self, pending, origin):
+        require(len(self.queue) + len(pending) <= 65536, "playback queue full")
+        self.check_count(sum(e.beat == self.now for e in pending))
+        require(
+            len(self.voices) + len(self.queue) + len(pending) <= 65536,
+            "active logical voice limit",
+        )
+        for e in pending:
+            if e.beat == self.now:
+                self.publish(e, origin)
+            else:
+                self.serial += 1
+                heapq.heappush(self.queue, (e.beat, self.serial, e, origin))
+
+    def check_instruction(self, n, h):
+        validate(n, True)
+        shift = F(0)
+        while n.op in ("transpose", "mask"):
+            if n.op == "mask":
+                pattern, n, rotation = n.args
+                if is_constant(pattern):
+                    rhythm_pattern(self.eval(pattern, h))
+                if rotation is not None and is_constant(rotation):
+                    integer(self.eval(rotation, h))
+                continue
+            amount, n = n.args
+            if is_constant(amount):
+                value = num(self.eval(amount, h))
+                if shift is not None:
+                    shift = num(shift + value)
+            else:
+                shift = None
+        if n.op == "method" and n.args[1] == "transpose":
+            amount = bind("transpose", n.args[2], True)["semitones"]
+            if is_constant(amount):
+                num(self.eval(amount, h))
+        if n.op == "call":
+            name, args = n.args
+            fields = bind(name, args)
+            if name == "ramp":
+                spec = {}
+                if is_constant(fields["control"]):
+                    spec = ramp_control(self.bindings[h.binding], self.eval(fields["control"], h))
+                if is_constant(fields["beats"]):
+                    positive(self.eval(fields["beats"], h))
+                for key in ("from", "to"):
+                    if key in fields and is_constant(fields[key]):
+                        ramp_level(spec, self.eval(fields[key], h))
+            if name in ("note", "emit", "set"):
+                binding = fields.get("instrument")
+                target = binding.args[0] if binding and binding.op in ("symbol", "string") else h.binding
+                controls = self.bindings.get(target, {}).get("controls", {})
+                ratchet = name == "note" and "hits" in fields and "hits" not in controls
+                hits = fields.pop("hits") if ratchet else None
+                self.check_fields(h, fields, True)
+
+                resolved = {
+                    k: self.eval(v, h) for k, v in fields.items() if is_constant(v)
+                }
+                if "step" in resolved:
+                    positive(resolved["step"])
+                degrees = resolved.get("degree", 0)
+                chord = degrees if type(degrees) is tuple else (degrees,)
+                variants = (resolved,)
+                if ratchet:
+                    count = stroke_count(self.eval(hits, h)) if is_constant(hits) else None
+                    variants = stroke_parameters(resolved, controls, count, checking=True)
+                for params in variants:
+                    if ratchet:
+                        self.charge(max(1, len(chord)))
+                    for d in chord:
+                        self.event(h, resolved.get("instrument", h.binding), d, params)
+                        if shift and name != "set" and "degree" in resolved:
+                            mapped_pitch(self.bindings[resolved.get("instrument", h.binding)], d, shift)
+            elif (
+                name in ("wait", "rest")
+                and "beats" in fields
+                and is_constant(fields["beats"])
+            ):
+                positive(self.eval(fields["beats"], h))
+            elif name == "use" and is_constant(fields["instrument"]):
+                require(
+                    self.eval(fields["instrument"], h) in self.bindings,
+                    "unknown binding",
+                )
+            elif name == "flow":
+                require(not is_constant(fields["from"]), "flow must start from a cell")
+                if is_constant(fields["direction"]):
+                    direction = self.eval(fields["direction"], h)
+                    require(isinstance(direction, str) and direction in DIR, "invalid flow direction")
+                if is_constant(fields["beats"]):
+                    positive(self.eval(fields["beats"], h))
+                if "curve" in fields and is_constant(fields["curve"]):
+                    flow_knots(self.eval(fields["curve"], h))
+            elif name == "turn" and is_constant(fields["direction"]):
+                require(self.eval(fields["direction"], h) in DIR, "invalid direction")
+
+    def check_count(self, n):
+        self.immediate += n
+        require(self.immediate <= 256, "immediate event limit")
+
+    def check_fields(self, h, p, syntax=False):
+        b = p.get("instrument", h.binding)
+        if syntax and isinstance(b, Node):
+            b = b.args[0] if b.op == "symbol" else h.binding
+        require(b in self.bindings, "unknown binding")
+        require(
+            set(p)
+            <= set(self.bindings[b].get("controls", {}))
+            | {"hold", "step", "degree", "instrument", "params"},
+            "unknown event field",
+        )
+        if syntax:
+            for k in ("step", "hold", "degree"):
+                if k in p and p[k].op in ("symbol", "string", "bool"):
+                    raise Error("invalid " + k)
+            for k in set(p) & set(self.bindings[b].get("controls", {})):
+                value = p[k]
+                if value.op in ("number", "symbol", "bool", "string"):
+                    c = self.bindings[b]["controls"][k]
+                    require(
+                        value.op == "number"
+                        and c.get("min", -math.inf)
+                        <= value.args[0]
+                        <= c.get("max", math.inf),
+                        "invalid control " + k,
+                    )
+            if "degree" in p and p["degree"].op == "number":
+                mapped_pitch(self.bindings[b], p["degree"].args[0])
+            if "step" in p and p["step"].op == "number":
+                positive(p["step"].args[0])
+            if "hold" in p and p["hold"].op == "number":
+                require(p["hold"].args[0] >= 0, "negative hold")
+
+    def event(self, h, b, d, p):
+        binding = self.bindings[b]
+        params = {**binding.get("defaults", {}), **p}
+        if "hold" in p:
+            num(p["hold"])
+        hold = F(str(params.pop("hold", "1/4")))
+        for k in ("step", "degree", "instrument"):
+            params.pop(k, None)
+        explicit = params.pop("params", {})
+        require(isinstance(explicit, dict), "params must be a record")
+        params.update(explicit)
+        for key in set(params) & (set(explicit) | set(p)):
+            num(params[key])
+        e = Event(
+            self.now,
+            h.sequence,
+            (h.id,),
+            0,
+            b,
+            num(d),
+            tuple((k, F(str(v))) for k, v in params.items()),
+            hold,
+            binding["policy"],
+            0,
+            h.audible,
+            binding.get("version", 1),
+        )
+        self.validate_event(e)
+        return e
+
+    def validate_event(self, e):
+        b = self.bindings[e.binding]
+        require(num(e.hold) >= 0, "negative hold")
+        mapped_pitch(b, e.degree, e.semitones)
+        for k, v in e.controls:
+            c = b["controls"][k]
+            require(
+                c.get("min", -math.inf) <= num(v) <= c.get("max", math.inf),
+                "control out of range " + k,
+            )
+
+    def phrase_answer(self, phrase, method, args, head):
+        require(isinstance(phrase, Material) and phrase.span, "expected captured phrase")
+        self.measure(phrase)
+        defaults = head.defaults.get(head.binding, {})
+        columns = [[] for _ in range(phrase.w)]
+        strokes = phrase.strokes()
+
+        def add(onset, pitch, params):
+            column, offset = divmod(onset, phrase.span)
+            event = self.event(head, head.binding, pitch, params)
+            columns[column].append((offset, event))
+
+        if method == "sustain":
+            degree = num(args["degree"])
+            if strokes:
+                first = strokes[0][0]
+                end = max(onset + event.hold for onset, _, event in strokes)
+                add(first, degree, dict(defaults, hold=end - first))
+        else:
+            pitches = args["degrees"]
+            require(isinstance(pitches, tuple) and pitches, "follow needs a nonempty pitch array")
+            pitches = tuple(num(pitch) for pitch in pitches)
+            require(("from" in args) == ("to" in args), "supply both from and to controls")
+            if "to" in args:
+                require(isinstance(args["from"], str) and isinstance(args["to"], str)
+                        and args["to"] in self.bindings[head.binding].get("controls", {}),
+                        "unknown follow control mapping")
+            for index, (onset, _, event) in enumerate(strokes):
+                params = dict(defaults)
+                if "hold" in args:
+                    params["hold"] = args["hold"]
+                if "to" in args:
+                    controls = dict(event.controls)
+                    require(args["from"] in controls, "missing source control " + args["from"])
+                    params["params"] = {**params.get("params", {}), args["to"]: controls[args["from"]]}
+                add(onset, pitches[index % len(pitches)], params)
+        return Material((tuple(tuple(bundle) for bundle in columns),), phrase.span)
+
+    def capture(self, p, *, owner=None):
+        s = p["source"]
+        start = num(p["start"])
+        end = num(p["end"])
+        span = positive(p.get("column", self.tick))
+        require(
+            s in self.frames
+            and self.evicted_through < start
+            and self.history_floor <= start < end <= self.now,
+            "window incomplete or evicted",
+        )
+        width = integer((end - start) / span)
+        events = []
+        for e in self.history:
+            self.charge(1)
+            if e.sequence == s and start <= e.beat < end:
+                events.append(e)
+        lanes = sorted(
+            {(h.id,) for h in self.heads.values() if h.sequence == s}
+            | {e.lane for e in events}
+        )
+        if owner is not None:
+            lanes = [lane for lane in lanes if lane[0] == owner]
+        if "lanes" in p:
+            selected = [(integer(i),) for i in p["lanes"]]
+            require(
+                len(set(selected)) == len(selected) and set(selected) <= set(lanes),
+                "invalid capture lanes",
+            )
+            lanes = selected
+        require(lanes, "empty lane selection")
+        self.charge(width * len(lanes))
+        rows = [[[] for _ in range(width)] for _ in lanes]
+        indices = {v: i for i, v in enumerate(lanes)}
+        for e in events:
+            if e.lane in indices:
+                x, off = divmod(e.beat - start, span)
+                rows[indices[e.lane]][x].append((off, e))
+        return Material(tuple(tuple(tuple(b) for b in row) for row in rows), span)
+
+
+def mapped_pitch(b, d, semitones=0):
+    p = b["pitch"]
+    mode = p["mode"]
+    d = num(d)
+    if mode in ("scaleDegree", "table"):
+        octv, i = divmod(integer(d), len(p["ratios"]))
+        hz = p["rootHz"] * p["ratios"][i] * p.get("period", 2) ** float(octv)
+    elif mode == "midi":
+        hz = 440 * 2 ** float((d - 69) / 12)
+    elif mode == "nTet":
+        hz = p["rootHz"] * p.get("period", 2) ** float(d / p["divisions"])
+    elif mode == "ratio":
+        hz = p["rootHz"] * d
+    else:
+        require(mode in ("frequency", "variant", "raw"), "unknown pitch mapping")
+        hz = d
+    if semitones and mode not in ("raw", "variant"):
+        shifted = hz * 2 ** float(num(semitones) / 12)
+        require(abs(shifted) <= 3.4028234663852886e38 and (hz == 0 or abs(shifted) >= 2**-149),
+                "transposed pitch outside audio range")
+        hz = shifted
+    require(math.isfinite(hz), "nonfinite mapped pitch")
+    return float(hz)

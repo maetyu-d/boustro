@@ -1,0 +1,7518 @@
+{
+  "version": 1,
+  "tempo": 116,
+  "seed": 371,
+  "tick": "1/12",
+  "bindings": [
+    {
+      "id": "galdrFingerBass",
+      "synthDef": "galdr",
+      "file": "../synthdefs/collections/galdr/galdr.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.828,
+        "pan": 0,
+        "osc1Wave": 4,
+        "osc1Lvl": 0.9,
+        "osc2Wave": 4,
+        "osc2Lvl": 0.27,
+        "osc2Oct": 1,
+        "subLvl": 0.12,
+        "attack": 0.009,
+        "decay": 0.27,
+        "sustain": 0.46,
+        "release": 0.07,
+        "velocity": 0.84,
+        "cutoff": 720,
+        "resonance": 0.08,
+        "fEnvAmt": 0.4,
+        "fAttack": 0.003,
+        "fDecay": 0.08,
+        "fSustain": 0,
+        "distMix": 0.26,
+        "distDrive": 0.12,
+        "filterDrive": 0.04,
+        "revMix": 0,
+        "delayMix": 0,
+        "delayTime": 0.025,
+        "fmAmt": 0.02,
+        "modSrc1": 4,
+        "modDst1": 9,
+        "modAmt1": 0.31,
+        "env3A": 0.001,
+        "env3D": 0.055,
+        "env3S": 0,
+        "env3R": 0.04
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrFuneralOrgan",
+      "synthDef": "galdrFuneralOrgan",
+      "file": "../synthdefs/collections/galdr/galdrFuneralOrgan.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrHowlingSync",
+      "synthDef": "galdrHowlingSync",
+      "file": "../synthdefs/collections/galdr/galdrHowlingSync.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "galdrBuzzsawWall",
+      "synthDef": "galdrBuzzsawWall",
+      "file": "../synthdefs/collections/galdr/galdrBuzzsawWall.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrBlackenedBass",
+      "synthDef": "galdrBlackenedBass",
+      "file": "../synthdefs/collections/galdr/galdrBlackenedBass.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "../synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "../synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16,
+        "pan": 0.22
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "set(amp: 0.77, pan: -0.02)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(41, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(48, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "note(51, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(52, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "note(53, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "note(51, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "note(48, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "note(42, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "note(39, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "note(43, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "source": "note(46, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "source": "note(38, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "source": "note(37, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "source": "note(41, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "source": "note(44, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "source": "note(35, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "source": "note(34, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "source": "note(41, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "source": "note(44, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "source": "note(45, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "source": "note(46, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 22,
+      "y": 0,
+      "source": "note(44, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 0,
+      "source": "note(41, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 0,
+      "source": "note(37, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 25,
+      "y": 0,
+      "source": "note(36, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 26,
+      "y": 0,
+      "source": "note(40, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 27,
+      "y": 0,
+      "source": "note(43, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 28,
+      "y": 0,
+      "source": "note(46, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 29,
+      "y": 0,
+      "source": "note(41, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 30,
+      "y": 0,
+      "source": "note(48, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 31,
+      "y": 0,
+      "source": "note(44, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 32,
+      "y": 0,
+      "source": "note(40, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "set(amp: 0.159, delayMix: 0, revMix: 0, release: 0.12, attack: 0.014, decay: 0.23, sustain: 0.6, subLvl: 0.035, osc2Lvl: 0.23, cutoff: 2200, distDrive: 0.065, chorusMix: 0.16, pan: -0.3)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "note([56, 63, 67], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note([56, 63, 67], hold: 5/12, amp: 0.1495, step: 4/3)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "note([55, 60, 65], hold: 3/4, amp: 0.1495, step: 5/3)"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "source": "note([55, 60, 65], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "source": "note([55, 60, 65], hold: 5/12, amp: 0.1081, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "source": "note([55, 61, 65], hold: 5/12, amp: 0.1495, step: 7/3)"
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "source": "note([55, 61, 65], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "source": "note([53, 60, 63], hold: 5/12, amp: 0.1495, step: 5/3)"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "source": "note([53, 60, 63], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "source": "note([53, 56, 60], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "source": "note([53, 56, 60], hold: 5/12, amp: 0.1495, step: 4/3)"
+    },
+    {
+      "x": 13,
+      "y": 1,
+      "source": "note([52, 58, 62], hold: 3/4, amp: 0.1495, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 1,
+      "source": "note([52, 58, 62], hold: 5/12, amp: 0.1495, step: 3)"
+    },
+    {
+      "x": 15,
+      "y": 1,
+      "source": "note([52, 58, 61], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 16,
+      "y": 1,
+      "source": "note([52, 58, 61], hold: 5/12, amp: 0.1495, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 1,
+      "source": "note([52, 58, 61], hold: 1/4, amp: 0.1081, step: 1/3)"
+    },
+    {
+      "x": 18,
+      "y": 1,
+      "source": "note([51, 56, 62], hold: 3/4, amp: 0.1495, step: 8/3)"
+    },
+    {
+      "x": 19,
+      "y": 1,
+      "source": "note([51, 56, 62], hold: 5/12, amp: 0.1495, step: 4/3)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "set(amp: 0.77, pan: -0.02)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(41, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "note(48, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "note(51, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "note(52, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "note(53, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "source": "note(51, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "source": "note(48, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "source": "note(42, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "source": "note(39, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "source": "note(43, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "source": "note(46, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 12,
+      "y": 2,
+      "source": "note(38, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "source": "note(37, hold: 5/6, amp: 0.7700, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "source": "note(41, hold: 5/6, amp: 0.6622, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "source": "note(44, hold: 5/6, amp: 0.7392, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 2,
+      "source": "note(40, hold: 3/4, amp: 0.6160, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "set(amp: 0.159, delayMix: 0, revMix: 0, release: 0.12, attack: 0.014, decay: 0.23, sustain: 0.6, subLvl: 0.035, osc2Lvl: 0.23, cutoff: 2200, distDrive: 0.065, chorusMix: 0.16, pan: -0.3)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "note([56, 63, 67], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "note([56, 63, 67], hold: 5/12, amp: 0.1495, step: 4/3)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "note([55, 60, 65], hold: 3/4, amp: 0.1495, step: 5/3)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "note([55, 60, 65], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "source": "note([55, 60, 65], hold: 5/12, amp: 0.1081, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "source": "note([55, 61, 65], hold: 5/12, amp: 0.1495, step: 7/3)"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "source": "note([55, 61, 65], hold: 5/12, amp: 0.1495, step: 2)"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "source": "note([53, 60, 63], hold: 5/12, amp: 0.1495, step: 5/3)"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "source": "note([53, 60, 63], hold: 5/12, amp: 0.1495, step: 4/3)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "set(amp: 0.154, delayMix: 0, revMix: 0.095, release: 0.13, osc1Oct: 0, cutoff: 2250, osc1Lvl: 0.81, distDrive: 0.105, filterDrive: 0.13, glide: 0.009, lfo1Depth: 0.09, revSize: 0.28, pan: 0.13)"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "note(65, hold: 1, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "note(72, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "source": "note(68, hold: 7/6, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "source": "note(67, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "source": "note(65, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "source": "note(67, hold: 11/12, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "source": "note(70, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "source": "note(68, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "source": "note(65, hold: 7/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "source": "note(63, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "source": "note(65, hold: 1, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "source": "note(72, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "source": "note(70, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "source": "note(68, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "source": "note(67, hold: 3/4, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 22,
+      "y": 4,
+      "source": "note(65, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 23,
+      "y": 4,
+      "source": "note(64, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 4,
+      "source": "note(67, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 25,
+      "y": 4,
+      "source": "note(70, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 26,
+      "y": 4,
+      "source": "note(73, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 27,
+      "y": 4,
+      "source": "note(72, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 28,
+      "y": 4,
+      "source": "note(68, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 29,
+      "y": 4,
+      "source": "note(65, hold: 4/3, amp: 0.1540, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "set(amp: 0.154, delayMix: 0, revMix: 0.095, release: 0.13, osc1Oct: 0, cutoff: 2580, osc1Lvl: 0.81, distDrive: 0.105, filterDrive: 0.13, glide: 0.009, lfo1Depth: 0.09, revSize: 0.28, pan: 0.13)"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "note(65, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "source": "note(68, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "source": "note(72, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "source": "note(73, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "source": "note(72, hold: 13/12, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "source": "note(68, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "source": "note(65, hold: 5/6, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "source": "note(67, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "source": "note(70, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "source": "note(73, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "source": "note(75, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "source": "note(73, hold: 1/3, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "source": "note(70, hold: 1/2, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "source": "note(68, hold: 1, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 16,
+      "y": 5,
+      "source": "note(65, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "source": "note(63, hold: 5/6, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "source": "note(65, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "source": "note(68, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "source": "note(72, hold: 5/6, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 21,
+      "y": 5,
+      "source": "note(77, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "source": "note(74, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 5,
+      "source": "note(72, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 24,
+      "y": 5,
+      "source": "note(70, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 25,
+      "y": 5,
+      "source": "note(68, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "source": "note(67, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "source": "note(68, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "source": "note(70, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 29,
+      "y": 5,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 30,
+      "y": 5,
+      "source": "note(76, hold: 3/4, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 31,
+      "y": 5,
+      "source": "note(77, hold: 1, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 32,
+      "y": 5,
+      "source": "note(72, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 33,
+      "y": 5,
+      "source": "note(68, hold: 3/4, amp: 0.1540, step: 2)"
+    },
+    {
+      "x": 34,
+      "y": 5,
+      "source": "note(72, hold: 7/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 35,
+      "y": 5,
+      "source": "note(73, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 36,
+      "y": 5,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 37,
+      "y": 5,
+      "source": "note(68, hold: 3/4, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 38,
+      "y": 5,
+      "source": "note(65, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 39,
+      "y": 5,
+      "source": "note(63, hold: 5/6, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 40,
+      "y": 5,
+      "source": "note(65, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 41,
+      "y": 5,
+      "source": "note(68, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 42,
+      "y": 5,
+      "source": "note(72, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 43,
+      "y": 5,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 44,
+      "y": 5,
+      "source": "note(75, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 45,
+      "y": 5,
+      "source": "note(77, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 46,
+      "y": 5,
+      "source": "note(75, hold: 1/3, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 47,
+      "y": 5,
+      "source": "note(73, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 48,
+      "y": 5,
+      "source": "note(70, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 49,
+      "y": 5,
+      "source": "note(68, hold: 5/6, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 50,
+      "y": 5,
+      "source": "note(65, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 51,
+      "y": 5,
+      "source": "note(63, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 52,
+      "y": 5,
+      "source": "note(65, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 53,
+      "y": 5,
+      "source": "note(72, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 54,
+      "y": 5,
+      "source": "note(73, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 55,
+      "y": 5,
+      "source": "note(77, hold: 13/12, amp: 0.1540, step: 8/3)"
+    },
+    {
+      "x": 56,
+      "y": 5,
+      "source": "note(74, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 57,
+      "y": 5,
+      "source": "note(70, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 58,
+      "y": 5,
+      "source": "note(68, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 59,
+      "y": 5,
+      "source": "note(67, hold: 5/6, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 60,
+      "y": 5,
+      "source": "note(64, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 61,
+      "y": 5,
+      "source": "note(67, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 62,
+      "y": 5,
+      "source": "note(70, hold: 5/12, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 63,
+      "y": 5,
+      "source": "note(73, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 64,
+      "y": 5,
+      "source": "note(76, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 65,
+      "y": 5,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 66,
+      "y": 5,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 67,
+      "y": 5,
+      "source": "note(68, hold: 1, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 68,
+      "y": 5,
+      "source": "note(67, hold: 1/2, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 69,
+      "y": 5,
+      "source": "note(65, hold: 1, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "set(rq: 0.51)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 2/3)"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "note(6200, amp: 0.079, rel: 0.044, step: 1/3)"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 2/3)"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": "note(6400, amp: 0.082, rel: 0.055, step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "source": "note(8050, amp: 0.112, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "source": "note(8800, amp: 0.134, rel: 0.145, step: 2/3)"
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "source": "note(6200, amp: 0.082, rel: 0.055, step: 1/3)"
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "source": "note(7700, amp: 0.105, rel: 0.11, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "source": "note(9100, amp: 0.14, rel: 0.17, step: 2/3)"
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "source": "note(6600, amp: 0.064, rel: 0.05, step: 1/3)"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "set(noiseAmp: 0.49)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "note(55, amp: 0.095, rel: 0.065, step: 5/3)"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "note(53, amp: 0.035, rel: 0.03, step: 1/3)"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "source": "note(55, amp: 0.116, rel: 0.08, step: 5/3)"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "source": "note(52, amp: 0.042, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "source": "note(55, amp: 0.1, rel: 0.07, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "source": "note(55, amp: 0.12, rel: 0.08, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "set(preamp: 0.93)"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "note(1.08, amp: 0.138, rel: 0.11, step: 2)"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "note(1.16, amp: 0.112, rel: 0.1, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "note(1.1, amp: 0.14, rel: 0.12, step: 8/3)"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "source": "note(1.25, amp: 0.09, rel: 0.08, step: 4/3)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "set(amp: 0.165, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.17, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 1280, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "note(48, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "note(49, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "source": "note(48, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "source": "note(39, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "source": "note(46, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "source": "note(47, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "source": "note(46, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "source": "note(37, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "source": "note(40, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "source": "note(39, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "source": "note(37, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "source": "note(34, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "source": "note(41, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "source": "note(42, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 9,
+      "source": "note(41, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 9,
+      "source": "note(38, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 9,
+      "source": "note(41, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 9,
+      "source": "note(40, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 9,
+      "source": "note(38, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 25,
+      "y": 9,
+      "source": "note(36, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 26,
+      "y": 9,
+      "source": "note(43, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 27,
+      "y": 9,
+      "source": "note(44, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 28,
+      "y": 9,
+      "source": "note(43, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 9,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 30,
+      "y": 9,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 31,
+      "y": 9,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 9,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "source": "set(amp: 0.154, delayMix: 0, revMix: 0.095, release: 0.13, osc1Oct: 0, cutoff: 2250, osc1Lvl: 0.81, distDrive: 0.105, filterDrive: 0.13, glide: 0.009, lfo1Depth: 0.09, revSize: 0.28, pan: 0.13)"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "source": "note(65, hold: 1, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "source": "note(72, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "source": "note(68, hold: 7/6, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "source": "note(67, hold: 7/12, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "source": "note(65, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "source": "note(67, hold: 11/12, amp: 0.1540, step: 5/3)"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "source": "note(70, hold: 2/3, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 2/3)"
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/3)"
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "source": "note(68, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "source": "note(65, hold: 7/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "source": "note(63, hold: 11/12, amp: 0.1540, step: 4/3)"
+    },
+    {
+      "x": 15,
+      "y": 10,
+      "source": "note(65, hold: 1, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 16,
+      "y": 10,
+      "source": "note(72, hold: 2/3, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "source": "note(73, hold: 1/2, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "source": "note(72, hold: 1/4, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "source": "note(70, hold: 11/12, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 20,
+      "y": 10,
+      "source": "note(68, hold: 1/2, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 10,
+      "source": "note(67, hold: 3/4, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 10,
+      "source": "note(65, hold: 1/2, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 23,
+      "y": 10,
+      "source": "note(64, hold: 3/4, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 10,
+      "source": "note(67, hold: 1/2, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 25,
+      "y": 10,
+      "source": "note(70, hold: 2/3, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 26,
+      "y": 10,
+      "source": "note(73, hold: 2/3, amp: 0.1540, step: 1)"
+    },
+    {
+      "x": 27,
+      "y": 10,
+      "source": "note(72, hold: 11/12, amp: 0.1540, step: 3/2)"
+    },
+    {
+      "x": 28,
+      "y": 10,
+      "source": "note(68, hold: 1/2, amp: 0.1540, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 10,
+      "source": "note(65, hold: 4/3, amp: 0.1540, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "source": "set(amp: 0.165, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.17, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 1280, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "source": "note(48, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "source": "note(49, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 4,
+      "y": 11,
+      "source": "note(48, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 11,
+      "source": "note(39, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 10,
+      "y": 11,
+      "source": "note(46, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 11,
+      "y": 11,
+      "source": "note(47, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 12,
+      "y": 11,
+      "source": "note(46, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 11,
+      "source": "note(37, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 11,
+      "source": "note(40, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 11,
+      "source": "note(39, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 16,
+      "y": 11,
+      "source": "note(37, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 11,
+      "source": "note(34, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 18,
+      "y": 11,
+      "source": "note(41, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 11,
+      "source": "note(42, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 11,
+      "source": "note(41, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 11,
+      "source": "note(38, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 11,
+      "source": "note(41, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 11,
+      "source": "note(40, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 11,
+      "source": "note(38, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 25,
+      "y": 11,
+      "source": "note(36, hold: 1/2, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 26,
+      "y": 11,
+      "source": "note(43, hold: 5/12, amp: 0.1337, step: 3/2)"
+    },
+    {
+      "x": 27,
+      "y": 11,
+      "source": "note(44, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 28,
+      "y": 11,
+      "source": "note(43, hold: 1/4, amp: 0.1436, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 11,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 3/2)"
+    },
+    {
+      "x": 30,
+      "y": 11,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 31,
+      "y": 11,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 11,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 12,
+      "source": "set(preamp: 1.1)"
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 5/3)"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 7/3)"
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 5/3)"
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 4/3)"
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 5/3)"
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 7/3)"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 5/3)"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 4/3)"
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 13,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 15,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 13,
+      "source": "set(rq: 0.51)"
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 2/3)"
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 2/3)"
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 2/3)"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 2/3)"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 2/3)"
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 2/3)"
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/3)"
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 2/3)"
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 2/3)"
+    },
+    {
+      "x": 24,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/3)"
+    },
+    {
+      "x": 25,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 26,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 1/2)"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 28,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 29,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 1/2)"
+    },
+    {
+      "x": 30,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 32,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 1/2)"
+    },
+    {
+      "x": 33,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 34,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 35,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 1/2)"
+    },
+    {
+      "x": 36,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/2)"
+    },
+    {
+      "x": 37,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 38,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 1/2)"
+    },
+    {
+      "x": 39,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 40,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 41,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 1/2)"
+    },
+    {
+      "x": 42,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/2)"
+    },
+    {
+      "x": 43,
+      "y": 13,
+      "source": "note(8100, amp: 0.12, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 44,
+      "y": 13,
+      "source": "note(8800, amp: 0.132, rel: 0.16, step: 1/2)"
+    },
+    {
+      "x": 45,
+      "y": 13,
+      "source": "note(6200, amp: 0.075, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 46,
+      "y": 13,
+      "source": "note(8200, amp: 0.12, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 47,
+      "y": 13,
+      "source": "note(9000, amp: 0.14, rel: 0.15, step: 1/2)"
+    },
+    {
+      "x": 48,
+      "y": 13,
+      "source": "note(6400, amp: 0.08, rel: 0.045, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 14,
+      "source": "set(amp: 0.256, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.41, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 2780, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "source": "note(41, hold: 7/12, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1690, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1946, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "source": "note(48, hold: 3/4, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1869, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "source": "note(49, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "source": "note(48, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 14,
+      "source": "note(44, hold: 2/3, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 14,
+      "source": "note(43, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 10,
+      "y": 14,
+      "source": "note(41, hold: 2/3, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1792, step: 1/4)"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1920, step: 1/4)"
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "source": "note(41, hold: 5/12, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "source": "note(41, hold: 7/12, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 15,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1741, step: 1/4)"
+    },
+    {
+      "x": 16,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1920, step: 1/2)"
+    },
+    {
+      "x": 17,
+      "y": 14,
+      "source": "note(48, hold: 3/4, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 18,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1792, step: 1/2)"
+    },
+    {
+      "x": 19,
+      "y": 14,
+      "source": "note(49, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 14,
+      "source": "note(48, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 14,
+      "source": "note(39, hold: 2/3, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 22,
+      "y": 14,
+      "source": "note(44, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 23,
+      "y": 14,
+      "source": "note(42, hold: 1/2, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 14,
+      "source": "note(41, hold: 1/4, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 25,
+      "y": 14,
+      "source": "note(40, hold: 5/12, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 26,
+      "y": 14,
+      "source": "note(41, hold: 7/12, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 27,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1690, step: 1/4)"
+    },
+    {
+      "x": 28,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1946, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 14,
+      "source": "note(48, hold: 3/4, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 30,
+      "y": 14,
+      "source": "note(41, hold: 1/6, amp: 0.1869, step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 14,
+      "source": "note(49, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 14,
+      "source": "note(48, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 33,
+      "y": 14,
+      "source": "note(42, hold: 7/12, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 34,
+      "y": 14,
+      "source": "note(42, hold: 1/6, amp: 0.1741, step: 1/4)"
+    },
+    {
+      "x": 35,
+      "y": 14,
+      "source": "note(42, hold: 1/6, amp: 0.1946, step: 1/2)"
+    },
+    {
+      "x": 36,
+      "y": 14,
+      "source": "note(49, hold: 7/12, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 37,
+      "y": 14,
+      "source": "note(42, hold: 1/4, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 38,
+      "y": 14,
+      "source": "note(46, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 39,
+      "y": 14,
+      "source": "note(44, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 40,
+      "y": 14,
+      "source": "note(48, hold: 5/12, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 41,
+      "y": 14,
+      "source": "note(48, hold: 1/6, amp: 0.1715, step: 1/4)"
+    },
+    {
+      "x": 42,
+      "y": 14,
+      "source": "note(48, hold: 1/6, amp: 0.1946, step: 1/2)"
+    },
+    {
+      "x": 43,
+      "y": 14,
+      "source": "note(54, hold: 1/2, amp: 0.2560, step: 3/4)"
+    },
+    {
+      "x": 44,
+      "y": 14,
+      "source": "note(48, hold: 1/6, amp: 0.1715, step: 1/4)"
+    },
+    {
+      "x": 45,
+      "y": 14,
+      "source": "note(48, hold: 1/6, amp: 0.1894, step: 1/2)"
+    },
+    {
+      "x": 46,
+      "y": 14,
+      "source": "note(52, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 47,
+      "y": 14,
+      "source": "note(49, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 48,
+      "y": 14,
+      "source": "note(41, hold: 1, amp: 0.2560, step: 3/2)"
+    },
+    {
+      "x": 49,
+      "y": 14,
+      "source": "note(48, hold: 5/12, amp: 0.2560, step: 1)"
+    },
+    {
+      "x": 50,
+      "y": 14,
+      "source": "note(44, hold: 1/4, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 51,
+      "y": 14,
+      "source": "note(43, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 52,
+      "y": 14,
+      "source": "note(41, hold: 1/3, amp: 0.2560, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 15,
+      "source": "set(amp: 0.91, pan: -0.02)"
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "source": "note(29, hold: 2/3, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "source": "note(36, hold: 5/6, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "source": "note(37, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 15,
+      "source": "note(36, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "source": "note(32, hold: 3/4, amp: 0.9100, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "source": "note(31, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "source": "note(29, hold: 3/4, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "source": "note(29, hold: 1/2, amp: 0.9100, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "source": "note(29, hold: 2/3, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 10,
+      "y": 15,
+      "source": "note(36, hold: 5/6, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "source": "note(37, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "source": "note(36, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "source": "note(27, hold: 3/4, amp: 0.9100, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "source": "note(32, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "source": "note(30, hold: 7/12, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "source": "note(28, hold: 1/2, amp: 0.9100, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 15,
+      "source": "note(29, hold: 2/3, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 18,
+      "y": 15,
+      "source": "note(36, hold: 5/6, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 15,
+      "source": "note(37, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 15,
+      "source": "note(36, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 15,
+      "source": "note(30, hold: 2/3, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 15,
+      "source": "note(37, hold: 2/3, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 23,
+      "y": 15,
+      "source": "note(34, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 15,
+      "source": "note(32, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 25,
+      "y": 15,
+      "source": "note(36, hold: 1/2, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 26,
+      "y": 15,
+      "source": "note(42, hold: 7/12, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 27,
+      "y": 15,
+      "source": "note(40, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 28,
+      "y": 15,
+      "source": "note(37, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 15,
+      "source": "note(29, hold: 13/12, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 30,
+      "y": 15,
+      "source": "note(36, hold: 1/2, amp: 0.9100, step: 3/2)"
+    },
+    {
+      "x": 31,
+      "y": 15,
+      "source": "note(31, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 15,
+      "source": "note(29, hold: 5/12, amp: 0.9100, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 16,
+      "source": "set(amp: 0.18, delayMix: 0, revMix: 0, release: 0.041, osc1Oct: -1, osc1Uni: 2, osc1Det: 7, osc2Oct: 0, osc2Semi: 7, osc2Lvl: 0.34, fmAmt: 0.16, cutoff: 1990, filterDrive: 0.21, distDrive: 0.37, crushBits: 14, attack: 0.002, pan: 0.43)"
+    },
+    {
+      "x": 1,
+      "y": 16,
+      "source": "note(41, hold: 2/3, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 16,
+      "source": "note(48, hold: 5/6, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 3,
+      "y": 16,
+      "source": "note(49, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 16,
+      "source": "note(48, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 16,
+      "source": "note(44, hold: 3/4, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 16,
+      "source": "note(43, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 16,
+      "source": "note(41, hold: 3/4, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "source": "note(41, hold: 1/2, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 16,
+      "source": "note(41, hold: 2/3, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 10,
+      "y": 16,
+      "source": "note(48, hold: 5/6, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 11,
+      "y": 16,
+      "source": "note(49, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 16,
+      "source": "note(48, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 16,
+      "source": "note(39, hold: 3/4, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 16,
+      "source": "note(44, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 15,
+      "y": 16,
+      "source": "note(42, hold: 7/12, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 16,
+      "y": 16,
+      "source": "note(40, hold: 1/2, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 16,
+      "source": "note(41, hold: 2/3, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 18,
+      "y": 16,
+      "source": "note(48, hold: 5/6, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 16,
+      "source": "note(49, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 16,
+      "source": "note(48, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 16,
+      "source": "note(42, hold: 2/3, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 16,
+      "source": "note(49, hold: 2/3, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 23,
+      "y": 16,
+      "source": "note(46, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 16,
+      "source": "note(44, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 25,
+      "y": 16,
+      "source": "note(48, hold: 1/2, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 26,
+      "y": 16,
+      "source": "note(54, hold: 7/12, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 27,
+      "y": 16,
+      "source": "note(52, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 28,
+      "y": 16,
+      "source": "note(49, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 16,
+      "source": "note(41, hold: 13/12, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 30,
+      "y": 16,
+      "source": "note(48, hold: 1/2, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 31,
+      "y": 16,
+      "source": "note(43, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 16,
+      "source": "note(41, hold: 5/12, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 17,
+      "source": "set(amp: 0.275, delayMix: 0, revMix: 0, release: 0.07, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.41, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 2120, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 17,
+      "source": "note(41, hold: 13/12, amp: 0.2750, step: 2)"
+    },
+    {
+      "x": 2,
+      "y": 17,
+      "source": "note(48, hold: 5/6, amp: 0.2750, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 17,
+      "source": "note(49, hold: 3/4, amp: 0.2750, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "source": "note(48, hold: 5/6, amp: 0.2750, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "source": "note(41, hold: 5/12, amp: 0.2750, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 17,
+      "source": "note(41, hold: 13/12, amp: 0.2750, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 17,
+      "source": "note(48, hold: 5/6, amp: 0.2750, step: 2)"
+    },
+    {
+      "x": 8,
+      "y": 17,
+      "source": "note(44, hold: 7/12, amp: 0.2750, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "source": "note(43, hold: 7/12, amp: 0.2750, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 17,
+      "source": "note(41, hold: 13/12, amp: 0.2750, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 18,
+      "source": "set(amp: 0.92, pan: -0.02)"
+    },
+    {
+      "x": 1,
+      "y": 18,
+      "source": "note(29, hold: 13/12, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 2,
+      "y": 18,
+      "source": "note(36, hold: 5/6, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "source": "note(37, hold: 3/4, amp: 0.9200, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 18,
+      "source": "note(36, hold: 5/6, amp: 0.9200, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 18,
+      "source": "note(29, hold: 5/12, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 18,
+      "source": "note(29, hold: 13/12, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 18,
+      "source": "note(36, hold: 5/6, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 8,
+      "y": 18,
+      "source": "note(32, hold: 7/12, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 18,
+      "source": "note(31, hold: 7/12, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 18,
+      "source": "note(29, hold: 13/12, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 19,
+      "source": "set(preamp: 1.1)"
+    },
+    {
+      "x": 1,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 3,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 7,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 8,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 9,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 10,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 13,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 14,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 15,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 17,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 5/2)"
+    },
+    {
+      "x": 18,
+      "y": 19,
+      "source": "note(1.38, amp: 0.234, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 19,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 3/2)"
+    },
+    {
+      "x": 20,
+      "y": 19,
+      "source": "note(1.38, amp: 0.184, rel: 0.14, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 20,
+      "source": "set(preamp: 1.28)"
+    },
+    {
+      "x": 1,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 12,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 13,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 15,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 16,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 17,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 18,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 19,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 22,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 23,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 25,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 26,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 27,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 28,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 30,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 33,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 34,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 35,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 36,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 37,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 38,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 39,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 40,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.078, step: 3/4)"
+    },
+    {
+      "x": 41,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 42,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 43,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 44,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 45,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 46,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 47,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 48,
+      "y": 20,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/2)"
+    },
+    {
+      "x": 49,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 50,
+      "y": 20,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 51,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 52,
+      "y": 20,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 21,
+      "source": "set(preamp: 1.28)"
+    },
+    {
+      "x": 1,
+      "y": 21,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 2,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 21,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 21,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 8,
+      "y": 21,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 21,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 22,
+      "source": "set(noiseAmp: 0.95)"
+    },
+    {
+      "x": 1,
+      "y": 22,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 22,
+      "source": "note(50, amp: 0.192, rel: 0.097, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 22,
+      "source": "note(50, amp: 0.222, rel: 0.12, step: 2)"
+    },
+    {
+      "x": 4,
+      "y": 22,
+      "source": "note(50, amp: 0.193, rel: 0.096, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 22,
+      "source": "note(52, amp: 0.074, rel: 0.06, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 22,
+      "source": "note(50, amp: 0.224, rel: 0.12, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 23,
+      "source": "set(noiseAmp: 1.04)"
+    },
+    {
+      "x": 1,
+      "y": 23,
+      "source": "rest(2)"
+    },
+    {
+      "x": 2,
+      "y": 23,
+      "source": "note(49, amp: 0.255, rel: 0.17, step: 4)"
+    },
+    {
+      "x": 3,
+      "y": 23,
+      "source": "note(49, amp: 0.246, rel: 0.145, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 23,
+      "source": "note(54, amp: 0.085, rel: 0.06, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 24,
+      "source": "set(rq: 0.56)"
+    },
+    {
+      "x": 1,
+      "y": 24,
+      "source": "note(8400, amp: 0.14, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 2,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 3,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 24,
+      "source": "note(8400, amp: 0.14, rel: 0.12, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 24,
+      "source": "note(6750, amp: 0.091, rel: 0.047, step: 1/2)"
+    },
+    {
+      "x": 9,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 10,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 11,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 14,
+      "y": 24,
+      "source": "note(7900, amp: 0.113, rel: 0.051, step: 1/2)"
+    },
+    {
+      "x": 15,
+      "y": 24,
+      "source": "note(9100, amp: 0.155, rel: 0.17, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 25,
+      "source": "set(noiseAmp: 0.94)"
+    },
+    {
+      "x": 1,
+      "y": 25,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 25,
+      "source": "note(50, amp: 0.21, rel: 0.095, step: 2)"
+    },
+    {
+      "x": 3,
+      "y": 25,
+      "source": "note(50, amp: 0.23, rel: 0.109, step: 2)"
+    },
+    {
+      "x": 4,
+      "y": 25,
+      "source": "note(50, amp: 0.21, rel: 0.095, step: 2)"
+    },
+    {
+      "x": 5,
+      "y": 25,
+      "source": "note(50, amp: 0.23, rel: 0.109, step: 3/2)"
+    },
+    {
+      "x": 6,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 12,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 13,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 3/2)"
+    },
+    {
+      "x": 14,
+      "y": 25,
+      "source": "note(50, amp: 0.21, rel: 0.095, step: 2)"
+    },
+    {
+      "x": 15,
+      "y": 25,
+      "source": "note(50, amp: 0.23, rel: 0.109, step: 2)"
+    },
+    {
+      "x": 16,
+      "y": 25,
+      "source": "note(50, amp: 0.21, rel: 0.095, step: 2)"
+    },
+    {
+      "x": 17,
+      "y": 25,
+      "source": "note(50, amp: 0.23, rel: 0.109, step: 3/2)"
+    },
+    {
+      "x": 18,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 19,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 20,
+      "y": 25,
+      "source": "note(53, amp: 0.16, rel: 0.068, step: 1)"
+    },
+    {
+      "x": 21,
+      "y": 25,
+      "source": "note(53, amp: 0.187, rel: 0.068, step: 3/2)"
+    },
+    {
+      "x": 22,
+      "y": 25,
+      "source": "note(50, amp: 0.21, rel: 0.09, step: 3/2)"
+    },
+    {
+      "x": 23,
+      "y": 25,
+      "source": "note(52, amp: 0.09, rel: 0.05, step: 1/4)"
+    },
+    {
+      "x": 24,
+      "y": 25,
+      "source": "note(52, amp: 0.115, rel: 0.05, step: 1/4)"
+    },
+    {
+      "x": 25,
+      "y": 25,
+      "source": "note(50, amp: 0.23, rel: 0.1, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 26,
+      "source": "set(preamp: 1.23)"
+    },
+    {
+      "x": 1,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 10,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 11,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/4)"
+    },
+    {
+      "x": 12,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/4)"
+    },
+    {
+      "x": 13,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 18,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1/4)"
+    },
+    {
+      "x": 19,
+      "y": 26,
+      "source": "note(1.52, amp: 0.158, rel: 0.086, step: 3/4)"
+    },
+    {
+      "x": 20,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 21,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1/4)"
+    },
+    {
+      "x": 22,
+      "y": 26,
+      "source": "note(1.52, amp: 0.158, rel: 0.086, step: 3/4)"
+    },
+    {
+      "x": 23,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 24,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 3/4)"
+    },
+    {
+      "x": 25,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/4)"
+    },
+    {
+      "x": 26,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 27,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 28,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 30,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 3/4)"
+    },
+    {
+      "x": 32,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/4)"
+    },
+    {
+      "x": 33,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 34,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 35,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 36,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 37,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 38,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1/4)"
+    },
+    {
+      "x": 39,
+      "y": 26,
+      "source": "note(1.52, amp: 0.158, rel: 0.086, step: 3/4)"
+    },
+    {
+      "x": 40,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 41,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1/4)"
+    },
+    {
+      "x": 42,
+      "y": 26,
+      "source": "note(1.52, amp: 0.158, rel: 0.086, step: 3/4)"
+    },
+    {
+      "x": 43,
+      "y": 26,
+      "source": "note(1.52, amp: 0.26, rel: 0.086, step: 1)"
+    },
+    {
+      "x": 44,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 3/2)"
+    },
+    {
+      "x": 45,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1)"
+    },
+    {
+      "x": 46,
+      "y": 26,
+      "source": "note(1.56, amp: 0.17, rel: 0.077, step: 1/2)"
+    },
+    {
+      "x": 47,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 48,
+      "y": 26,
+      "source": "note(1.56, amp: 0.28, rel: 0.13, step: 1/2)"
+    },
+    {
+      "x": 0,
+      "y": 27,
+      "source": "set(amp: 0.1)"
+    },
+    {
+      "x": 1,
+      "y": 27,
+      "source": "rest(3)"
+    },
+    {
+      "x": 2,
+      "y": 27,
+      "source": "note(0.18, amp: 0.102, step: 4)"
+    },
+    {
+      "x": 3,
+      "y": 27,
+      "source": "note(0.18, amp: 0.084, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 28,
+      "source": "set(amp: 0.177, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 1370)"
+    },
+    {
+      "x": 1,
+      "y": 28,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 28,
+      "source": "note(53, open: 1, hit: 1, accent: 0.35, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 3,
+      "y": 28,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 4,
+      "y": 28,
+      "source": "note(60, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 28,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 28,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 28,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 28,
+      "source": "note(56, open: 1, hit: 1, accent: 0.36, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 9,
+      "y": 28,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 10,
+      "y": 28,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 11,
+      "y": 28,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2)"
+    },
+    {
+      "x": 12,
+      "y": 28,
+      "source": "note(51, open: 1, hit: 1, accent: 0.38, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 28,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 28,
+      "source": "note(58, open: 1, hit: 1, accent: 0.56, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 15,
+      "y": 28,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 16,
+      "y": 28,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 7/6)"
+    },
+    {
+      "x": 17,
+      "y": 28,
+      "source": "note(49, open: 1, hit: 1, accent: 0.44, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 18,
+      "y": 28,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 19,
+      "y": 28,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 20,
+      "y": 28,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 4/3)"
+    },
+    {
+      "x": 0,
+      "y": 29,
+      "source": "set(amp: 0.23, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 2220)"
+    },
+    {
+      "x": 1,
+      "y": 29,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.35, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 4,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.65, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 29,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 6,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 7,
+      "y": 29,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.45, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 9,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 10,
+      "y": 29,
+      "source": "note(56, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 11,
+      "y": 29,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.67, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/4)"
+    },
+    {
+      "x": 14,
+      "y": 29,
+      "source": "note(48, open: 1, hit: 1, accent: 0.47, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 15,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 16,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 17,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.38, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 18,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 19,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.62, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 20,
+      "y": 29,
+      "source": "note(65, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 21,
+      "y": 29,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 22,
+      "y": 29,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.63, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 24,
+      "y": 29,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 5/12)"
+    },
+    {
+      "x": 25,
+      "y": 29,
+      "source": "note(51, open: 1, hit: 1, accent: 0.61, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 26,
+      "y": 29,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 27,
+      "y": 29,
+      "source": "note(56, open: 1, hit: 1, accent: 0.4, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 28,
+      "y": 29,
+      "source": "note(54, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 29,
+      "y": 29,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 30,
+      "y": 29,
+      "source": "note(52, open: 1, hit: 1, accent: 0.58, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 32,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 33,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 34,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 35,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.7, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 36,
+      "y": 29,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 37,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 38,
+      "y": 29,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 39,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.55, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 40,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 41,
+      "y": 29,
+      "source": "note(54, open: 1, hit: 1, accent: 0.45, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 42,
+      "y": 29,
+      "source": "note(57, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 43,
+      "y": 29,
+      "source": "note(61, open: 1, hit: 1, accent: 0.62, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 44,
+      "y": 29,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 45,
+      "y": 29,
+      "source": "note(58, open: 1, hit: 1, accent: 0.65, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 46,
+      "y": 29,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 47,
+      "y": 29,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 48,
+      "y": 29,
+      "source": "note(48, open: 1, hit: 1, accent: 0.46, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 49,
+      "y": 29,
+      "source": "note(52, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 50,
+      "y": 29,
+      "source": "note(54, open: 1, hit: 1, accent: 0.75, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 51,
+      "y": 29,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 52,
+      "y": 29,
+      "source": "note(58, open: 1, hit: 1, accent: 0.43, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 53,
+      "y": 29,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 54,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.69, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 55,
+      "y": 29,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 56,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 1, accent: 0.53, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 57,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 58,
+      "y": 29,
+      "source": "note(60, open: 1, hit: 1, accent: 0.71, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 59,
+      "y": 29,
+      "source": "note(65, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 60,
+      "y": 29,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 61,
+      "y": 29,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 30,
+      "source": "set(amp: 0.245, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 2640)"
+    },
+    {
+      "x": 1,
+      "y": 30,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 4,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 6,
+      "y": 30,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 7,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 8,
+      "y": 30,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 9,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 10,
+      "y": 30,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 11,
+      "y": 30,
+      "source": "note(56, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 30,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 1, accent: 0.67, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 14,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/4)"
+    },
+    {
+      "x": 15,
+      "y": 30,
+      "source": "note(48, open: 1, hit: 1, accent: 0.47, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 16,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 17,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 18,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 19,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 20,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 21,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 22,
+      "y": 30,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 23,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 24,
+      "y": 30,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 25,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 26,
+      "y": 30,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1/2)"
+    },
+    {
+      "x": 27,
+      "y": 30,
+      "source": "note(51, open: 1, hit: 1, accent: 0.61, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 28,
+      "y": 30,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 29,
+      "y": 30,
+      "source": "note(56, open: 1, hit: 1, accent: 0.4, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 30,
+      "y": 30,
+      "source": "note(54, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 31,
+      "y": 30,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 32,
+      "y": 30,
+      "source": "note(52, open: 1, hit: 1, accent: 0.58, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 33,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 34,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 35,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 36,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 37,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 38,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 39,
+      "y": 30,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 40,
+      "y": 30,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 41,
+      "y": 30,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 42,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 43,
+      "y": 30,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 44,
+      "y": 30,
+      "source": "note(54, open: 1, hit: 1, accent: 0.45, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 45,
+      "y": 30,
+      "source": "note(57, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 46,
+      "y": 30,
+      "source": "note(61, open: 1, hit: 1, accent: 0.62, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 47,
+      "y": 30,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 48,
+      "y": 30,
+      "source": "note(58, open: 1, hit: 1, accent: 0.65, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 49,
+      "y": 30,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 50,
+      "y": 30,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 51,
+      "y": 30,
+      "source": "note(48, open: 1, hit: 1, accent: 0.46, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 52,
+      "y": 30,
+      "source": "note(52, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 53,
+      "y": 30,
+      "source": "note(54, open: 1, hit: 1, accent: 0.75, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 54,
+      "y": 30,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 55,
+      "y": 30,
+      "source": "note(58, open: 1, hit: 1, accent: 0.43, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 56,
+      "y": 30,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 57,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.69, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 58,
+      "y": 30,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 59,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 1, accent: 0.53, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 60,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/4)"
+    },
+    {
+      "x": 61,
+      "y": 30,
+      "source": "note(60, open: 1, hit: 1, accent: 0.71, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 62,
+      "y": 30,
+      "source": "note(65, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 63,
+      "y": 30,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 64,
+      "y": 30,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 31,
+      "source": "set(amp: 0.145, delayMix: 0, revMix: 0.095, release: 0.13, osc1Oct: 0, cutoff: 3020, osc1Lvl: 0.81, distDrive: 0.105, filterDrive: 0.13, glide: 0.009, lfo1Depth: 0.09, revSize: 0.28, pan: 0.13)"
+    },
+    {
+      "x": 1,
+      "y": 31,
+      "source": "note(65, hold: 13/12, amp: 0.1450, step: 3)"
+    },
+    {
+      "x": 2,
+      "y": 31,
+      "source": "note(73, hold: 7/12, amp: 0.1232, step: 1)"
+    },
+    {
+      "x": 3,
+      "y": 31,
+      "source": "note(72, hold: 7/6, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 4,
+      "y": 31,
+      "source": "note(68, hold: 2/3, amp: 0.1450, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 31,
+      "source": "note(65, hold: 2/3, amp: 0.1450, step: 5)"
+    },
+    {
+      "x": 6,
+      "y": 31,
+      "source": "note(63, hold: 13/12, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 31,
+      "source": "note(61, hold: 1, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 8,
+      "y": 31,
+      "source": "note(65, hold: 13/12, amp: 0.1450, step: 3)"
+    },
+    {
+      "x": 9,
+      "y": 31,
+      "source": "note(73, hold: 7/12, amp: 0.1276, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 31,
+      "source": "note(70, hold: 13/12, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 31,
+      "source": "note(68, hold: 7/12, amp: 0.1450, step: 1)"
+    },
+    {
+      "x": 12,
+      "y": 31,
+      "source": "note(65, hold: 2/3, amp: 0.1450, step: 1)"
+    },
+    {
+      "x": 13,
+      "y": 31,
+      "source": "note(64, hold: 1, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 14,
+      "y": 31,
+      "source": "note(70, hold: 2/3, amp: 0.1450, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 31,
+      "source": "note(73, hold: 2/3, amp: 0.1450, step: 1)"
+    },
+    {
+      "x": 16,
+      "y": 31,
+      "source": "note(72, hold: 1, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 17,
+      "y": 31,
+      "source": "note(65, hold: 4/3, amp: 0.1450, step: 2)"
+    },
+    {
+      "x": 0,
+      "y": 32,
+      "source": "set(amp: 0.28, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.41, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 2780, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 32,
+      "source": "note(41, hold: 7/12, amp: 0.2800, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 32,
+      "source": "note(41, hold: 1/6, amp: 0.1848, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 32,
+      "source": "note(41, hold: 1/6, amp: 0.2128, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 32,
+      "source": "note(48, hold: 3/4, amp: 0.2800, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 32,
+      "source": "note(41, hold: 1/6, amp: 0.2044, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 32,
+      "source": "note(49, hold: 1/3, amp: 0.2800, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 32,
+      "source": "note(48, hold: 1/3, amp: 0.2800, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 32,
+      "source": "note(44, hold: 1/2, amp: 0.2800, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 32,
+      "source": "note(43, hold: 5/12, amp: 0.2800, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 32,
+      "source": "note(41, hold: 5/6, amp: 0.2800, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 32,
+      "source": "note(41, hold: 1/2, amp: 0.2800, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 32,
+      "source": "note(48, hold: 5/12, amp: 0.2800, step: 3/2)"
+    },
+    {
+      "x": 13,
+      "y": 32,
+      "source": "note(49, hold: 5/12, amp: 0.2800, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 32,
+      "source": "note(41, hold: 17/12, amp: 0.2800, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 33,
+      "source": "set(amp: 0.92, pan: -0.02)"
+    },
+    {
+      "x": 1,
+      "y": 33,
+      "source": "note(29, hold: 7/12, amp: 0.9200, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 33,
+      "source": "note(29, hold: 1/6, amp: 0.6072, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 33,
+      "source": "note(29, hold: 1/6, amp: 0.6992, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 33,
+      "source": "note(36, hold: 3/4, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 33,
+      "source": "note(29, hold: 1/6, amp: 0.6716, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 33,
+      "source": "note(37, hold: 1/3, amp: 0.9200, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 33,
+      "source": "note(36, hold: 1/3, amp: 0.9200, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 33,
+      "source": "note(32, hold: 1/2, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 33,
+      "source": "note(31, hold: 5/12, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 33,
+      "source": "note(29, hold: 5/6, amp: 0.9200, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 33,
+      "source": "note(29, hold: 1/2, amp: 0.9200, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 33,
+      "source": "note(36, hold: 5/12, amp: 0.9200, step: 3/2)"
+    },
+    {
+      "x": 13,
+      "y": 33,
+      "source": "note(37, hold: 5/12, amp: 0.9200, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 33,
+      "source": "note(29, hold: 17/12, amp: 0.9200, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 34,
+      "source": "set(preamp: 1.28)"
+    },
+    {
+      "x": 1,
+      "y": 34,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 34,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 34,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 34,
+      "source": "note(1.3, amp: 0.169, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 34,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.16, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 34,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 3/2)"
+    },
+    {
+      "x": 13,
+      "y": 34,
+      "source": "note(1.55, amp: 0.254, rel: 0.078, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 34,
+      "source": "note(1.55, amp: 0.303, rel: 0.16, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 35,
+      "source": "set(amp: 0.18, delayMix: 0, revMix: 0, release: 0.041, osc1Oct: -1, osc1Uni: 2, osc1Det: 7, osc2Oct: 0, osc2Semi: 7, osc2Lvl: 0.34, fmAmt: 0.16, cutoff: 1990, filterDrive: 0.21, distDrive: 0.37, crushBits: 14, attack: 0.002, pan: 0.43)"
+    },
+    {
+      "x": 1,
+      "y": 35,
+      "source": "note(41, hold: 7/12, amp: 0.1800, step: 3/4)"
+    },
+    {
+      "x": 2,
+      "y": 35,
+      "source": "note(41, hold: 1/6, amp: 0.1188, step: 1/4)"
+    },
+    {
+      "x": 3,
+      "y": 35,
+      "source": "note(41, hold: 1/6, amp: 0.1368, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 35,
+      "source": "note(48, hold: 3/4, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 5,
+      "y": 35,
+      "source": "note(41, hold: 1/6, amp: 0.1314, step: 1/2)"
+    },
+    {
+      "x": 6,
+      "y": 35,
+      "source": "note(49, hold: 1/3, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 7,
+      "y": 35,
+      "source": "note(48, hold: 1/3, amp: 0.1800, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 35,
+      "source": "note(44, hold: 1/2, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 35,
+      "source": "note(43, hold: 5/12, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 10,
+      "y": 35,
+      "source": "note(41, hold: 5/6, amp: 0.1800, step: 2)"
+    },
+    {
+      "x": 11,
+      "y": 35,
+      "source": "note(41, hold: 1/2, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 12,
+      "y": 35,
+      "source": "note(48, hold: 5/12, amp: 0.1800, step: 3/2)"
+    },
+    {
+      "x": 13,
+      "y": 35,
+      "source": "note(49, hold: 5/12, amp: 0.1800, step: 1)"
+    },
+    {
+      "x": 14,
+      "y": 35,
+      "source": "note(41, hold: 17/12, amp: 0.1800, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 36,
+      "source": "set(amp: 0.159, delayMix: 0, revMix: 0, release: 0.5, attack: 0.014, decay: 0.23, sustain: 0.6, subLvl: 0.035, osc2Lvl: 0.23, cutoff: 2200, distDrive: 0.065, chorusMix: 0.16, pan: -0.3)"
+    },
+    {
+      "x": 1,
+      "y": 36,
+      "source": "rest(12)"
+    },
+    {
+      "x": 2,
+      "y": 36,
+      "source": "note([53, 60, 67], hold: 17/12, amp: 0.1590, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 37,
+      "source": "set(amp: 0.192, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.41, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 1730, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 37,
+      "source": "note(41, hold: 1/2, amp: 0.1920, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 37,
+      "source": "note(48, hold: 5/12, amp: 0.1555, step: 3/2)"
+    },
+    {
+      "x": 3,
+      "y": 37,
+      "source": "note(49, hold: 1/4, amp: 0.1920, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 37,
+      "source": "note(48, hold: 1/4, amp: 0.1670, step: 1/2)"
+    },
+    {
+      "x": 5,
+      "y": 37,
+      "source": "note(41, hold: 5/6, amp: 0.1920, step: 3/2)"
+    },
+    {
+      "x": 6,
+      "y": 37,
+      "source": "note(44, hold: 1/3, amp: 0.1440, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 37,
+      "source": "note(43, hold: 1/4, amp: 0.1920, step: 1/2)"
+    },
+    {
+      "x": 8,
+      "y": 37,
+      "source": "note(41, hold: 1/2, amp: 0.1920, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 37,
+      "source": "note(39, hold: 1/2, amp: 0.1920, step: 3/2)"
+    },
+    {
+      "x": 10,
+      "y": 37,
+      "source": "note(46, hold: 5/12, amp: 0.1555, step: 3/2)"
+    },
+    {
+      "x": 11,
+      "y": 37,
+      "source": "note(47, hold: 1/4, amp: 0.1920, step: 1/2)"
+    },
+    {
+      "x": 12,
+      "y": 37,
+      "source": "note(46, hold: 1/4, amp: 0.1670, step: 1/2)"
+    },
+    {
+      "x": 13,
+      "y": 37,
+      "source": "note(41, hold: 1/3, amp: 0.1920, step: 4)"
+    },
+    {
+      "x": 0,
+      "y": 38,
+      "source": "set(preamp: 1.13)"
+    },
+    {
+      "x": 1,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 3/2)"
+    },
+    {
+      "x": 2,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 5/2)"
+    },
+    {
+      "x": 3,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 3/2)"
+    },
+    {
+      "x": 4,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 3/2)"
+    },
+    {
+      "x": 7,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 5/2)"
+    },
+    {
+      "x": 8,
+      "y": 38,
+      "source": "note(1.44, amp: 0.22, rel: 0.1, step: 7/2)"
+    },
+    {
+      "x": 9,
+      "y": 38,
+      "source": "note(1.32, amp: 0.14, rel: 0.063, step: 1/4)"
+    },
+    {
+      "x": 10,
+      "y": 38,
+      "source": "note(1.46, amp: 0.19, rel: 0.071, step: 1/4)"
+    },
+    {
+      "x": 0,
+      "y": 39,
+      "source": "set(amp: 0.195, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 1650)"
+    },
+    {
+      "x": 1,
+      "y": 39,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 39,
+      "source": "note(53, open: 1, hit: 1, accent: 0.35, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 3,
+      "y": 39,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 4,
+      "y": 39,
+      "source": "note(60, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 39,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 39,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 39,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 39,
+      "source": "note(56, open: 1, hit: 1, accent: 0.36, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 9,
+      "y": 39,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 10,
+      "y": 39,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 11,
+      "y": 39,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2)"
+    },
+    {
+      "x": 12,
+      "y": 39,
+      "source": "note(51, open: 1, hit: 1, accent: 0.38, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 39,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 39,
+      "source": "note(58, open: 1, hit: 1, accent: 0.56, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 15,
+      "y": 39,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 16,
+      "y": 39,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1/2)"
+    },
+    {
+      "x": 17,
+      "y": 39,
+      "source": "note(53, open: 1, hit: 1, accent: 0.63, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 18,
+      "y": 39,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 15/4)"
+    },
+    {
+      "x": 0,
+      "y": 40,
+      "source": "set(amp: 0.165, delayMix: 0, revMix: 0, release: 0.035, osc1Uni: 3, osc1Det: 10, osc1Spread: 0.65, osc2Uni: 2, osc2Det: 5, osc2Semi: 7, osc2Lvl: 0.17, filterDrive: 0.32, distDrive: 0.49, distMix: 0.88, distTone: 3450, cutoff: 1280, attack: 0.002, noiseLvl: 0.013, tremDepth: 0, pan: -0.32)"
+    },
+    {
+      "x": 1,
+      "y": 40,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 2,
+      "y": 40,
+      "source": "note(48, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 3,
+      "y": 40,
+      "source": "note(49, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 4,
+      "y": 40,
+      "source": "note(48, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 40,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 6,
+      "y": 40,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 7,
+      "y": 40,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 8,
+      "y": 40,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 9,
+      "y": 40,
+      "source": "note(39, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 10,
+      "y": 40,
+      "source": "note(46, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 11,
+      "y": 40,
+      "source": "note(47, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 12,
+      "y": 40,
+      "source": "note(46, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 40,
+      "source": "note(37, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 40,
+      "source": "note(40, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 15,
+      "y": 40,
+      "source": "note(39, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 16,
+      "y": 40,
+      "source": "note(37, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 17,
+      "y": 40,
+      "source": "note(34, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 18,
+      "y": 40,
+      "source": "note(41, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 19,
+      "y": 40,
+      "source": "note(42, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 20,
+      "y": 40,
+      "source": "note(41, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 21,
+      "y": 40,
+      "source": "note(38, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 22,
+      "y": 40,
+      "source": "note(41, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 23,
+      "y": 40,
+      "source": "note(40, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 24,
+      "y": 40,
+      "source": "note(38, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 25,
+      "y": 40,
+      "source": "note(36, hold: 1/2, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 26,
+      "y": 40,
+      "source": "note(43, hold: 5/12, amp: 0.1337, step: 4/3)"
+    },
+    {
+      "x": 27,
+      "y": 40,
+      "source": "note(44, hold: 1/4, amp: 0.1650, step: 2/3)"
+    },
+    {
+      "x": 28,
+      "y": 40,
+      "source": "note(43, hold: 1/4, amp: 0.1436, step: 1/3)"
+    },
+    {
+      "x": 29,
+      "y": 40,
+      "source": "note(41, hold: 5/6, amp: 0.1650, step: 5/3)"
+    },
+    {
+      "x": 30,
+      "y": 40,
+      "source": "note(44, hold: 1/3, amp: 0.1237, step: 1)"
+    },
+    {
+      "x": 31,
+      "y": 40,
+      "source": "note(43, hold: 1/4, amp: 0.1650, step: 1/3)"
+    },
+    {
+      "x": 32,
+      "y": 40,
+      "source": "note(41, hold: 1/2, amp: 0.1650, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 41,
+      "source": "set(amp: 0.245, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 2640)"
+    },
+    {
+      "x": 1,
+      "y": 41,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 3,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 4,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 41,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 8,
+      "y": 41,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 9,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 10,
+      "y": 41,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 11,
+      "y": 41,
+      "source": "note(56, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 12,
+      "y": 41,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 13,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 1, accent: 0.67, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 14,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 4/3)"
+    },
+    {
+      "x": 15,
+      "y": 41,
+      "source": "note(48, open: 1, hit: 1, accent: 0.47, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 16,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 17,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 18,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 19,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 20,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 21,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 22,
+      "y": 41,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 23,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 24,
+      "y": 41,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 25,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 26,
+      "y": 41,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1/2)"
+    },
+    {
+      "x": 27,
+      "y": 41,
+      "source": "note(51, open: 1, hit: 1, accent: 0.61, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 28,
+      "y": 41,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 2/3)"
+    },
+    {
+      "x": 29,
+      "y": 41,
+      "source": "note(56, open: 1, hit: 1, accent: 0.4, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 30,
+      "y": 41,
+      "source": "note(54, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 31,
+      "y": 41,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 32,
+      "y": 41,
+      "source": "note(52, open: 1, hit: 1, accent: 0.58, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 33,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 34,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 35,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 1, accent: 0.42, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 36,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 37,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.8, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 38,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 39,
+      "y": 41,
+      "source": "note(73, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 40,
+      "y": 41,
+      "source": "note(72, open: 1, hit: 1, accent: 0.68, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 41,
+      "y": 41,
+      "source": "note(72, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 42,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.85, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 43,
+      "y": 41,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 44,
+      "y": 41,
+      "source": "note(54, open: 1, hit: 1, accent: 0.45, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 45,
+      "y": 41,
+      "source": "note(57, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 46,
+      "y": 41,
+      "source": "note(61, open: 1, hit: 1, accent: 0.62, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 47,
+      "y": 41,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 48,
+      "y": 41,
+      "source": "note(58, open: 1, hit: 1, accent: 0.65, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 49,
+      "y": 41,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 50,
+      "y": 41,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 51,
+      "y": 41,
+      "source": "note(48, open: 1, hit: 1, accent: 0.46, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 52,
+      "y": 41,
+      "source": "note(52, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 53,
+      "y": 41,
+      "source": "note(54, open: 1, hit: 1, accent: 0.75, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 54,
+      "y": 41,
+      "source": "note(54, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 55,
+      "y": 41,
+      "source": "note(58, open: 1, hit: 1, accent: 0.43, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 56,
+      "y": 41,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 57,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.69, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 58,
+      "y": 41,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 59,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 1, accent: 0.53, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 60,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/6)"
+    },
+    {
+      "x": 61,
+      "y": 41,
+      "source": "note(60, open: 1, hit: 1, accent: 0.71, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/6)"
+    },
+    {
+      "x": 62,
+      "y": 41,
+      "source": "note(65, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 63,
+      "y": 41,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 64,
+      "y": 41,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 0,
+      "y": 42,
+      "source": "set(amp: 0.177, pan: 0.19, rq: 0.23, shape: 0.29, decay: 0.12, sweep: 1370)"
+    },
+    {
+      "x": 1,
+      "y": 42,
+      "source": "rest(2/3)"
+    },
+    {
+      "x": 2,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 1, accent: 0.35, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 3,
+      "y": 42,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 4,
+      "y": 42,
+      "source": "note(60, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 5,
+      "y": 42,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 42,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 7,
+      "y": 42,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 8,
+      "y": 42,
+      "source": "note(56, open: 1, hit: 1, accent: 0.36, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 9,
+      "y": 42,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 10,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 11,
+      "y": 42,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2)"
+    },
+    {
+      "x": 12,
+      "y": 42,
+      "source": "note(51, open: 1, hit: 1, accent: 0.38, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 13,
+      "y": 42,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 5/3)"
+    },
+    {
+      "x": 14,
+      "y": 42,
+      "source": "note(58, open: 1, hit: 1, accent: 0.56, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/3)"
+    },
+    {
+      "x": 15,
+      "y": 42,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 16,
+      "y": 42,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 7/6)"
+    },
+    {
+      "x": 17,
+      "y": 42,
+      "source": "note(49, open: 1, hit: 1, accent: 0.44, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 18,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 19,
+      "y": 42,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 2/3)"
+    },
+    {
+      "x": 20,
+      "y": 42,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 11/6)"
+    },
+    {
+      "x": 21,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 1, accent: 0.35, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 22,
+      "y": 42,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 3/2)"
+    },
+    {
+      "x": 23,
+      "y": 42,
+      "source": "note(60, open: 1, hit: 1, accent: 0.49, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 42,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 25,
+      "y": 42,
+      "source": "note(60, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/4)"
+    },
+    {
+      "x": 26,
+      "y": 42,
+      "source": "note(60, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 27,
+      "y": 42,
+      "source": "note(56, open: 1, hit: 1, accent: 0.36, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 3/4)"
+    },
+    {
+      "x": 28,
+      "y": 42,
+      "source": "note(55, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 3/4)"
+    },
+    {
+      "x": 29,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 30,
+      "y": 42,
+      "source": "note(53, open: 0, hit: 0, accent: 0, slide: 0, step: 2)"
+    },
+    {
+      "x": 31,
+      "y": 42,
+      "source": "note(51, open: 1, hit: 1, accent: 0.38, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 32,
+      "y": 42,
+      "source": "note(51, open: 0, hit: 0, accent: 0, slide: 0, step: 3/2)"
+    },
+    {
+      "x": 33,
+      "y": 42,
+      "source": "note(58, open: 1, hit: 1, accent: 0.56, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 34,
+      "y": 42,
+      "source": "note(61, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 35,
+      "y": 42,
+      "source": "note(61, open: 0, hit: 0, accent: 0, slide: 0, step: 1)"
+    },
+    {
+      "x": 36,
+      "y": 42,
+      "source": "note(49, open: 1, hit: 1, accent: 0.44, slide: 0, cutoff: tone[0] + sectionProgress * tone[1], step: 3/4)"
+    },
+    {
+      "x": 37,
+      "y": 42,
+      "source": "note(53, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 3/4)"
+    },
+    {
+      "x": 38,
+      "y": 42,
+      "source": "note(56, open: 1, hit: 0, accent: 0, slide: 0.047, cutoff: tone[0] + sectionProgress * tone[1], step: 1/2)"
+    },
+    {
+      "x": 39,
+      "y": 42,
+      "source": "note(56, open: 0, hit: 0, accent: 0, slide: 0, step: 3/2)"
+    },
+    {
+      "x": 0,
+      "y": 43,
+      "source": "set(noiseAmp: 0.49)"
+    },
+    {
+      "x": 1,
+      "y": 43,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 43,
+      "source": "note(55, amp: 0.095, rel: 0.065, step: 5/3)"
+    },
+    {
+      "x": 3,
+      "y": 43,
+      "source": "note(53, amp: 0.035, rel: 0.03, step: 1/3)"
+    },
+    {
+      "x": 4,
+      "y": 43,
+      "source": "note(55, amp: 0.116, rel: 0.08, step: 5/3)"
+    },
+    {
+      "x": 5,
+      "y": 43,
+      "source": "note(52, amp: 0.042, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 6,
+      "y": 43,
+      "source": "note(55, amp: 0.1, rel: 0.07, step: 2)"
+    },
+    {
+      "x": 7,
+      "y": 43,
+      "source": "note(55, amp: 0.12, rel: 0.08, step: 2)"
+    },
+    {
+      "x": 8,
+      "y": 43,
+      "source": "note(55, amp: 0.095, rel: 0.065, step: 5/3)"
+    },
+    {
+      "x": 9,
+      "y": 43,
+      "source": "note(53, amp: 0.035, rel: 0.03, step: 1/3)"
+    },
+    {
+      "x": 10,
+      "y": 43,
+      "source": "note(55, amp: 0.116, rel: 0.08, step: 5/3)"
+    },
+    {
+      "x": 11,
+      "y": 43,
+      "source": "note(52, amp: 0.042, rel: 0.04, step: 1/3)"
+    },
+    {
+      "x": 12,
+      "y": 43,
+      "source": "note(55, amp: 0.1, rel: 0.07, step: 2)"
+    },
+    {
+      "x": 13,
+      "y": 43,
+      "source": "note(55, amp: 0.12, rel: 0.08, step: 2)"
+    },
+    {
+      "x": 14,
+      "y": 43,
+      "source": "note(55, amp: 0.095, rel: 0.065, step: 3/2)"
+    },
+    {
+      "x": 15,
+      "y": 43,
+      "source": "note(53, amp: 0.035, rel: 0.03, step: 1/2)"
+    },
+    {
+      "x": 16,
+      "y": 43,
+      "source": "note(55, amp: 0.116, rel: 0.08, step: 3/2)"
+    },
+    {
+      "x": 17,
+      "y": 43,
+      "source": "note(52, amp: 0.042, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 18,
+      "y": 43,
+      "source": "note(55, amp: 0.1, rel: 0.07, step: 2)"
+    },
+    {
+      "x": 19,
+      "y": 43,
+      "source": "note(55, amp: 0.12, rel: 0.08, step: 2)"
+    },
+    {
+      "x": 20,
+      "y": 43,
+      "source": "note(55, amp: 0.095, rel: 0.065, step: 3/2)"
+    },
+    {
+      "x": 21,
+      "y": 43,
+      "source": "note(53, amp: 0.035, rel: 0.03, step: 1/2)"
+    },
+    {
+      "x": 22,
+      "y": 43,
+      "source": "note(55, amp: 0.116, rel: 0.08, step: 3/2)"
+    },
+    {
+      "x": 23,
+      "y": 43,
+      "source": "note(52, amp: 0.042, rel: 0.04, step: 1/2)"
+    },
+    {
+      "x": 24,
+      "y": 43,
+      "source": "note(55, amp: 0.1, rel: 0.07, step: 2)"
+    },
+    {
+      "x": 25,
+      "y": 43,
+      "source": "note(55, amp: 0.12, rel: 0.08, step: 1)"
+    }
+  ],
+  "sequences": [
+    {
+      "id": "table_bass",
+      "x": 0,
+      "y": 0,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "booth_organ",
+      "x": 0,
+      "y": 1,
+      "width": 20,
+      "height": 1
+    },
+    {
+      "id": "opening_bass",
+      "x": 0,
+      "y": 2,
+      "width": 17,
+      "height": 1
+    },
+    {
+      "id": "opening_organ",
+      "x": 0,
+      "y": 3,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "brass_head",
+      "x": 0,
+      "y": 4,
+      "width": 30,
+      "height": 1
+    },
+    {
+      "id": "late_set",
+      "x": 0,
+      "y": 5,
+      "width": 70,
+      "height": 1
+    },
+    {
+      "id": "skip_ride",
+      "x": 0,
+      "y": 6,
+      "width": 13,
+      "height": 1
+    },
+    {
+      "id": "brush_wire",
+      "x": 0,
+      "y": 7,
+      "width": 8,
+      "height": 1
+    },
+    {
+      "id": "soft_heel",
+      "x": 0,
+      "y": 8,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "under_the_table",
+      "x": 0,
+      "y": 9,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "turning_head",
+      "x": 0,
+      "y": 10,
+      "width": 30,
+      "height": 1
+    },
+    {
+      "id": "turning_guitar",
+      "x": 0,
+      "y": 11,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "turning_pedal",
+      "x": 0,
+      "y": 12,
+      "width": 21,
+      "height": 1
+    },
+    {
+      "id": "turning_ride",
+      "x": 0,
+      "y": 13,
+      "width": 49,
+      "height": 1
+    },
+    {
+      "id": "cover_charge",
+      "x": 0,
+      "y": 14,
+      "width": 53,
+      "height": 1
+    },
+    {
+      "id": "foundation",
+      "x": 0,
+      "y": 15,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "welded_fifths",
+      "x": 0,
+      "y": 16,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "dead_weight",
+      "x": 0,
+      "y": 17,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "dead_weight_bass",
+      "x": 0,
+      "y": 18,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "hinge_kicks",
+      "x": 0,
+      "y": 19,
+      "width": 21,
+      "height": 1
+    },
+    {
+      "id": "studded_boot",
+      "x": 0,
+      "y": 20,
+      "width": 53,
+      "height": 1
+    },
+    {
+      "id": "anvil",
+      "x": 0,
+      "y": 21,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "steel_snare",
+      "x": 0,
+      "y": 22,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "half_snare",
+      "x": 0,
+      "y": 23,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "metal_hats",
+      "x": 0,
+      "y": 24,
+      "width": 16,
+      "height": 1
+    },
+    {
+      "id": "blast_reply",
+      "x": 0,
+      "y": 25,
+      "width": 26,
+      "height": 1
+    },
+    {
+      "id": "pistons",
+      "x": 0,
+      "y": 26,
+      "width": 49,
+      "height": 1
+    },
+    {
+      "id": "handclaps",
+      "x": 0,
+      "y": 27,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "under_the_head",
+      "x": 0,
+      "y": 28,
+      "width": 21,
+      "height": 1
+    },
+    {
+      "id": "cash_register",
+      "x": 0,
+      "y": 29,
+      "width": 62,
+      "height": 1
+    },
+    {
+      "id": "redline",
+      "x": 0,
+      "y": 30,
+      "width": 65,
+      "height": 1
+    },
+    {
+      "id": "balcony",
+      "x": 0,
+      "y": 31,
+      "width": 18,
+      "height": 1
+    },
+    {
+      "id": "door_shut",
+      "x": 0,
+      "y": 32,
+      "width": 15,
+      "height": 1
+    },
+    {
+      "id": "last_root",
+      "x": 0,
+      "y": 33,
+      "width": 15,
+      "height": 1
+    },
+    {
+      "id": "last_heel",
+      "x": 0,
+      "y": 34,
+      "width": 15,
+      "height": 1
+    },
+    {
+      "id": "last_fifth",
+      "x": 0,
+      "y": 35,
+      "width": 15,
+      "height": 1
+    },
+    {
+      "id": "last_bill",
+      "x": 0,
+      "y": 36,
+      "width": 3,
+      "height": 1
+    },
+    {
+      "id": "breaker_bar",
+      "x": 0,
+      "y": 37,
+      "width": 14,
+      "height": 1
+    },
+    {
+      "id": "catch_pedal",
+      "x": 0,
+      "y": 38,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "breaker_coil",
+      "x": 0,
+      "y": 39,
+      "width": 19,
+      "height": 1
+    },
+    {
+      "id": "lounge_guitar",
+      "x": 0,
+      "y": 40,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "lounge_coil",
+      "x": 0,
+      "y": 41,
+      "width": 65,
+      "height": 1
+    },
+    {
+      "id": "turning_coil",
+      "x": 0,
+      "y": 42,
+      "width": 40,
+      "height": 1
+    },
+    {
+      "id": "turning_wire",
+      "x": 0,
+      "y": 43,
+      "width": 26,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "table_bass",
+      "instrument": "galdrFingerBass",
+      "x": 0,
+      "y": 0,
+      "direction": "right"
+    },
+    {
+      "id": 1,
+      "sequence": "booth_organ",
+      "instrument": "galdrFuneralOrgan",
+      "x": 0,
+      "y": 1,
+      "direction": "right"
+    },
+    {
+      "id": 2,
+      "sequence": "opening_bass",
+      "instrument": "galdrFingerBass",
+      "x": 0,
+      "y": 2,
+      "direction": "right"
+    },
+    {
+      "id": 3,
+      "sequence": "opening_organ",
+      "instrument": "galdrFuneralOrgan",
+      "x": 0,
+      "y": 3,
+      "direction": "right"
+    },
+    {
+      "id": 4,
+      "sequence": "brass_head",
+      "instrument": "galdrHowlingSync",
+      "x": 0,
+      "y": 4,
+      "direction": "right"
+    },
+    {
+      "id": 5,
+      "sequence": "late_set",
+      "instrument": "galdrHowlingSync",
+      "x": 0,
+      "y": 5,
+      "direction": "right"
+    },
+    {
+      "id": 6,
+      "sequence": "skip_ride",
+      "instrument": "hat",
+      "x": 0,
+      "y": 6,
+      "direction": "right"
+    },
+    {
+      "id": 7,
+      "sequence": "brush_wire",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 7,
+      "direction": "right"
+    },
+    {
+      "id": 8,
+      "sequence": "soft_heel",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 8,
+      "direction": "right"
+    },
+    {
+      "id": 9,
+      "sequence": "under_the_table",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 9,
+      "direction": "right"
+    },
+    {
+      "id": 10,
+      "sequence": "turning_head",
+      "instrument": "galdrHowlingSync",
+      "x": 0,
+      "y": 10,
+      "direction": "right"
+    },
+    {
+      "id": 11,
+      "sequence": "turning_guitar",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 11,
+      "direction": "right"
+    },
+    {
+      "id": 12,
+      "sequence": "turning_pedal",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 12,
+      "direction": "right"
+    },
+    {
+      "id": 13,
+      "sequence": "turning_ride",
+      "instrument": "hat",
+      "x": 0,
+      "y": 13,
+      "direction": "right"
+    },
+    {
+      "id": 14,
+      "sequence": "cover_charge",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 14,
+      "direction": "right"
+    },
+    {
+      "id": 15,
+      "sequence": "foundation",
+      "instrument": "galdrFingerBass",
+      "x": 0,
+      "y": 15,
+      "direction": "right"
+    },
+    {
+      "id": 16,
+      "sequence": "welded_fifths",
+      "instrument": "galdrBlackenedBass",
+      "x": 0,
+      "y": 16,
+      "direction": "right"
+    },
+    {
+      "id": 17,
+      "sequence": "dead_weight",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 17,
+      "direction": "right"
+    },
+    {
+      "id": 18,
+      "sequence": "dead_weight_bass",
+      "instrument": "galdrFingerBass",
+      "x": 0,
+      "y": 18,
+      "direction": "right"
+    },
+    {
+      "id": 19,
+      "sequence": "hinge_kicks",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 19,
+      "direction": "right"
+    },
+    {
+      "id": 20,
+      "sequence": "studded_boot",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 20,
+      "direction": "right"
+    },
+    {
+      "id": 21,
+      "sequence": "anvil",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 21,
+      "direction": "right"
+    },
+    {
+      "id": 22,
+      "sequence": "steel_snare",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 22,
+      "direction": "right"
+    },
+    {
+      "id": 23,
+      "sequence": "half_snare",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 23,
+      "direction": "right"
+    },
+    {
+      "id": 24,
+      "sequence": "metal_hats",
+      "instrument": "hat",
+      "x": 0,
+      "y": 24,
+      "direction": "right"
+    },
+    {
+      "id": 25,
+      "sequence": "blast_reply",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 25,
+      "direction": "right"
+    },
+    {
+      "id": 26,
+      "sequence": "pistons",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 26,
+      "direction": "right"
+    },
+    {
+      "id": 27,
+      "sequence": "handclaps",
+      "instrument": "clap309",
+      "x": 0,
+      "y": 27,
+      "direction": "right"
+    },
+    {
+      "id": 28,
+      "sequence": "under_the_head",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 28,
+      "direction": "right"
+    },
+    {
+      "id": 29,
+      "sequence": "cash_register",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 29,
+      "direction": "right"
+    },
+    {
+      "id": 30,
+      "sequence": "redline",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 30,
+      "direction": "right"
+    },
+    {
+      "id": 31,
+      "sequence": "balcony",
+      "instrument": "galdrHowlingSync",
+      "x": 0,
+      "y": 31,
+      "direction": "right"
+    },
+    {
+      "id": 32,
+      "sequence": "door_shut",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 32,
+      "direction": "right"
+    },
+    {
+      "id": 33,
+      "sequence": "last_root",
+      "instrument": "galdrFingerBass",
+      "x": 0,
+      "y": 33,
+      "direction": "right"
+    },
+    {
+      "id": 34,
+      "sequence": "last_heel",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 34,
+      "direction": "right"
+    },
+    {
+      "id": 35,
+      "sequence": "last_fifth",
+      "instrument": "galdrBlackenedBass",
+      "x": 0,
+      "y": 35,
+      "direction": "right"
+    },
+    {
+      "id": 36,
+      "sequence": "last_bill",
+      "instrument": "galdrFuneralOrgan",
+      "x": 0,
+      "y": 36,
+      "direction": "right"
+    },
+    {
+      "id": 37,
+      "sequence": "breaker_bar",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 37,
+      "direction": "right"
+    },
+    {
+      "id": 38,
+      "sequence": "catch_pedal",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 38,
+      "direction": "right"
+    },
+    {
+      "id": 39,
+      "sequence": "breaker_coil",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 39,
+      "direction": "right"
+    },
+    {
+      "id": 40,
+      "sequence": "lounge_guitar",
+      "instrument": "galdrBuzzsawWall",
+      "x": 0,
+      "y": 40,
+      "direction": "right"
+    },
+    {
+      "id": 41,
+      "sequence": "lounge_coil",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 41,
+      "direction": "right"
+    },
+    {
+      "id": 42,
+      "sequence": "turning_coil",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 42,
+      "direction": "right"
+    },
+    {
+      "id": 43,
+      "sequence": "turning_wire",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 43,
+      "direction": "right"
+    }
+  ],
+  "grid": {
+    "width": 70,
+    "height": 44
+  },
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Table for two": [
+        2,
+        3,
+        6,
+        7,
+        8
+      ],
+      "Cover charge": [
+        4,
+        0,
+        1,
+        6,
+        7,
+        8
+      ],
+      "Second seating": [
+        4,
+        0,
+        1,
+        6,
+        7,
+        8,
+        28
+      ],
+      "Last set": [
+        5,
+        0,
+        1,
+        6,
+        7,
+        8
+      ],
+      "The meter sticks": [
+        10,
+        0,
+        11,
+        13,
+        12,
+        43,
+        42
+      ],
+      "Coins on steel": [
+        9,
+        0,
+        1,
+        19,
+        22,
+        24,
+        29
+      ],
+      "Latch": [
+        37,
+        38,
+        39
+      ],
+      "The floor below": [
+        14,
+        15,
+        16,
+        20,
+        22,
+        24
+      ],
+      "Counterfeit": [
+        14,
+        15,
+        20,
+        22,
+        27,
+        29,
+        31
+      ],
+      "Dead weight": [
+        17,
+        18,
+        21,
+        23,
+        29
+      ],
+      "Collection": [
+        14,
+        16,
+        15,
+        26,
+        25,
+        24
+      ],
+      "Small change": [
+        40,
+        0,
+        1,
+        7,
+        6,
+        41
+      ],
+      "Past due": [
+        14,
+        16,
+        15,
+        20,
+        22,
+        24,
+        30
+      ],
+      "House takes all": [
+        14,
+        16,
+        15,
+        26,
+        25,
+        24,
+        31,
+        30
+      ],
+      "Door shut": [
+        32,
+        33,
+        35,
+        34,
+        36
+      ]
+    },
+    "timeline": [
+      {
+        "scene": "Table for two",
+        "beats": 16
+      },
+      {
+        "scene": "Cover charge",
+        "beats": 32
+      },
+      {
+        "scene": "Second seating",
+        "beats": 32
+      },
+      {
+        "scene": "Last set",
+        "beats": 64
+      },
+      {
+        "scene": "The meter sticks",
+        "beats": 32
+      },
+      {
+        "scene": "Coins on steel",
+        "beats": 32
+      },
+      {
+        "scene": "Latch",
+        "beats": 16
+      },
+      {
+        "scene": "The floor below",
+        "beats": 64
+      },
+      {
+        "scene": "Counterfeit",
+        "beats": 32
+      },
+      {
+        "scene": "Dead weight",
+        "beats": 32
+      },
+      {
+        "scene": "Collection",
+        "beats": 32
+      },
+      {
+        "scene": "Small change",
+        "beats": 32
+      },
+      {
+        "scene": "Past due",
+        "beats": 32
+      },
+      {
+        "scene": "House takes all",
+        "beats": 64
+      },
+      {
+        "scene": "Door shut",
+        "beats": 16
+      }
+    ],
+    "entryCells": {
+      "Second seating": {
+        "28": "tone = [250, 225]"
+      },
+      "The meter sticks": {
+        "42": "tone = [290, 360]"
+      },
+      "Coins on steel": {
+        "29": "tone = [305, 450]"
+      },
+      "Latch": {
+        "39": "tone = [465, 370]"
+      },
+      "Counterfeit": {
+        "29": "tone = [390, 520]"
+      },
+      "Dead weight": {
+        "29": "tone = [270, 280]"
+      },
+      "Small change": {
+        "41": "tone = [370, 440]"
+      },
+      "Past due": {
+        "30": "tone = [490, 650]"
+      },
+      "House takes all": {
+        "30": "tone = [680, 710]"
+      }
+    }
+  }
+}

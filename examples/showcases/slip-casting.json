@@ -1,0 +1,994 @@
+{
+  "version": 1,
+  "tempo": 128,
+  "tick": "1/4",
+  "seed": 842,
+  "grid": {
+    "width": 9,
+    "height": 11
+  },
+  "bindings": [
+    {
+      "id": "dxkBd1",
+      "synthDef": "dxkBd1",
+      "file": "../synthdefs/collections/dxk/dxkBd1.scsyndef",
+      "pitch": {
+        "mode": "raw",
+        "control": "basefreq"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.17,
+        "pan": 0,
+        "overdrive": 2.1,
+        "len": 0.19,
+        "lop": 1000
+      },
+      "controls": {
+        "t_trig": {},
+        "overdrive": {},
+        "len": {},
+        "att": {},
+        "fgprop": {},
+        "fgdprop": {},
+        "noisiness": {},
+        "lop": {},
+        "amp": {},
+        "pan": {}
+      }
+    },
+    {
+      "id": "dxkSd3",
+      "synthDef": "dxkSd3",
+      "file": "../synthdefs/collections/dxk/dxkSd3.scsyndef",
+      "pitch": {
+        "mode": "raw",
+        "control": "basefreq"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.059,
+        "pan": 0.09,
+        "len": 0.14
+      },
+      "controls": {
+        "t_trig": {},
+        "att": {},
+        "len": {},
+        "lopfreq": {},
+        "rq": {},
+        "tone": {},
+        "snare": {},
+        "amp": {},
+        "pan": {}
+      }
+    },
+    {
+      "id": "dxkHh2",
+      "synthDef": "dxkHh2",
+      "file": "../synthdefs/collections/dxk/dxkHh2.scsyndef",
+      "pitch": {
+        "mode": "raw",
+        "control": "lp"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.1,
+        "pan": -0.23,
+        "len": 0.055
+      },
+      "controls": {
+        "t_trig": {},
+        "len": {},
+        "att": {},
+        "rq": {},
+        "bplow": {},
+        "bphigh": {},
+        "amp": {},
+        "pan": {}
+      }
+    },
+    {
+      "id": "ppVarSaw",
+      "synthDef": "ppVarSaw",
+      "file": "../synthdefs/collections/ported/ppVarSaw.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.14,
+        "pan": 0,
+        "width": 0.32,
+        "shape": 0.27
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "width": {},
+        "shape": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "sdPianoMDA",
+      "synthDef": "sdPianoMDA",
+      "file": "../synthdefs/collections/synthdefaults/sdPianoMDA.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.31,
+        "vel": 71,
+        "muffle": 0.72,
+        "stereo": 0.58
+      },
+      "controls": {
+        "vel": {},
+        "decay": {},
+        "release": {},
+        "hard": {},
+        "velhard": {},
+        "muffle": {},
+        "velmuff": {},
+        "velcurve": {},
+        "stereo": {},
+        "tune": {},
+        "random": {},
+        "stretch": {},
+        "sustain": {},
+        "mul": {},
+        "add": {},
+        "amp": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "ppString",
+      "synthDef": "ppString",
+      "file": "../synthdefs/collections/ported/ppString.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.091,
+        "pan": 0.32,
+        "structure": 0.28,
+        "damping": 0.45
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "structure": {},
+        "brightness": {},
+        "damping": {}
+      }
+    },
+    {
+      "id": "ppTapeChew",
+      "synthDef": "ppTapeChew",
+      "file": "../synthdefs/collections/ported/ppTapeChew.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.088,
+        "pan": -0.31,
+        "depth": 0.54
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "mix": {},
+        "bufnum": {},
+        "externalBuffer": {},
+        "depth": {},
+        "rate": {},
+        "variance": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "sdMarimba",
+      "synthDef": "sdMarimba",
+      "file": "../synthdefs/collections/synthdefaults/sdMarimba.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.028,
+        "pan": 0.45,
+        "t60": 0.35
+      },
+      "controls": {
+        "t60": {},
+        "pitchy": {},
+        "amp": {},
+        "pan": {}
+      }
+    },
+    {
+      "id": "sdPianoRhodeySC",
+      "synthDef": "sdPianoRhodeySC",
+      "file": "../synthdefs/collections/synthdefaults/sdPianoRhodeySC.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "pan": -0.18,
+        "amp": 0.095,
+        "vel": 0.7,
+        "modIndex": 0.32
+      },
+      "controls": {
+        "pan": {},
+        "amp": {},
+        "vel": {},
+        "modIndex": {},
+        "mix": {},
+        "lfoSpeed": {},
+        "lfoDepth": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "dxkGong1",
+      "synthDef": "dxkGong1",
+      "file": "../synthdefs/collections/dxk/dxkGong1.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "oneShot",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0.22
+      },
+      "controls": {
+        "t_trig": {},
+        "amp": {},
+        "dr": {},
+        "pan": {}
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "heel",
+      "x": 0,
+      "y": 0,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "rim",
+      "x": 0,
+      "y": 1,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "shards",
+      "x": 0,
+      "y": 2,
+      "width": 9,
+      "height": 1
+    },
+    {
+      "id": "undercut",
+      "x": 0,
+      "y": 3,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "keys",
+      "x": 0,
+      "y": 4,
+      "width": 8,
+      "height": 1
+    },
+    {
+      "id": "wire",
+      "x": 0,
+      "y": 5,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "tape",
+      "x": 0,
+      "y": 6,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "splinters",
+      "x": 0,
+      "y": 7,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "glaze",
+      "x": 0,
+      "y": 8,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "kiln",
+      "x": 0,
+      "y": 9,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "last_impression",
+      "x": 0,
+      "y": 10,
+      "width": 7,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "heel",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "dxkBd1"
+    },
+    {
+      "id": 1,
+      "sequence": "rim",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "dxkSd3"
+    },
+    {
+      "id": 2,
+      "sequence": "shards",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "dxkHh2"
+    },
+    {
+      "id": 3,
+      "sequence": "undercut",
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "instrument": "ppVarSaw"
+    },
+    {
+      "id": 4,
+      "sequence": "keys",
+      "x": 0,
+      "y": 4,
+      "direction": "right",
+      "instrument": "sdPianoMDA"
+    },
+    {
+      "id": 5,
+      "sequence": "wire",
+      "x": 0,
+      "y": 5,
+      "direction": "right",
+      "instrument": "ppString"
+    },
+    {
+      "id": 6,
+      "sequence": "tape",
+      "x": 0,
+      "y": 6,
+      "direction": "right",
+      "instrument": "ppTapeChew"
+    },
+    {
+      "id": 7,
+      "sequence": "splinters",
+      "x": 0,
+      "y": 7,
+      "direction": "right",
+      "instrument": "sdMarimba"
+    },
+    {
+      "id": 8,
+      "sequence": "glaze",
+      "x": 0,
+      "y": 8,
+      "direction": "right",
+      "instrument": "sdPianoRhodeySC"
+    },
+    {
+      "id": 9,
+      "sequence": "kiln",
+      "x": 0,
+      "y": 9,
+      "direction": "right",
+      "instrument": "dxkGong1"
+    },
+    {
+      "id": 10,
+      "sequence": "last_impression",
+      "x": 0,
+      "y": 10,
+      "direction": "right",
+      "instrument": "sdPianoMDA"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(49, step:3/2)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(46, step:1/2, amp:0.092)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(49, step:3/4)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(54, step:1/2, amp:0.068)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note(166, step:3/4)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "rest(5/4)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note(181, step:3/4)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "note(146, step:1/4, hits:strokes, amp:0.016)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(8300, step:1/3)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "note(5900, step:1/6, amp:0.043)"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "note(10300, step:1/2)"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "note(6300, step:1/2, amp:0.045)"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "source": "note(8600, step:3/4)"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "source": "note(10500, step:1/4, hits:2)"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "source": "note(6800, step:1/2)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "note([41,37,44,39][(t >> 5) % 4], step:3/4, hold:5/8)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 12, step:1/2, hold:1/6)"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 7, step:3/4, hold:1/2)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "note([41,37,44,39][(t >> 5) % 4], step:1, hold:3/4)"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 12, step:1/2, hold:1/4)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "note([[60,63,68],[60,65,68],[60,63,67],[58,62,65]][(t >> 5) % 4], step:3/2, hold:3/4)"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "note([65,65,63,67][(t >> 5) % 4], step:1/2, hold:1/3)"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 3, step:1/2, hold:1/3)"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 7, step:3/2, hold:1)"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 2, step:1/2, hold:3/8)"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 7, step:3/4)"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 3, step:1/4)"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "source": "rest(1)"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 2, step:3/2)"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "source": "note([65,65,63,67][(t >> 5) % 4], step:3/2)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 24, step:3/2, hold:5/4)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 19, step:1, hold:3/4)"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "rest(1)"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 22, step:3/2, hold:7/8)"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 24, step:1, hold:3/4)"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 12, step:3/4)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 7, step:3/4)"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "note([65,65,63,67][(t >> 5) % 4] + 2, step:3/4)"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "note([[60,63,68],[60,65,68],[60,63,67],[58,62,65]][(t >> 5) % 4], step:3, hold:5/2)"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "note([[60,63,68],[60,65,68],[60,63,67],[58,62,65]][(t >> 5) % 4], step:2, hold:7/4)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "rest(2)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 12, step:5, dr:1.7)"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "rest(3)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "rest(6)"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 19, step:2, dr:0.85)"
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "source": "note([53,60,63,68], step:4, hold:7/2, vel:64)"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "source": "rest(2)"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "source": "note(72, step:2, hold:3/2, vel:61)"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "source": "note(67, step:3, hold:2, vel:57)"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "source": "rest(1)"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "source": "note([53,60,65], step:2, hold:7/4, vel:64)"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "source": "stop()"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Imprint": [
+        4,
+        5,
+        9
+      ],
+      "Wheel": [
+        0,
+        2,
+        3,
+        4,
+        5
+      ],
+      "Slipstream": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7
+      ],
+      "Blind seam": [
+        1,
+        2,
+        6,
+        7,
+        9
+      ],
+      "Still water": [
+        4,
+        8,
+        6,
+        9
+      ],
+      "Refire": [
+        0,
+        1,
+        3,
+        8,
+        6,
+        5
+      ],
+      "White heat": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        9
+      ],
+      "Cooling": [
+        3,
+        8,
+        6,
+        5
+      ],
+      "Thumbprint": [
+        10,
+        9
+      ]
+    },
+    "entryCells": {
+      "Imprint": {
+        "4": "set(vel:76, amp:0.32)",
+        "5": "set(brightness:0.33)",
+        "9": "set(amp:0.07)"
+      },
+      "Wheel": {
+        "2": "set(amp:0.066)",
+        "3": "set(shape:0.18)",
+        "4": "set(vel:74, amp:0.27)",
+        "5": "set(brightness:0.48)"
+      },
+      "Slipstream": {
+        "1": "strokes = 1",
+        "2": "set(amp:0.11)",
+        "3": "set(shape:0.51)",
+        "4": "set(vel:81, amp:0.27)",
+        "5": "set(brightness:0.68)",
+        "7": "set(t60:0.27)"
+      },
+      "Blind seam": {
+        "1": "strokes = 3",
+        "2": "set(amp:0.074)",
+        "6": "set(depth:0.74, mix:0.85)",
+        "7": "set(t60:0.42)",
+        "9": "set(amp:0.1)"
+      },
+      "Still water": {
+        "4": "set(vel:70, amp:0.29)",
+        "8": "set(lfoDepth:0.16)",
+        "6": "set(mix:0.38)",
+        "9": "set(amp:0.08)"
+      },
+      "Refire": {
+        "1": "strokes = 2",
+        "3": "set(width:0.19, shape:0.38)",
+        "8": "set(vel:0.82)",
+        "6": "set(depth:0.65)",
+        "5": "set(damping:0.23)"
+      },
+      "White heat": {
+        "1": "strokes = 3",
+        "2": "set(amp:0.12)",
+        "3": "set(width:0.55, shape:0.76)",
+        "4": "set(vel:89)",
+        "5": "set(brightness:0.85)",
+        "7": "set(t60:0.34)",
+        "9": "set(amp:0.09)"
+      },
+      "Cooling": {
+        "3": "set(amp:0.095, shape:0.14)",
+        "8": "set(modIndex:0.17)",
+        "6": "set(depth:0.32)",
+        "5": "set(brightness:0.3)"
+      },
+      "Thumbprint": {
+        "9": "set(amp:0.046)",
+        "10": "set(amp:0.34)"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Imprint",
+        "beats": 32
+      },
+      {
+        "scene": "Wheel",
+        "beats": 32
+      },
+      {
+        "scene": "Slipstream",
+        "beats": 64
+      },
+      {
+        "scene": "Blind seam",
+        "beats": 32
+      },
+      {
+        "scene": "Still water",
+        "beats": 32
+      },
+      {
+        "scene": "Refire",
+        "beats": 32
+      },
+      {
+        "scene": "Slipstream",
+        "beats": 64,
+        "overrides": {
+          "4": {
+            "enabled": false,
+            "source": ""
+          },
+          "8": {
+            "enabled": true,
+            "source": "set(vel:0.84, modIndex:0.52)"
+          },
+          "1": {
+            "enabled": true,
+            "source": "strokes = 2"
+          },
+          "6": {
+            "enabled": true,
+            "source": "set(depth:0.78)"
+          }
+        }
+      },
+      {
+        "scene": "White heat",
+        "beats": 32
+      },
+      {
+        "scene": "Cooling",
+        "beats": 32
+      },
+      {
+        "scene": "Imprint",
+        "beats": 16,
+        "overrides": {
+          "9": {
+            "enabled": false,
+            "source": ""
+          },
+          "4": {
+            "enabled": true,
+            "source": "set(vel:68, amp:0.30, muffle:0.83)"
+          }
+        }
+      },
+      {
+        "scene": "Thumbprint",
+        "beats": 16
+      }
+    ]
+  }
+}

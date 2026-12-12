@@ -1,0 +1,576 @@
+{
+  "version": 1,
+  "grid": {
+    "width": 8,
+    "height": 8
+  },
+  "tempo": 136,
+  "seed": 309,
+  "bindings": [
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "hotrod309",
+      "synthDef": "boustroHotrod309",
+      "file": "synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.09
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "acidGate",
+      "synthDef": "acidOto3091",
+      "file": "synthdefs/acid/acidOto3091.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.06,
+        "filterRange": 3,
+        "rel": 0.08
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "filterRange": {
+          "min": 0,
+          "max": 6
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.95
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "acidPerc",
+      "synthDef": "acidOto3092",
+      "file": "synthdefs/acid/acidOto3092.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.08,
+        "filterRange": 4,
+        "rel": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "filterRange": {
+          "min": 0,
+          "max": 6
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.95
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 0,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "accent303"
+    },
+    {
+      "id": 1,
+      "x": 0,
+      "y": 1,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "hotrod309"
+    },
+    {
+      "id": 2,
+      "x": 0,
+      "y": 2,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "acidGate"
+    },
+    {
+      "id": 3,
+      "x": 0,
+      "y": 3,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "acidPerc"
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 4,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "kick309"
+    },
+    {
+      "id": 5,
+      "x": 0,
+      "y": 5,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "snare309"
+    },
+    {
+      "id": 6,
+      "x": 0,
+      "y": 6,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "clap309"
+    },
+    {
+      "id": 7,
+      "x": 0,
+      "y": 7,
+      "sequence": "main",
+      "direction": "right",
+      "instrument": "hat"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(36, accent:1)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(36)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(43, hit:0, slide:0.15, accent:0.8)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "note(48)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(36)"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "note(39, accent:1)"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "note(46, hit:0, slide:0.18, accent:1)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "note(43)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note(60, hold:1/8)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note(58, step:1/2)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(48, hold:1/8)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "rest(5/4)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "note(55)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "note(1.5, step:1)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "note(49, step:1, hits:pickup, amp:0.12)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "rest(3)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note(0,step:1)"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "note(6500,rel:0.08)"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "note(8200,amp:0.07,rel:0.04)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Intro": [
+        4,
+        7
+      ],
+      "Build": [
+        4,
+        7,
+        0
+      ],
+      "Break": [
+        0,
+        6,
+        7
+      ],
+      "Drop": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Outro": [
+        4,
+        5,
+        7
+      ]
+    },
+    "entryCells": {
+      "Intro": {
+        "7": "set(step: 1/2)"
+      },
+      "Build": {
+        "7": "set(step: 1/4)",
+        "0": "set(step: 1/4)"
+      },
+      "Break": {
+        "0": "set(step: 1/2, cutoff: 420)"
+      },
+      "Drop": {
+        "0": "set(step: 1/4, cutoff: 1100)",
+        "5": "pickup = 2"
+      },
+      "Outro": {
+        "7": "set(step: 1/2)",
+        "5": "pickup = 1"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Intro",
+        "beats": 32
+      },
+      {
+        "scene": "Build",
+        "beats": 32
+      },
+      {
+        "scene": "Break",
+        "beats": 16
+      },
+      {
+        "scene": "Drop",
+        "beats": 64
+      },
+      {
+        "scene": "Outro",
+        "beats": 16
+      }
+    ]
+  }
+}

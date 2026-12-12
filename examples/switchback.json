@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "grid": {
+    "width": 11,
+    "height": 10
+  },
+  "tempo": 130,
+  "seed": 21,
+  "bindings": [
+    {
+      "id": "slide303",
+      "synthDef": "boustroSlide303",
+      "file": "synthdefs/acid/boustroSlide303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0.04
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "hotrod309",
+      "synthDef": "boustroHotrod309",
+      "file": "synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.09
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "acidGate",
+      "synthDef": "acidOto3091",
+      "file": "synthdefs/acid/acidOto3091.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.06,
+        "filterRange": 3,
+        "rel": 0.08
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "filterRange": {
+          "min": 0,
+          "max": 6
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.95
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "switchback",
+      "x": 0,
+      "y": 0,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "id": "rim",
+      "x": 6,
+      "y": 0,
+      "width": 4,
+      "height": 4
+    },
+    {
+      "id": "drumCircuit",
+      "x": 0,
+      "y": 6,
+      "width": 4,
+      "height": 4
+    },
+    {
+      "id": "beacon",
+      "x": 6,
+      "y": 6,
+      "width": 3,
+      "height": 3
+    },
+    {
+      "id": "cadence",
+      "x": 10,
+      "y": 0,
+      "width": 1,
+      "height": 3
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "switchback",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "slide303"
+    },
+    {
+      "id": 1,
+      "sequence": "rim",
+      "x": 9,
+      "y": 0,
+      "direction": "left",
+      "instrument": "acidGate"
+    },
+    {
+      "id": 2,
+      "sequence": "drumCircuit",
+      "x": 0,
+      "y": 6,
+      "direction": "right",
+      "instrument": "kick309"
+    },
+    {
+      "id": 3,
+      "sequence": "beacon",
+      "x": 7,
+      "y": 8,
+      "direction": "left",
+      "instrument": "hotrod309"
+    },
+    {
+      "id": 4,
+      "sequence": "cadence",
+      "x": 10,
+      "y": 2,
+      "direction": "up",
+      "instrument": "hotrod309"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": ">"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(38, step:1/2, accent:1, cutoff:390)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(45, step:1/2, hit:0, slide:0.14)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "note(41, step:1/2)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "v"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "v"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "note(65,step:3/4,hold:1/6)"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "<"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "note(36, step:1/2, decay:0.09)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "note(38, step:1/2, accent:0.65)"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "source": "note(60,step:1/2,hold:1/8)"
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "source": "note(38,step:2,hold:3/2,cutoff:310)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "^"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(45, step:1/2)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "note(46, step:1/2, hit:0)"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "note(48, step:1/2)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "branch(t % 32 < 16, \\left, \\down)"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "source": "note(57,step:1/2,hold:1/6)"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "source": "note(50,step:2,hold:5/4,cutoff:520)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "note(41, step:1/2, hit:0)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "note(50, step:1/2, accent:1)"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "source": ">"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "source": "note(62,step:3/4,hold:1/4)"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "source": "^"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "^"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "note(43, step:1)"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "note(48, step:1/2, accent:1)"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "note(53, step:1, hit:0, slide:0.19)"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "<"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": ">"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note(1.45,step:1/2)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note(6800,instrument:\\hat,step:1/2,hits:2,amp:[0.10,0.05],rel:0.05)"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "v"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": ">"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "source": "note(69,step:3/2,hold:1/2,cutoff:1100)"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "source": "v"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "note(1.3,step:1)"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "emit(50,instrument:\\snare309,amp:0.12)"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "source": "rest(1)"
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "source": "note(67,step:3/2,hold:1/4)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "emit(-0.15,instrument:\\clap309,amp:0.12)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "note(1.25,step:1)"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "source": "^"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "source": "note(62,step:2,hold:3/4,amp:0.09)"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "source": "<"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "^"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "note(8100,instrument:\\hat,step:1/2,rel:0.04)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "note(1.6,step:1/2)"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "<"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Bearings": [
+        1,
+        2
+      ],
+      "Inside turn": [
+        0,
+        1,
+        2
+      ],
+      "Open circuit": [
+        0,
+        3
+      ],
+      "Outer rail": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "Runout": [
+        0,
+        1
+      ],
+      "Home": [
+        4
+      ]
+    },
+    "entryCells": {
+      "Bearings": {
+        "1": "set(filterRange: 1.5)"
+      },
+      "Inside turn": {
+        "0": "set(cutoff: 650)",
+        "1": "set(filterRange: 3.5)"
+      },
+      "Open circuit": {
+        "0": "set(cutoff: 360)"
+      },
+      "Outer rail": {
+        "0": "set(cutoff: 1250)",
+        "3": "set(cutoff: 980)"
+      },
+      "Runout": {
+        "0": "set(cutoff: 480)"
+      },
+      "Home": {
+        "4": "set(amp: 0.1)"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Bearings",
+        "beats": 16
+      },
+      {
+        "scene": "Inside turn",
+        "beats": 32
+      },
+      {
+        "scene": "Open circuit",
+        "beats": 16
+      },
+      {
+        "scene": "Outer rail",
+        "beats": 32
+      },
+      {
+        "scene": "Inside turn",
+        "beats": 16,
+        "overrides": {
+          "0": {
+            "enabled": true,
+            "source": "set(cutoff: 920, decay: 0.12)"
+          }
+        }
+      },
+      {
+        "scene": "Runout",
+        "beats": 12
+      },
+      {
+        "scene": "Home",
+        "beats": 4
+      }
+    ]
+  }
+}

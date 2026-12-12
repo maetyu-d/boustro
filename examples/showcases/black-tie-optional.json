@@ -1,0 +1,2534 @@
+{
+  "version": 1,
+  "tempo": 128,
+  "tick": "1/4",
+  "seed": 2477,
+  "grid": {
+    "width": 33,
+    "height": 24
+  },
+  "bindings": [
+    {
+      "id": "gutterBody",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hotrod309",
+      "synthDef": "boustroHotrod309",
+      "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.09
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "../synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "../synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "slide303",
+      "synthDef": "boustroSlide303",
+      "file": "../synthdefs/acid/boustroSlide303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0.04
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "pall",
+      "x": 0,
+      "y": 0,
+      "width": 14,
+      "height": 1
+    },
+    {
+      "id": "chapel",
+      "x": 0,
+      "y": 1,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "shoulders",
+      "x": 0,
+      "y": 2,
+      "width": 6,
+      "height": 1
+    },
+    {
+      "id": "black_crepe",
+      "x": 0,
+      "y": 3,
+      "width": 6,
+      "height": 1
+    },
+    {
+      "id": "bell",
+      "x": 0,
+      "y": 4,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "patent_leather",
+      "x": 0,
+      "y": 5,
+      "width": 29,
+      "height": 1
+    },
+    {
+      "id": "undertaker",
+      "x": 0,
+      "y": 6,
+      "width": 10,
+      "height": 1
+    },
+    {
+      "id": "lapels",
+      "x": 0,
+      "y": 7,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "white_suit",
+      "x": 0,
+      "y": 8,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "balcony",
+      "x": 0,
+      "y": 9,
+      "width": 9,
+      "height": 1
+    },
+    {
+      "id": "mirror_ball",
+      "x": 0,
+      "y": 10,
+      "width": 10,
+      "height": 1
+    },
+    {
+      "id": "gloves",
+      "x": 0,
+      "y": 11,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "sequins",
+      "x": 0,
+      "y": 12,
+      "width": 11,
+      "height": 1
+    },
+    {
+      "id": "lipstick",
+      "x": 0,
+      "y": 13,
+      "width": 33,
+      "height": 1
+    },
+    {
+      "id": "broken_heels",
+      "x": 0,
+      "y": 14,
+      "width": 16,
+      "height": 1
+    },
+    {
+      "id": "split_gloves",
+      "x": 0,
+      "y": 15,
+      "width": 19,
+      "height": 1
+    },
+    {
+      "id": "chandeliers",
+      "x": 0,
+      "y": 16,
+      "width": 9,
+      "height": 1
+    },
+    {
+      "id": "tails",
+      "x": 0,
+      "y": 17,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "upstairs",
+      "x": 0,
+      "y": 18,
+      "width": 9,
+      "height": 1
+    },
+    {
+      "id": "curtain",
+      "x": 0,
+      "y": 19,
+      "width": 14,
+      "height": 1
+    },
+    {
+      "id": "last_step",
+      "x": 0,
+      "y": 20,
+      "width": 12,
+      "height": 1
+    },
+    {
+      "id": "last_word",
+      "x": 0,
+      "y": 21,
+      "width": 9,
+      "height": 1
+    },
+    {
+      "id": "satin",
+      "x": 0,
+      "y": 22,
+      "width": 24,
+      "height": 1
+    },
+    {
+      "id": "slow_dance",
+      "x": 0,
+      "y": 23,
+      "width": 10,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "pall",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 0,
+      "direction": "right"
+    },
+    {
+      "id": 1,
+      "sequence": "chapel",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 1,
+      "direction": "right"
+    },
+    {
+      "id": 2,
+      "sequence": "shoulders",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 2,
+      "direction": "right"
+    },
+    {
+      "id": 3,
+      "sequence": "black_crepe",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 3,
+      "direction": "right"
+    },
+    {
+      "id": 4,
+      "sequence": "bell",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 4,
+      "direction": "right"
+    },
+    {
+      "id": 5,
+      "sequence": "patent_leather",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 5,
+      "direction": "right"
+    },
+    {
+      "id": 6,
+      "sequence": "undertaker",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 6,
+      "direction": "right"
+    },
+    {
+      "id": 7,
+      "sequence": "lapels",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 7,
+      "direction": "right"
+    },
+    {
+      "id": 8,
+      "sequence": "white_suit",
+      "instrument": "hotrod309",
+      "x": 0,
+      "y": 8,
+      "direction": "right"
+    },
+    {
+      "id": 9,
+      "sequence": "balcony",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 9,
+      "direction": "right"
+    },
+    {
+      "id": 10,
+      "sequence": "mirror_ball",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 10,
+      "direction": "right"
+    },
+    {
+      "id": 11,
+      "sequence": "gloves",
+      "instrument": "clap309",
+      "x": 0,
+      "y": 11,
+      "direction": "right"
+    },
+    {
+      "id": 12,
+      "sequence": "sequins",
+      "instrument": "hat",
+      "x": 0,
+      "y": 12,
+      "direction": "right"
+    },
+    {
+      "id": 13,
+      "sequence": "lipstick",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 13,
+      "direction": "right"
+    },
+    {
+      "id": 14,
+      "sequence": "broken_heels",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 14,
+      "direction": "right"
+    },
+    {
+      "id": 15,
+      "sequence": "split_gloves",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 15,
+      "direction": "right"
+    },
+    {
+      "id": 16,
+      "sequence": "chandeliers",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 16,
+      "direction": "right"
+    },
+    {
+      "id": 17,
+      "sequence": "tails",
+      "instrument": "gutterBody",
+      "x": 0,
+      "y": 17,
+      "direction": "right"
+    },
+    {
+      "id": 18,
+      "sequence": "upstairs",
+      "instrument": "snare309",
+      "x": 0,
+      "y": 18,
+      "direction": "right"
+    },
+    {
+      "id": 19,
+      "sequence": "curtain",
+      "instrument": "hotrod309",
+      "x": 0,
+      "y": 19,
+      "direction": "right"
+    },
+    {
+      "id": 20,
+      "sequence": "last_step",
+      "instrument": "accent303",
+      "x": 0,
+      "y": 20,
+      "direction": "right"
+    },
+    {
+      "id": 21,
+      "sequence": "last_word",
+      "instrument": "kick309",
+      "x": 0,
+      "y": 21,
+      "direction": "right"
+    },
+    {
+      "id": 22,
+      "x": 0,
+      "y": 22,
+      "direction": "right",
+      "instrument": "slide303",
+      "sequence": "satin"
+    },
+    {
+      "id": 23,
+      "x": 0,
+      "y": 23,
+      "direction": "right",
+      "instrument": "hotrod309",
+      "sequence": "slow_dance"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "set(contact: 0.76, focus: 0.89, hardness: 0.24, attack: 0.085, release: 0.64, resonance: 63, amp: 0.24, pan: -0.14)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(59 + rise, step: 3, hold: 27/10)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(64 + rise, step: 1, hold: 9/10)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "note(67 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(66 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "note(64 + rise, step: 6, hold: 27/5)"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "rest(2)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "note(59 + rise, step: 3, hold: 27/10)"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "note(64 + rise, step: 1, hold: 9/10)"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "note(67 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "note(69 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "source": "note(66 + rise, step: 4, hold: 18/5)"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "source": "note(63 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "source": "note(59 + rise, step: 2, hold: 9/5)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "set(amp: 0.088, contact: 0.86, focus: 0.94, hardness: 0.17, attack: 0.19, release: 0.58, resonance: 53, pan: 0.22)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note([47 + rise, 52 + rise, 55 + rise, 59 + rise], step: 8, hold: 15/2)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "note([48 + rise, 52 + rise, 55 + rise, 59 + rise], step: 8, hold: 15/2)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note([45 + rise, 52 + rise, 57 + rise, 60 + rise], step: 8, hold: 15/2)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "note([47 + rise, 51 + rise, 57 + rise, 59 + rise], step: 8, hold: 15/2)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "set(preamp: 1.41, rel: 0.28)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(1.16, step: 2, amp: 0.224)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "note(1.06, step: 2, amp: 0.176)"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "note(1.24, step: 2, amp: 0.224)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "note(1.11, step: 19/12, amp: 0.187)"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "note(1.37, step: 5/12, amp: 0.069, rel: 0.115)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "set(noiseAmp: 0.54, rel: 0.155)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "rest(2)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "note(51, step: 4, amp: 0.128)"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "note(51, step: 19/12, amp: 0.128)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "note(54, step: 5/24, amp: 0.036, rel: 0.057)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "note(54, step: 5/24, amp: 0.06, rel: 0.057)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "set(amp: 0.13, contact: 1, focus: 0.81, hardness: 0.16, attack: 0.74, release: 1.72, resonance: 72, gamma: 1.42, pan: 0.44)"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "note([47 + rise, 59 + rise], step: 8, hold: 7)"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "rest(2)"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "note(66 + rise, step: 6, hold: 5, pan: -0.46)"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "note([45 + rise, 64 + rise], step: 8, hold: 7)"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "source": "rest(2)"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "source": "note(63 + rise, step: 6, hold: 5, pan: -0.35)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "set(amp: 0.237, cutoff: 215, sweep: 420, rq: 0.64, decay: 0.31, shape: 0.11)"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "note(40 + rise, step: 3/4, open: 1, hit: 1, accent: 0.65, slide: 0.025)"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "note(52 + rise, step: 1/2, open: 1, hit: 0, accent: 0, slide: 0.095)"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "source": "note(52 + rise, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "source": "note(47 + rise, step: 1/2, open: 1, hit: 1, accent: 0.2, slide: 0.04)"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "source": "note(40 + rise, step: 1, open: 1, hit: 1, accent: 0.42, slide: 0.07)"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "source": "note(52 + rise, step: 7/12, open: 1, hit: 0, accent: 0, slide: 0.11)"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "source": "note(32 + rise, step: 5/12, open: 1, hit: 0, accent: 0, slide: 0.155)"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "source": "note(33 + rise, step: 3/4, open: 1, hit: 1, accent: 0.65, slide: 0.025)"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "source": "note(45 + rise, step: 1/2, open: 1, hit: 0, accent: 0, slide: 0.095)"
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "source": "note(45 + rise, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "source": "note(40 + rise, step: 1/2, open: 1, hit: 1, accent: 0.2, slide: 0.04)"
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "source": "note(33 + rise, step: 1, open: 1, hit: 1, accent: 0.42, slide: 0.07)"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "source": "note(45 + rise, step: 7/12, open: 1, hit: 0, accent: 0, slide: 0.11)"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "source": "note(35 + rise, step: 5/12, open: 1, hit: 0, accent: 0, slide: 0.155)"
+    },
+    {
+      "x": 15,
+      "y": 5,
+      "source": "note(36 + rise, step: 3/4, open: 1, hit: 1, accent: 0.65, slide: 0.025)"
+    },
+    {
+      "x": 16,
+      "y": 5,
+      "source": "note(48 + rise, step: 1/2, open: 1, hit: 0, accent: 0, slide: 0.095)"
+    },
+    {
+      "x": 17,
+      "y": 5,
+      "source": "note(48 + rise, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 18,
+      "y": 5,
+      "source": "note(43 + rise, step: 1/2, open: 1, hit: 1, accent: 0.2, slide: 0.04)"
+    },
+    {
+      "x": 19,
+      "y": 5,
+      "source": "note(36 + rise, step: 1, open: 1, hit: 1, accent: 0.42, slide: 0.07)"
+    },
+    {
+      "x": 20,
+      "y": 5,
+      "source": "note(48 + rise, step: 7/12, open: 1, hit: 0, accent: 0, slide: 0.11)"
+    },
+    {
+      "x": 21,
+      "y": 5,
+      "source": "note(34 + rise, step: 5/12, open: 1, hit: 0, accent: 0, slide: 0.155)"
+    },
+    {
+      "x": 22,
+      "y": 5,
+      "source": "note(35 + rise, step: 3/4, open: 1, hit: 1, accent: 0.65, slide: 0.025)"
+    },
+    {
+      "x": 23,
+      "y": 5,
+      "source": "note(47 + rise, step: 1/2, open: 1, hit: 0, accent: 0, slide: 0.095)"
+    },
+    {
+      "x": 24,
+      "y": 5,
+      "source": "note(47 + rise, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 25,
+      "y": 5,
+      "source": "note(42 + rise, step: 1/2, open: 1, hit: 1, accent: 0.2, slide: 0.04)"
+    },
+    {
+      "x": 26,
+      "y": 5,
+      "source": "note(35 + rise, step: 1, open: 1, hit: 1, accent: 0.42, slide: 0.07)"
+    },
+    {
+      "x": 27,
+      "y": 5,
+      "source": "note(47 + rise, step: 7/12, open: 1, hit: 0, accent: 0, slide: 0.11)"
+    },
+    {
+      "x": 28,
+      "y": 5,
+      "source": "note(39 + rise, step: 5/12, open: 1, hit: 0, accent: 0, slide: 0.155)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "set(amp: 0.208, cutoff: 180, sweep: 235, decay: 0.47, rq: 0.72, shape: 0.14, open: 1)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note(40 + rise, step: 6, hit: 1, accent: 0.18, slide: 0.035)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note(47 + rise, step: 2, hit: 0, accent: 0, slide: 0.2)"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "note(36 + rise, step: 6, hit: 1, accent: 0.14, slide: 0.12)"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "source": "note(35 + rise, step: 2, hit: 0, accent: 0, slide: 0.2)"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "source": "note(33 + rise, step: 6, hit: 1, accent: 0.22, slide: 0.13)"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": "note(40 + rise, step: 2, hit: 0, accent: 0, slide: 0.26)"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "source": "note(35 + rise, step: 4, hit: 1, accent: 0.16, slide: 0.09)"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "source": "note(42 + rise, step: 2, hit: 0, accent: 0, slide: 0.24)"
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "source": "note(39 + rise, step: 2, hit: 0, accent: 0, slide: 0.21)"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "set(amp: 0.118, contact: 1, focus: 0.90, hardness: 0.28, attack: 0.28, release: 0.84, resonance: 58, pan: -0.34)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "note([55 + rise, 66 + rise], step: 7/2, hold: 13/4)"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "note([55 + rise, 61 + rise], step: 4, hold: 15/4)"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "source": "note([59 + rise, 64 + rise], step: 7/2, hold: 13/4)"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "source": "note([57 + rise, 63 + rise], step: 4, hold: 15/4)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "set(amp: 0.124, cutoff: 790, wander: 95, resonance: 1.85, drive: 2.35)"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "note(71 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "note(76 + rise, step: 3/4, hold: 21/32)"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "source": "note(79 + rise, step: 1/4, hold: 7/32)"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "source": "note(78 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "source": "note(76 + rise, step: 3/2, hold: 21/16)"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "source": "rest(1)"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "source": "note(71 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "source": "note(73 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "source": "note(76 + rise, step: 3/2, hold: 21/16)"
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "source": "note(71 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "source": "note(76 + rise, step: 3/4, hold: 21/32)"
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "source": "note(79 + rise, step: 1/4, hold: 7/32)"
+    },
+    {
+      "x": 16,
+      "y": 8,
+      "source": "note(81 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "source": "note(79 + rise, step: 3/2, hold: 21/16)"
+    },
+    {
+      "x": 18,
+      "y": 8,
+      "source": "note(78 + rise, step: 3/2, hold: 21/16)"
+    },
+    {
+      "x": 19,
+      "y": 8,
+      "source": "note(75 + rise, step: 1/2, hold: 7/16)"
+    },
+    {
+      "x": 20,
+      "y": 8,
+      "source": "note(71 + rise, step: 1, hold: 7/8)"
+    },
+    {
+      "x": 21,
+      "y": 8,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "set(amp: 0.175, contact: 1, focus: 0.97, hardness: 0.35, attack: 0.15, release: 0.62, resonance: 72, pan: 0.51)"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "rest(3)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "note(71 + rise, step: 2, hold: 7/4)"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "note(73 + rise, step: 2, hold: 7/4)"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "source": "rest(2)"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "source": "note(67 + rise, step: 2, hold: 7/4)"
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "source": "note(71 + rise, step: 2, hold: 7/4)"
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "source": "note(66 + rise, step: 2, hold: 7/4)"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "source": "set(preamp: 1.59, rel: 0.215)"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "source": "note(1.4, step: 1, amp: 0.264)"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "source": "note(1.32, step: 1, amp: 0.223)"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "source": "note(1.55, step: 1, amp: 0.264)"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "source": "note(1.37, step: 1, amp: 0.228)"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "source": "note(1.43, step: 1, amp: 0.264)"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "source": "note(1.34, step: 1, amp: 0.218)"
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "source": "note(1.52, step: 1, amp: 0.264)"
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "source": "note(1.33, step: 19/24, amp: 0.233, rel: 0.166)"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "source": "note(1.74, step: 5/24, amp: 0.082, rel: 0.074)"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "source": "set(amp: 0.118)"
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "source": "note(-0.13, step: 2, amp: 0.118)"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "source": "note(0.12, step: 1, amp: 0.126)"
+    },
+    {
+      "x": 0,
+      "y": 12,
+      "source": "set(amp: 0.073, rel: 0.07)"
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "source": "rest(7/12)"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "source": "note(7100, step: 1, amp: 0.062, rel: 0.064)"
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "source": "note(8500, step: 1, amp: 0.077, rel: 0.105)"
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "source": "note(7450, step: 1, amp: 0.062, rel: 0.071)"
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "source": "note(9400, step: 1, amp: 0.078, rel: 0.126)"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "source": "note(7100, step: 1, amp: 0.061, rel: 0.064)"
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "source": "note(8500, step: 1, amp: 0.076, rel: 0.106)"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "source": "note(7450, step: 5/24, amp: 0.058, rel: 0.054)"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "source": "note(6400, step: 19/24, amp: 0.025, rel: 0.034)"
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "source": "note(9400, step: 5/12, amp: 0.078, rel: 0.123)"
+    },
+    {
+      "x": 0,
+      "y": 13,
+      "source": "set(amp: 0.133, cutoff: 330 + colour[1] * 760, sweep: 640 + colour[1] * 1000, rq: 0.29, decay: 0.185)"
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "source": "note(52 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.86)"
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "source": "note(59 + colour[0], step: 1/2, hit: 0, slide: 0.11)"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "source": "note(52 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "source": "note(50 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.59)"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "source": "note(52 + colour[0], step: 1/2, open: 1, hit: 0, slide: 0.09)"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "source": "note(40 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "source": "note(45 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.86)"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "source": "note(52 + colour[0], step: 1/2, hit: 0, slide: 0.11)"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "source": "note(45 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 14,
+      "y": 13,
+      "source": "note(43 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.59)"
+    },
+    {
+      "x": 15,
+      "y": 13,
+      "source": "note(45 + colour[0], step: 1/2, open: 1, hit: 0, slide: 0.09)"
+    },
+    {
+      "x": 16,
+      "y": 13,
+      "source": "note(33 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 17,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 18,
+      "y": 13,
+      "source": "note(48 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.86)"
+    },
+    {
+      "x": 19,
+      "y": 13,
+      "source": "note(55 + colour[0], step: 1/2, hit: 0, slide: 0.11)"
+    },
+    {
+      "x": 20,
+      "y": 13,
+      "source": "note(48 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 21,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 22,
+      "y": 13,
+      "source": "note(47 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.59)"
+    },
+    {
+      "x": 23,
+      "y": 13,
+      "source": "note(48 + colour[0], step: 1/2, open: 1, hit: 0, slide: 0.09)"
+    },
+    {
+      "x": 24,
+      "y": 13,
+      "source": "note(36 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 25,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 26,
+      "y": 13,
+      "source": "note(47 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.86)"
+    },
+    {
+      "x": 27,
+      "y": 13,
+      "source": "note(54 + colour[0], step: 1/2, hit: 0, slide: 0.11)"
+    },
+    {
+      "x": 28,
+      "y": 13,
+      "source": "note(47 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 29,
+      "y": 13,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 30,
+      "y": 13,
+      "source": "note(45 + colour[0], step: 3/4, open: 1, hit: 1, accent: 0.59)"
+    },
+    {
+      "x": 31,
+      "y": 13,
+      "source": "note(47 + colour[0], step: 1/2, open: 1, hit: 0, slide: 0.09)"
+    },
+    {
+      "x": 32,
+      "y": 13,
+      "source": "note(35 + colour[0], step: 1/2, open: 0)"
+    },
+    {
+      "x": 0,
+      "y": 14,
+      "source": "set(preamp: 1.65, rel: 0.178)"
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "source": "note(1.48, step: 19/12, amp: 0.273)"
+    },
+    {
+      "x": 2,
+      "y": 14,
+      "source": "note(1.7, step: 5/12, amp: 0.161, rel: 0.119)"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "source": "note(1.48, step: 19/24, amp: 0.245)"
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "source": "note(1.74, step: 29/24, amp: 0.101, rel: 0.1)"
+    },
+    {
+      "x": 5,
+      "y": 14,
+      "source": "note(1.48, step: 19/24, amp: 0.268)"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "source": "note(1.68, step: 29/24, amp: 0.109, rel: 0.098)"
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "source": "note(1.48, step: 19/12, amp: 0.259)"
+    },
+    {
+      "x": 8,
+      "y": 14,
+      "source": "note(1.57, step: 5/12, amp: 0.177, rel: 0.139)"
+    },
+    {
+      "x": 9,
+      "y": 14,
+      "source": "note(1.48, step: 31/24, amp: 0.27)"
+    },
+    {
+      "x": 10,
+      "y": 14,
+      "source": "note(1.73, step: 17/24, amp: 0.133, rel: 0.106)"
+    },
+    {
+      "x": 11,
+      "y": 14,
+      "source": "note(1.48, step: 7/12, amp: 0.25)"
+    },
+    {
+      "x": 12,
+      "y": 14,
+      "source": "note(1.64, step: 17/12, amp: 0.159, rel: 0.127)"
+    },
+    {
+      "x": 13,
+      "y": 14,
+      "source": "note(1.48, step: 19/12, amp: 0.275)"
+    },
+    {
+      "x": 14,
+      "y": 14,
+      "source": "note(1.66, step: 5/12, amp: 0.152, rel: 0.118)"
+    },
+    {
+      "x": 15,
+      "y": 14,
+      "source": "note(1.48, step: 2, amp: 0.254)"
+    },
+    {
+      "x": 0,
+      "y": 15,
+      "source": "set(noiseAmp: 1.06, rel: 0.129)"
+    },
+    {
+      "x": 1,
+      "y": 15,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 15,
+      "source": "note(54, step: 19/24, amp: 0.145)"
+    },
+    {
+      "x": 3,
+      "y": 15,
+      "source": "note(57, step: 29/24, amp: 0.038, rel: 0.054)"
+    },
+    {
+      "x": 4,
+      "y": 15,
+      "source": "note(53, step: 7/12, amp: 0.154)"
+    },
+    {
+      "x": 5,
+      "y": 15,
+      "source": "note(56, step: 1, amp: 0.049, rel: 0.067)"
+    },
+    {
+      "x": 6,
+      "y": 15,
+      "source": "note(57, step: 5/12, amp: 0.034, rel: 0.056)"
+    },
+    {
+      "x": 7,
+      "y": 15,
+      "source": "note(53, step: 31/24, amp: 0.143)"
+    },
+    {
+      "x": 8,
+      "y": 15,
+      "source": "note(57, step: 17/24, amp: 0.051, rel: 0.058)"
+    },
+    {
+      "x": 9,
+      "y": 15,
+      "source": "note(52, step: 2, amp: 0.153)"
+    },
+    {
+      "x": 10,
+      "y": 15,
+      "source": "note(54, step: 7/12, amp: 0.146)"
+    },
+    {
+      "x": 11,
+      "y": 15,
+      "source": "note(58, step: 29/24, amp: 0.044, rel: 0.063)"
+    },
+    {
+      "x": 12,
+      "y": 15,
+      "source": "note(56, step: 5/24, amp: 0.043, rel: 0.053)"
+    },
+    {
+      "x": 13,
+      "y": 15,
+      "source": "note(53, step: 2, amp: 0.156)"
+    },
+    {
+      "x": 14,
+      "y": 15,
+      "source": "note(54, step: 19/12, amp: 0.147)"
+    },
+    {
+      "x": 15,
+      "y": 15,
+      "source": "note(57, step: 5/12, amp: 0.052, rel: 0.061)"
+    },
+    {
+      "x": 16,
+      "y": 15,
+      "source": "note(52, step: 7/12, amp: 0.154)"
+    },
+    {
+      "x": 17,
+      "y": 15,
+      "source": "note(55, step: 5/24, amp: 0.052, rel: 0.061)"
+    },
+    {
+      "x": 18,
+      "y": 15,
+      "source": "note(57, step: 5/24, amp: 0.074, rel: 0.057)"
+    },
+    {
+      "x": 0,
+      "y": 16,
+      "source": "set(amp: 0.132, contact: 1, focus: 0.93, hardness: 0.27, resonance: 64, attack: 0.23, release: 0.73, pan: 0.43)"
+    },
+    {
+      "x": 1,
+      "y": 16,
+      "source": "note([64 + rise, 71 + rise], step: 3, hold: 45/16)"
+    },
+    {
+      "x": 2,
+      "y": 16,
+      "source": "note([67 + rise, 74 + rise], step: 1, hold: 15/16)"
+    },
+    {
+      "x": 3,
+      "y": 16,
+      "source": "note([69 + rise, 73 + rise], step: 2, hold: 15/8)"
+    },
+    {
+      "x": 4,
+      "y": 16,
+      "source": "note([71 + rise, 76 + rise], step: 2, hold: 15/8)"
+    },
+    {
+      "x": 5,
+      "y": 16,
+      "source": "note([67 + rise, 76 + rise], step: 3, hold: 45/16)"
+    },
+    {
+      "x": 6,
+      "y": 16,
+      "source": "note([71 + rise, 79 + rise], step: 1, hold: 15/16)"
+    },
+    {
+      "x": 7,
+      "y": 16,
+      "source": "note([66 + rise, 78 + rise], step: 2, hold: 15/8)"
+    },
+    {
+      "x": 8,
+      "y": 16,
+      "source": "note([63 + rise, 75 + rise], step: 2, hold: 15/8)"
+    },
+    {
+      "x": 0,
+      "y": 17,
+      "source": "set(amp: 0.16, contact: 1, focus: 0.93, hardness: 0.32, attack: 0.075, release: 0.28, resonance: 58, pan: -0.36)"
+    },
+    {
+      "x": 1,
+      "y": 17,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 17,
+      "source": "note(59 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 3,
+      "y": 17,
+      "source": "note(64 + rise, step: 3/4, hold: 3/5)"
+    },
+    {
+      "x": 4,
+      "y": 17,
+      "source": "note(67 + rise, step: 1/4, hold: 1/5)"
+    },
+    {
+      "x": 5,
+      "y": 17,
+      "source": "note(66 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 6,
+      "y": 17,
+      "source": "note(64 + rise, step: 3/2, hold: 6/5)"
+    },
+    {
+      "x": 7,
+      "y": 17,
+      "source": "rest(1)"
+    },
+    {
+      "x": 8,
+      "y": 17,
+      "source": "note(59 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 9,
+      "y": 17,
+      "source": "note(61 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 10,
+      "y": 17,
+      "source": "note(64 + rise, step: 3/2, hold: 6/5)"
+    },
+    {
+      "x": 11,
+      "y": 17,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 12,
+      "y": 17,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 13,
+      "y": 17,
+      "source": "note(59 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 14,
+      "y": 17,
+      "source": "note(64 + rise, step: 3/4, hold: 3/5)"
+    },
+    {
+      "x": 15,
+      "y": 17,
+      "source": "note(67 + rise, step: 1/4, hold: 1/5)"
+    },
+    {
+      "x": 16,
+      "y": 17,
+      "source": "note(69 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 17,
+      "y": 17,
+      "source": "note(67 + rise, step: 3/2, hold: 6/5)"
+    },
+    {
+      "x": 18,
+      "y": 17,
+      "source": "note(66 + rise, step: 3/2, hold: 6/5)"
+    },
+    {
+      "x": 19,
+      "y": 17,
+      "source": "note(63 + rise, step: 1/2, hold: 2/5)"
+    },
+    {
+      "x": 20,
+      "y": 17,
+      "source": "note(59 + rise, step: 1, hold: 4/5)"
+    },
+    {
+      "x": 21,
+      "y": 17,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 18,
+      "source": "set(noiseAmp: 0.82, rel: 0.094)"
+    },
+    {
+      "x": 1,
+      "y": 18,
+      "source": "rest(12)"
+    },
+    {
+      "x": 2,
+      "y": 18,
+      "source": "note(51, step: 19/12, amp: 0.068, rel: 0.092)"
+    },
+    {
+      "x": 3,
+      "y": 18,
+      "source": "note(53, step: 5/12, amp: 0.078, rel: 0.074)"
+    },
+    {
+      "x": 4,
+      "y": 18,
+      "source": "note(55, step: 7/12, amp: 0.096, rel: 0.087)"
+    },
+    {
+      "x": 5,
+      "y": 18,
+      "source": "note(57, step: 5/12, amp: 0.081, rel: 0.068)"
+    },
+    {
+      "x": 6,
+      "y": 18,
+      "source": "note(54, step: 7/24, amp: 0.128, rel: 0.083)"
+    },
+    {
+      "x": 7,
+      "y": 18,
+      "source": "note(58, step: 7/24, amp: 0.072, rel: 0.056)"
+    },
+    {
+      "x": 8,
+      "y": 18,
+      "source": "note(61, step: 5/12, amp: 0.12, rel: 0.069)"
+    },
+    {
+      "x": 0,
+      "y": 19,
+      "source": "set(amp: 0.091, cutoff: 730, wander: 110, resonance: 1.83, drive: 4.3)"
+    },
+    {
+      "x": 1,
+      "y": 19,
+      "source": "note([68 + rise, 73 + rise, 78 + rise], step: 1, hold: 9/10)"
+    },
+    {
+      "x": 2,
+      "y": 19,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 3,
+      "y": 19,
+      "source": "note([69 + rise, 74 + rise, 78 + rise], step: 1/2, hold: 9/20)"
+    },
+    {
+      "x": 4,
+      "y": 19,
+      "source": "rest(1)"
+    },
+    {
+      "x": 5,
+      "y": 19,
+      "source": "note([67 + rise, 73 + rise, 76 + rise], step: 1, hold: 9/10)"
+    },
+    {
+      "x": 6,
+      "y": 19,
+      "source": "rest(2)"
+    },
+    {
+      "x": 7,
+      "y": 19,
+      "source": "note(73 + rise, step: 1/2, hold: 9/20)"
+    },
+    {
+      "x": 8,
+      "y": 19,
+      "source": "note(78 + rise, step: 3/4, hold: 27/40)"
+    },
+    {
+      "x": 9,
+      "y": 19,
+      "source": "note(81 + rise, step: 1/4, hold: 9/40)"
+    },
+    {
+      "x": 10,
+      "y": 19,
+      "source": "note(80 + rise, step: 1/2, hold: 9/20)"
+    },
+    {
+      "x": 11,
+      "y": 19,
+      "source": "note([66 + rise, 73 + rise, 78 + rise], step: 4, hold: 18/5)"
+    },
+    {
+      "x": 12,
+      "y": 19,
+      "source": "note([69 + rise, 75 + rise, 78 + rise], step: 4, hold: 18/5)"
+    },
+    {
+      "x": 13,
+      "y": 19,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 20,
+      "source": "set(amp: 0.208, cutoff: 180, sweep: 235, decay: 0.47, rq: 0.72, shape: 0.14, open: 1)"
+    },
+    {
+      "x": 1,
+      "y": 20,
+      "source": "note(42 + rise, step: 1, accent: 0.75)"
+    },
+    {
+      "x": 2,
+      "y": 20,
+      "source": "note(42 + rise, step: 1/2, open: 0)"
+    },
+    {
+      "x": 3,
+      "y": 20,
+      "source": "note(45 + rise, step: 1/2, open: 1, hit: 1, accent: 0.48)"
+    },
+    {
+      "x": 4,
+      "y": 20,
+      "source": "note(45 + rise, step: 1, open: 0)"
+    },
+    {
+      "x": 5,
+      "y": 20,
+      "source": "note(37 + rise, step: 1, hit: 1, accent: 0.5)"
+    },
+    {
+      "x": 6,
+      "y": 20,
+      "source": "note(37 + rise, step: 3, open: 0)"
+    },
+    {
+      "x": 7,
+      "y": 20,
+      "source": "note(37 + rise, step: 1, hit: 1, accent: 0.35)"
+    },
+    {
+      "x": 8,
+      "y": 20,
+      "source": "note(42 + rise, step: 4, hit: 1, accent: 0.74, slide: 0.11)"
+    },
+    {
+      "x": 9,
+      "y": 20,
+      "source": "note(42 + rise, step: 7/2, hit: 1, accent: 0.5)"
+    },
+    {
+      "x": 10,
+      "y": 20,
+      "source": "note(42 + rise, step: 1/2, open: 0)"
+    },
+    {
+      "x": 11,
+      "y": 20,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 21,
+      "source": "set(amp: 0.24, preamp: 1.46, rel: 0.32)"
+    },
+    {
+      "x": 1,
+      "y": 21,
+      "source": "note(1.427, step: 1)"
+    },
+    {
+      "x": 2,
+      "y": 21,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 3,
+      "y": 21,
+      "source": "note(1.663, step: 1/2)"
+    },
+    {
+      "x": 4,
+      "y": 21,
+      "source": "rest(1)"
+    },
+    {
+      "x": 5,
+      "y": 21,
+      "source": "note(1.486, step: 1)"
+    },
+    {
+      "x": 6,
+      "y": 21,
+      "source": "rest(4)"
+    },
+    {
+      "x": 7,
+      "y": 21,
+      "source": "note(1.25, step: 8)"
+    },
+    {
+      "x": 8,
+      "y": 21,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 22,
+      "source": "set(cutoff: 870 + heat * 510, sweep: 970 + heat * 640, shape: 0.43, rq: 0.35, decay: 0.36)"
+    },
+    {
+      "x": 1,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 0, accent: 0, slide: 0, amp: 0)"
+    },
+    {
+      "x": 2,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 1, accent: 0.68, slide: 0.04, amp: 0.19)"
+    },
+    {
+      "x": 3,
+      "y": 22,
+      "source": "note(76 + 2, step: 3/4, hit: 0, accent: 0.35, slide: 0.09, amp: 0.186)"
+    },
+    {
+      "x": 4,
+      "y": 22,
+      "source": "note(79 + 2, step: 1/4, hit: 1, accent: 0.88, slide: 0.05, amp: 0.211)"
+    },
+    {
+      "x": 5,
+      "y": 22,
+      "source": "note(78 + 2, step: 1/2, hit: 0, accent: 0.3, slide: 0.15, amp: 0.19)"
+    },
+    {
+      "x": 6,
+      "y": 22,
+      "source": "note(76 + 2, step: 3/2, hit: 0, accent: 0.4, slide: 0.19, amp: 0.206)"
+    },
+    {
+      "x": 7,
+      "y": 22,
+      "source": "note(71 + 2, step: 1, hit: 0, accent: 0, slide: 0, amp: 0)"
+    },
+    {
+      "x": 8,
+      "y": 22,
+      "source": "note(71 + 2, step: 7/12, hit: 1, accent: 0.62, slide: 0.06, amp: 0.182)"
+    },
+    {
+      "x": 9,
+      "y": 22,
+      "source": "note(73 + 2, step: 5/12, hit: 0, accent: 0.24, slide: 0.19, amp: 0.185)"
+    },
+    {
+      "x": 10,
+      "y": 22,
+      "source": "note(76 + 2, step: 3/2, hit: 1, accent: 0.7, slide: 0.16, amp: 0.204)"
+    },
+    {
+      "x": 11,
+      "y": 22,
+      "source": "note(76 + 2, step: 1/2, hit: 0, accent: 0, slide: 0, amp: 0)"
+    },
+    {
+      "x": 12,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 0, accent: 0, slide: 0, amp: 0)"
+    },
+    {
+      "x": 13,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 1, accent: 0.7, slide: 0.03, amp: 0.196)"
+    },
+    {
+      "x": 14,
+      "y": 22,
+      "source": "note(76 + 2, step: 3/4, hit: 0, accent: 0.3, slide: 0.12, amp: 0.185)"
+    },
+    {
+      "x": 15,
+      "y": 22,
+      "source": "note(79 + 2, step: 1/4, hit: 1, accent: 0.95, slide: 0.025, amp: 0.208)"
+    },
+    {
+      "x": 16,
+      "y": 22,
+      "source": "note(81 + 2, step: 1/2, hit: 0, accent: 0.4, slide: 0.18, amp: 0.195)"
+    },
+    {
+      "x": 17,
+      "y": 22,
+      "source": "note(79 + 2, step: 3/2, hit: 0, accent: 0.26, slide: 0.17, amp: 0.207)"
+    },
+    {
+      "x": 18,
+      "y": 22,
+      "source": "note(78 + 2, step: 3/2, hit: 1, accent: 0.79, slide: 0.14, amp: 0.204)"
+    },
+    {
+      "x": 19,
+      "y": 22,
+      "source": "note(75 + 2, step: 1/2, hit: 0, accent: 0.35, slide: 0.17, amp: 0.196)"
+    },
+    {
+      "x": 20,
+      "y": 22,
+      "source": "note(71 + 2, step: 3/4, hit: 0, accent: 0.33, slide: 0.2, amp: 0.19)"
+    },
+    {
+      "x": 21,
+      "y": 22,
+      "source": "note(70 + 2, step: 1/4, hit: 0, accent: 0.15, slide: 0.14, amp: 0.152)"
+    },
+    {
+      "x": 22,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 1, accent: 0.58, slide: 0.14, amp: 0.168)"
+    },
+    {
+      "x": 23,
+      "y": 22,
+      "source": "note(71 + 2, step: 1/2, hit: 0, accent: 0, slide: 0, amp: 0)"
+    },
+    {
+      "x": 0,
+      "y": 23,
+      "source": "set(amp: 0.085, cutoff: 360, resonance: 2.2, drive: 4.1, wander: 91)"
+    },
+    {
+      "x": 1,
+      "y": 23,
+      "source": "rest(4)"
+    },
+    {
+      "x": 2,
+      "y": 23,
+      "source": "note(57, step: 3/2, hold: 11/8)"
+    },
+    {
+      "x": 3,
+      "y": 23,
+      "source": "note(59, step: 1, hold: 7/8)"
+    },
+    {
+      "x": 4,
+      "y": 23,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 5,
+      "y": 23,
+      "source": "rest(4)"
+    },
+    {
+      "x": 6,
+      "y": 23,
+      "source": "note(61, step: 1, hold: 7/8)"
+    },
+    {
+      "x": 7,
+      "y": 23,
+      "source": "note(58, step: 1, hold: 7/8)"
+    },
+    {
+      "x": 8,
+      "y": 23,
+      "source": "note(54, step: 3/2, hold: 5/4)"
+    },
+    {
+      "x": 9,
+      "y": 23,
+      "source": "rest(1/2)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Six black cars": [
+        0,
+        2,
+        4,
+        6
+      ],
+      "Crepe on the drum": [
+        0,
+        1,
+        6,
+        3,
+        2
+      ],
+      "A heel slips": [
+        0,
+        6,
+        3,
+        12,
+        7,
+        2
+      ],
+      "Down the service stairs": [
+        1,
+        5,
+        12,
+        10,
+        9,
+        11
+      ],
+      "Black tie optional": [
+        8,
+        7,
+        5,
+        10,
+        11,
+        12
+      ],
+      "Lipstick on the glass": [
+        7,
+        9,
+        5,
+        10,
+        11,
+        12,
+        13
+      ],
+      "Dance on the tables": [
+        8,
+        5,
+        14,
+        15,
+        12,
+        13
+      ],
+      "Coat check": [
+        1,
+        0,
+        4
+      ],
+      "Somebody whistles": [
+        8,
+        9,
+        5,
+        12,
+        2,
+        11
+      ],
+      "Gloves come off": [
+        8,
+        7,
+        5,
+        14,
+        15,
+        13,
+        9
+      ],
+      "The floor gives way": [
+        14,
+        15,
+        5,
+        12,
+        13
+      ],
+      "Up the velvet stairs": [
+        1,
+        0,
+        5,
+        10,
+        18,
+        16,
+        12
+      ],
+      "The ceiling lifts": [
+        22,
+        17,
+        7,
+        5,
+        10,
+        11,
+        12,
+        16,
+        9
+      ],
+      "Everyone on the floor": [
+        22,
+        17,
+        7,
+        5,
+        14,
+        15,
+        11,
+        12,
+        16,
+        13,
+        23
+      ],
+      "Take a bow": [
+        19,
+        20,
+        21
+      ]
+    },
+    "entryCells": {
+      "Six black cars": {
+        "0": "rise = 0",
+        "4": "rise = 0",
+        "6": "rise = 0"
+      },
+      "Crepe on the drum": {
+        "0": "rise = 0",
+        "1": "rise = 0",
+        "6": "rise = 0"
+      },
+      "A heel slips": {
+        "0": "rise = 0",
+        "6": "rise = 0",
+        "7": "rise = 0"
+      },
+      "Down the service stairs": {
+        "1": "rise = 0",
+        "5": "rise = 0",
+        "9": "rise = 0"
+      },
+      "Black tie optional": {
+        "8": "rise = 0",
+        "7": "rise = 0",
+        "5": "rise = 0"
+      },
+      "Lipstick on the glass": {
+        "7": "rise = 0",
+        "9": "rise = 0",
+        "5": "rise = 0",
+        "13": "colour = [0, 0.49]"
+      },
+      "Dance on the tables": {
+        "8": "rise = 0",
+        "5": "rise = 0",
+        "13": "colour = [0, 0.66]"
+      },
+      "Coat check": {
+        "1": "rise = 0",
+        "0": "rise = 0",
+        "4": "rise = 0"
+      },
+      "Somebody whistles": {
+        "8": "rise = 0",
+        "9": "rise = 0",
+        "5": "rise = 0"
+      },
+      "Gloves come off": {
+        "8": "rise = 0",
+        "7": "rise = 0",
+        "5": "rise = 0",
+        "13": "colour = [0, 0.83]",
+        "9": "rise = 0"
+      },
+      "The floor gives way": {
+        "5": "rise = 0",
+        "13": "colour = [0, 0.94]"
+      },
+      "Up the velvet stairs": {
+        "1": "rise = 0",
+        "0": "rise = 0",
+        "5": "rise = 0",
+        "16": "rise = 0"
+      },
+      "The ceiling lifts": {
+        "17": "rise = 2",
+        "7": "rise = 2",
+        "5": "rise = 2",
+        "16": "rise = 2",
+        "9": "rise = 2",
+        "22": "heat = 0.35"
+      },
+      "Everyone on the floor": {
+        "17": "rise = 2",
+        "7": "rise = 2",
+        "5": "rise = 2",
+        "16": "rise = 2",
+        "13": "colour = [2, 1]",
+        "22": "heat = 1"
+      },
+      "Take a bow": {
+        "19": "rise = 0",
+        "20": "rise = 0"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Six black cars",
+        "beats": 64
+      },
+      {
+        "scene": "Crepe on the drum",
+        "beats": 64
+      },
+      {
+        "scene": "A heel slips",
+        "beats": 64
+      },
+      {
+        "scene": "Down the service stairs",
+        "beats": 64
+      },
+      {
+        "scene": "Black tie optional",
+        "beats": 64
+      },
+      {
+        "scene": "Lipstick on the glass",
+        "beats": 64
+      },
+      {
+        "scene": "Dance on the tables",
+        "beats": 64
+      },
+      {
+        "scene": "Coat check",
+        "beats": 32
+      },
+      {
+        "scene": "Somebody whistles",
+        "beats": 32
+      },
+      {
+        "scene": "Gloves come off",
+        "beats": 64
+      },
+      {
+        "scene": "The floor gives way",
+        "beats": 64
+      },
+      {
+        "scene": "Up the velvet stairs",
+        "beats": 32
+      },
+      {
+        "scene": "The ceiling lifts",
+        "beats": 64
+      },
+      {
+        "scene": "Everyone on the floor",
+        "beats": 64
+      },
+      {
+        "scene": "Take a bow",
+        "beats": 16
+      }
+    ]
+  }
+}

@@ -1,0 +1,693 @@
+{
+  "version": 1,
+  "tempo": 108,
+  "tick": "1/4",
+  "seed": 266,
+  "grid": {
+    "width": 7,
+    "height": 10
+  },
+  "bindings": [
+    {
+      "id": "gutterBody",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "gutterBodyRub",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "persistent",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.135
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.067
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.082
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "bow",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "heel",
+      "x": 0,
+      "y": 1,
+      "width": 6,
+      "height": 1
+    },
+    {
+      "id": "pawl",
+      "x": 0,
+      "y": 2,
+      "width": 6,
+      "height": 1
+    },
+    {
+      "id": "tongue",
+      "x": 0,
+      "y": 3,
+      "width": 6,
+      "height": 1
+    },
+    {
+      "id": "lip",
+      "x": 0,
+      "y": 4,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "wire",
+      "x": 0,
+      "y": 5,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "afterring",
+      "x": 0,
+      "y": 6,
+      "width": 7,
+      "height": 1
+    },
+    {
+      "id": "acid_kick",
+      "x": 0,
+      "y": 7,
+      "width": 2,
+      "height": 1
+    },
+    {
+      "id": "offbeat",
+      "x": 0,
+      "y": 8,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "backbeat",
+      "x": 0,
+      "y": 9,
+      "width": 3,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "bow",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "gutterBodyRub"
+    },
+    {
+      "id": 1,
+      "sequence": "heel",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 2,
+      "sequence": "pawl",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 3,
+      "sequence": "tongue",
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 4,
+      "sequence": "lip",
+      "x": 0,
+      "y": 4,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 5,
+      "sequence": "wire",
+      "x": 0,
+      "y": 5,
+      "direction": "right",
+      "instrument": "gutterBodyRub"
+    },
+    {
+      "id": 6,
+      "sequence": "afterring",
+      "x": 0,
+      "y": 6,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 7,
+      "x": 0,
+      "y": 7,
+      "sequence": "acid_kick",
+      "direction": "right",
+      "instrument": "kick309"
+    },
+    {
+      "id": 8,
+      "x": 0,
+      "y": 8,
+      "sequence": "offbeat",
+      "direction": "right",
+      "instrument": "hat"
+    },
+    {
+      "id": 9,
+      "x": 0,
+      "y": 9,
+      "sequence": "backbeat",
+      "direction": "right",
+      "instrument": "snare309"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note([38, 38, 45, 39][(t >> 5) % 4], step: 1, gamma: pressure + 0.7 * sectionProgress, damping: 0.24, focus: 0.81, contact: 1, hardness: 0.18 + 0.38 * sectionProgress, spread: 0.009 + 0.05 * sectionProgress, resonance: 38, attack: 0.7, release: 0.7, amp: 0.28, pan: -0.08)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "note(34, step: 3/2, hold: 1/8)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note(46, step: 1/2, amp: 0.13, hold: 1/12)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note(38, step: 1/4, hold: 1/8)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "source": "note(39, step: 1/2, hold: 1/6)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "set(amp: 0.19, pan: -0.23, hardness: 0.9, gamma: 1.7, damping: 0.38, spread: 0.09, resonance: 46, attack: 0.003, release: 0.045)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(76, step: 1/2, hold: 1/10)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "note(79, step: 3/4, hold: 1/8)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "note(75, step: 1/2, hits: teeth, hold: 1/10)"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "note(62, step: 3/2, hold: 5/4)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "note(69, step: 3/4, hold: 1/2)"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "note(63, step: 1/4, hold: 1/6)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "note(62, step: 2, hold: 3/2)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "rest(3)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "rest(7/2)"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "note(75, step: 3/2, hold: 5/4)"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "note(74, step: 3/4, hold: 1/2)"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "note(67, step: 3/2, hold: 3/4)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "note([74, 75, 81, 74][(t >> 4) % 4], step: 1, gamma: 1.15 + 0.9 * sectionProgress, hardness: 0.52 + 0.43 * sectionProgress, spread: opening * (1 - sectionProgress) + 0.002, damping: 0.32, focus: 0.86, contact: 0.88, resonance: 69, attack: 0.9, release: 1.1, amp: 0.14, pan: 0.33)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "note(50, step: 4, amp: 0.25, hold: 7/2)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "rest(2)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note(57, step: 2, amp: 0.17, hold: 3/2)"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "note(51, step: 3, amp: 0.13, hold: 7/4)"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "source": "rest(1)"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "source": "note(50, step: 4, amp: 0.11, hold: 3)"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "note(1.4, step: stride)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "note(1.7, step: stride)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "note(7100, step:1/2, rel:0.055)"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "note(8200, step:1/2, rel:0.09)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "note(49, step:2)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "note(48, step:1)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "First contact": [
+        0,
+        3
+      ],
+      "Teeth engage": [
+        0,
+        1,
+        2
+      ],
+      "Catch": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "Slip": [
+        2,
+        4,
+        5
+      ],
+      "Hover": [
+        5,
+        3
+      ],
+      "Back pressure": [
+        0,
+        1,
+        4,
+        5,
+        7,
+        8
+      ],
+      "Breakaway": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9
+      ],
+      "Runout": [
+        0,
+        4,
+        3
+      ],
+      "Afterring": [
+        6
+      ]
+    },
+    "entryCells": {
+      "First contact": {
+        "0": "pressure = 0.48",
+        "3": "set(amp: 0.19, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.01, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)"
+      },
+      "Teeth engage": {
+        "0": "pressure = 0.76",
+        "1": "set(amp: 0.29, hardness: 0.2, gamma: 1.55, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
+        "2": "teeth = 1"
+      },
+      "Catch": {
+        "0": "pressure = 1.35",
+        "1": "set(amp: 0.32, hardness: 0.2, gamma: 1.8, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
+        "2": "teeth = 2",
+        "3": "set(amp: 0.24, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.035, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)",
+        "4": "set(amp: 0.19, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 31, attack: 0.006, release: 0.35, pan: 0.54)"
+      },
+      "Slip": {
+        "2": "teeth = 3",
+        "4": "set(amp: 0.23, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 24, attack: 0.006, release: 0.35, pan: 0.54)",
+        "5": "opening = 0.11"
+      },
+      "Hover": {
+        "5": "opening = 0.022",
+        "3": "set(amp: 0.16, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.075, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)"
+      },
+      "Back pressure": {
+        "0": "pressure = 1.65",
+        "1": "set(amp: 0.27, hardness: 0.2, gamma: 2.3, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
+        "4": "set(amp: 0.21, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 23, attack: 0.006, release: 0.35, pan: 0.54)",
+        "5": "opening = 0.088",
+        "7": "stride = 2"
+      },
+      "Breakaway": {
+        "0": "pressure = 2.9",
+        "1": "set(amp: 0.33, hardness: 0.2, gamma: 2.55, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
+        "2": "teeth = 4",
+        "3": "set(amp: 0.25, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.115, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)",
+        "4": "set(amp: 0.24, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 18, attack: 0.006, release: 0.35, pan: 0.54)",
+        "5": "opening = 0.14",
+        "7": "stride = 1"
+      },
+      "Runout": {
+        "0": "pressure = 0.68",
+        "4": "set(amp: 0.18, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 35, attack: 0.006, release: 0.35, pan: 0.54)",
+        "3": "set(amp: 0.19, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.016, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)"
+      },
+      "Afterring": {
+        "6": "set(hardness: 0.28, gamma: 1.65, damping: 0.18, spread: 0.007, resonance: 75, attack: 0.002, release: 0.95)"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "First contact",
+        "beats": 32
+      },
+      {
+        "scene": "Teeth engage",
+        "beats": 48
+      },
+      {
+        "scene": "Catch",
+        "beats": 48
+      },
+      {
+        "scene": "Slip",
+        "beats": 32
+      },
+      {
+        "scene": "Hover",
+        "beats": 32
+      },
+      {
+        "scene": "Back pressure",
+        "beats": 48
+      },
+      {
+        "scene": "Catch",
+        "beats": 48,
+        "overrides": {
+          "3": {
+            "enabled": false,
+            "source": ""
+          },
+          "5": {
+            "enabled": true,
+            "source": "opening = 0.075"
+          },
+          "2": {
+            "enabled": true,
+            "source": "teeth = 3"
+          },
+          "7": {
+            "enabled": true,
+            "source": "stride = 1"
+          },
+          "8": {
+            "enabled": true,
+            "source": "set(amp: 0.067)"
+          },
+          "9": {
+            "enabled": true,
+            "source": "set(amp: 0.082)"
+          }
+        }
+      },
+      {
+        "scene": "Breakaway",
+        "beats": 32
+      },
+      {
+        "scene": "Runout",
+        "beats": 48
+      },
+      {
+        "scene": "Afterring",
+        "beats": 16
+      }
+    ]
+  }
+}

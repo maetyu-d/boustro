@@ -1,0 +1,2286 @@
+{
+  "version": 1,
+  "grid": {
+    "width": 22,
+    "height": 15
+  },
+  "tempo": 90,
+  "tick": "1/4",
+  "defaultStep": "1/4",
+  "seed": 413,
+  "bindings": [
+    {
+      "id": "gutterBody",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0,
+        "contact": 0,
+        "focus": 0,
+        "attack": 0.001
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "../synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "../synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "galdrFuneralOrgan",
+      "synthDef": "galdrFuneralOrgan",
+      "file": "../synthdefs/collections/galdr/galdrFuneralOrgan.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrFrozenChoir",
+      "synthDef": "galdrFrozenChoir",
+      "file": "../synthdefs/collections/galdr/galdrFrozenChoir.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    }
+  ],
+  "sequences": [
+    {
+      "id": "striker",
+      "x": 0,
+      "y": 0,
+      "width": 22,
+      "height": 2
+    },
+    {
+      "id": "drawbar",
+      "x": 0,
+      "y": 2,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "red_answer",
+      "x": 0,
+      "y": 3,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "footing",
+      "x": 0,
+      "y": 4,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "cantus",
+      "x": 0,
+      "y": 5,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "bow_glass",
+      "x": 0,
+      "y": 6,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "vault",
+      "x": 0,
+      "y": 7,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "shoe",
+      "x": 0,
+      "y": 8,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "skin",
+      "x": 0,
+      "y": 9,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "wire",
+      "x": 0,
+      "y": 10,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "hands",
+      "x": 0,
+      "y": 11,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "spring",
+      "x": 0,
+      "y": 12,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "last_stop",
+      "x": 0,
+      "y": 13,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "aftertone",
+      "x": 0,
+      "y": 14,
+      "width": 22,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "striker",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 1,
+      "sequence": "drawbar",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan"
+    },
+    {
+      "id": 2,
+      "sequence": "red_answer",
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "instrument": "accent303"
+    },
+    {
+      "id": 3,
+      "sequence": "footing",
+      "x": 0,
+      "y": 4,
+      "direction": "right",
+      "instrument": "accent303"
+    },
+    {
+      "id": 4,
+      "sequence": "cantus",
+      "x": 0,
+      "y": 5,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan"
+    },
+    {
+      "id": 5,
+      "sequence": "bow_glass",
+      "x": 0,
+      "y": 6,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 6,
+      "sequence": "vault",
+      "x": 0,
+      "y": 7,
+      "direction": "right",
+      "instrument": "galdrFrozenChoir"
+    },
+    {
+      "id": 7,
+      "sequence": "shoe",
+      "x": 0,
+      "y": 8,
+      "direction": "right",
+      "instrument": "kick309"
+    },
+    {
+      "id": 8,
+      "sequence": "skin",
+      "x": 0,
+      "y": 9,
+      "direction": "right",
+      "instrument": "snare309"
+    },
+    {
+      "id": 9,
+      "sequence": "wire",
+      "x": 0,
+      "y": 10,
+      "direction": "right",
+      "instrument": "hat"
+    },
+    {
+      "id": 10,
+      "sequence": "hands",
+      "x": 0,
+      "y": 11,
+      "direction": "right",
+      "instrument": "clap309"
+    },
+    {
+      "id": 11,
+      "sequence": "spring",
+      "x": 0,
+      "y": 12,
+      "direction": "right",
+      "instrument": "gutterBody"
+    },
+    {
+      "id": 12,
+      "sequence": "last_stop",
+      "x": 0,
+      "y": 13,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan"
+    },
+    {
+      "id": 13,
+      "sequence": "aftertone",
+      "x": 0,
+      "y": 14,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "dynamics = warp[2]"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "mallet = (dynamics[0] + (dynamics[1] - dynamics[0]) * sectionProgress) * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "phraseGain = phraseGain * warp[6]"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][warp[3]][(t >> 6) % 4]"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "octave = warp[4]"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "touch = [(hardness: 0.53 * (0.54 + 1.45 * mallet)), (hardness: 0.42 * (0.54 + 1.45 * mallet)), (hardness: 0.63 * (0.54 + 1.45 * mallet)), (hardness: 0.38 * (0.54 + 1.45 * mallet)), (hardness: 0.52 * (0.54 + 1.45 * mallet)), (hardness: 0.34 * (0.54 + 1.45 * mallet)), (hardness: 0.49 * (0.54 + 1.45 * mallet)), (hardness: 0.59 * (0.54 + 1.45 * mallet))]"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "set(contact: 0, focus: 0.72, gamma: 1.53, damping: 0.38, resonance: 82, spread: 0.018, attack: 0.001, pan: -0.24)"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,0,1,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "source": "steps = warp[0]"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "source": "travel = (steps[0] + steps[1] + steps[2] + steps[3] + steps[4] + steps[5] + steps[6] + steps[7]) / 4"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "source": "set(step: travel / 8, hold: travel / 14, release: 0.045 + 0.017 * travel)"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: steps)"
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "source": "rest(8 - travel)"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,1,2,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "source": "steps = warp[1]"
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "source": "travel = (steps[0] + steps[1] + steps[2] + steps[3] + steps[4] + steps[5] + steps[6] + steps[7]) / 4"
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "source": "set(step: travel / 8, hold: travel / 14, release: 0.045 + 0.017 * travel)"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: steps)"
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "source": "rest(8 - travel)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "note(theme[0] + key + octave, amp: (level + rise * sectionProgress) * 1.10, params: touch[0])"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note(theme[1] + key + octave, amp: (level + rise * sectionProgress) * 0.78, params: touch[1])"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "note(theme[2] + key + octave, amp: (level + rise * sectionProgress) * 0.97, params: touch[2])"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note(theme[3] + key + octave, amp: (level + rise * sectionProgress) * 1.12, params: touch[3])"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "note(theme[4] + key + octave, amp: (level + rise * sectionProgress) * 0.92, params: touch[4])"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "source": "note(theme[5] + key + octave, amp: (level + rise * sectionProgress) * 0.78, params: touch[5])"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "source": "note(theme[6] + key + octave, amp: (level + rise * sectionProgress) * 0.79, params: touch[6])"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "source": "note(theme[7] + key + octave, amp: (level + rise * sectionProgress) * 1.03, params: touch[7])"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "dynamics = warp[2]"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][warp[3]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "octave = warp[4]"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "source": "touch = [(velocity: 0.93), (velocity: 0.8), (velocity: 0.96), (velocity: 0.81), (velocity: 0.89), (velocity: 0.77), (velocity: 0.82), (velocity: 1)]"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "source": "set(attack: 0.014, release: 0.14, cutoff: 980 + 3950 * (level + rise * sectionProgress), osc1Wave: 3, osc1Lvl: 0.82, osc2Wave: 2, osc2Oct: 0, osc2Lvl: 0.21, subLvl: 0, chorusMix: 0.18, revMix: 0.15, revDamp: 0.79, pan: 0.04)"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,0,1,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "source": "travel = warp[0]"
+    },
+    {
+      "x": 10,
+      "y": 2,
+      "source": "set(step: travel / 8, hold: travel / 11)"
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\accelerate)"
+    },
+    {
+      "x": 12,
+      "y": 2,
+      "source": "rest(8 - travel)"
+    },
+    {
+      "x": 13,
+      "y": 2,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,1,2,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 14,
+      "y": 2,
+      "source": "travel = warp[1]"
+    },
+    {
+      "x": 15,
+      "y": 2,
+      "source": "set(step: travel / 8, hold: travel / 11)"
+    },
+    {
+      "x": 16,
+      "y": 2,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\decelerate)"
+    },
+    {
+      "x": 17,
+      "y": 2,
+      "source": "rest(8 - travel)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "dynamics = warp[2]"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][warp[3]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "octave = warp[4]"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "source": "touch = [(hit: 1, accent: 0.94, slide: 0, open: 1), (hit: 1, accent: 0.27, slide: 0, open: 1), (hit: 0, accent: 0, slide: 0.063, open: 1), (hit: 1, accent: 0.71, slide: 0, open: 1), (hit: 1, accent: 0.37, slide: 0, open: 1), (hit: 1, accent: 0.55, slide: 0, open: 1), (hit: 0, accent: 0, slide: 0.048, open: 1), (hit: 1, accent: 0.89, slide: 0, open: 1)]"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "source": "set(cutoff: 170 + 1850 * (level + rise * sectionProgress) + 320 * sectionProgress, sweep: 660 + 2850 * (level + rise * sectionProgress) + 410 * sectionProgress, rq: 0.29, decay: 0.188, shape: 0.23, pan: 0.19)"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "source": "rest(warp[6])"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,0,1,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "source": "travel = warp[0]"
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "source": "set(step: travel / 8, hold: travel / 11)"
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: [\\accelerate,[3,2,1,10,3,2,1,4]][warp[7]])"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "source": "emit(53 + key, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 14,
+      "y": 3,
+      "source": "rest(8 - travel - warp[6])"
+    },
+    {
+      "x": 15,
+      "y": 3,
+      "source": "rest(warp[6])"
+    },
+    {
+      "x": 16,
+      "y": 3,
+      "source": "theme = [[65,65,68,72,72,68,67,65],[65,65,68,72,75,72,68,67],[65,65,68,72,77,72,68,65],[65,72,73,68,67,63,64,65]][[[0,0,0,0],[0,1,2,0],[3,3,3,3]][warp[5]][(t >> 6) % 4]]"
+    },
+    {
+      "x": 17,
+      "y": 3,
+      "source": "travel = warp[1]"
+    },
+    {
+      "x": 18,
+      "y": 3,
+      "source": "set(step: travel / 8, hold: travel / 11)"
+    },
+    {
+      "x": 19,
+      "y": 3,
+      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\decelerate)"
+    },
+    {
+      "x": 20,
+      "y": 3,
+      "source": "emit(53 + key, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 21,
+      "y": 3,
+      "source": "rest(8 - travel - warp[6])"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "dynamics = flooring[0]"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][flooring[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "source": "set(cutoff: 85 + 450 * (level + rise * sectionProgress) + 105 * flooring[2], sweep: 388 + 380 * flooring[2], rq: 0.46, decay: 0.20, shape: 0.34, pan: -0.015)"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "source": "note(29 + key, step: 7/8, open: 1, hit: 1, accent: 0.9, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "source": "note(29 + key, step: 3/8, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "source": "note(29 + key, step: 3/8, open: 1, hit: 1, accent: 0.38, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "source": "note(29 + key, step: 3/8, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "source": "note([36,32][flooring[3]] + key, step: 1/2, open: 1, hit: 1, accent: 0.73, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "source": "note([37,36][flooring[3]] + key, step: 3/8, open: 1, hit: 0, accent: 0, slide: 0.058, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "source": "note([37,36][flooring[3]] + key, step: 3/8, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "source": "note(32 + key, step: 1/2, open: 1, hit: 1, accent: 0.38, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "source": "note(32 + key, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "source": "note(29 + key, step: 5/4, open: 1, hit: 1, accent: 0.92, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "source": "note(29 + key, step: 1/2, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "source": "note(27 + key, step: 1/2, open: 1, hit: 1, accent: 0.42, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "source": "note(27 + key, step: 1/2, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "source": "note(28 + key, step: 1/2, open: 1, hit: 1, accent: 0.65, slide: 0, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "source": "note(29 + key, step: 1/2, open: 1, hit: 0, accent: 0, slide: 0.05, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "source": "note(29 + key, step: 1/4, open: 0, hit: 0, accent: 0, slide: 0)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "dynamics = song[0]"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][song[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "source": "set(cutoff: 2150, attack: 0.017, release: 0.19, subLvl: 0, osc2Lvl: 0.22, chorusMix: 0.16, revMix: 0.16, revDamp: 0.81, pan: -0.08)"
+    },
+    {
+      "x": 6,
+      "y": 5,
+      "source": "note(65 + key + song[2], step: 3/4, hold: 3/8, amp: (level + rise * sectionProgress) * 0.94)"
+    },
+    {
+      "x": 7,
+      "y": 5,
+      "source": "note(65 + key + song[2], step: 1/2, hold: 1/4, amp: (level + rise * sectionProgress) * 0.77)"
+    },
+    {
+      "x": 8,
+      "y": 5,
+      "source": "note(68 + key + song[2], step: 1/4, hold: 3/16, amp: (level + rise * sectionProgress) * 0.89)"
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "source": "note(72 + key + song[2], step: 5/2, hold: 13/8, amp: (level + rise * sectionProgress) * 1.08)"
+    },
+    {
+      "x": 10,
+      "y": 5,
+      "source": "note(72 + key + song[2], step: 3/4, hold: 3/8, amp: (level + rise * sectionProgress) * 0.94)"
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "source": "note(68 + key + song[2], step: 1/2, hold: 1/4, amp: (level + rise * sectionProgress) * 0.86)"
+    },
+    {
+      "x": 12,
+      "y": 5,
+      "source": "note(67 + key + song[2], step: 1/4, hold: 3/16, amp: (level + rise * sectionProgress) * 0.76)"
+    },
+    {
+      "x": 13,
+      "y": 5,
+      "source": "note(65 + key + song[2], step: 5/2, hold: 7/4, amp: (level + rise * sectionProgress) * 1.04)"
+    },
+    {
+      "x": 14,
+      "y": 5,
+      "source": "rest(8)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "dynamics = glass[0]"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][glass[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "source": "set(contact: 0.73, focus: 0.92, hardness: 0.25, gamma: 1.58, damping: 0.38, resonance: 83, attack: 0.073, release: 0.39, spread: 0.015, pan: 0.27)"
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "source": "rest(1 + glass[2])"
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "source": "glass = [glass[0],glass[1],0]"
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "source": "note(65 + key, step: 4, hold: 9/4, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "source": "note(68 + key, step: 5/2, hold: 3/2, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 10,
+      "y": 6,
+      "source": "note(67 + key, step: 3, hold: 7/4, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "source": "note(63 + key, step: 5/2, hold: 5/4, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 12,
+      "y": 6,
+      "source": "note(64 + key, step: 1, hold: 7/8, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 13,
+      "y": 6,
+      "source": "note(65 + key, step: 2, hold: 3/2, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "dynamics = haze[0]"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][haze[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "source": "set(attack: 0.53, release: 0.82, revMix: 0.28, revDamp: 0.78, revShimmer: 0, vowel: 0.28, subLvl: 0, cutoff: 835, osc2Semi: 0, pan: -0.28)"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "source": "note([53 + key, 60 + key], step: 13/2, hold: 5, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "source": "note([56 + key, 63 + key], step: 4, hold: 3, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "source": "note([55 + key, 61 + key], step: 7/2, hold: 9/4, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 9,
+      "y": 7,
+      "source": "note([52 + key, 60 + key], step: 2, hold: 3/2, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "dynamics = pedal"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "source": "set(preamp: 1.09, rel: 0.111)"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "source": "level = level * 1.122018454"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "source": "rise = rise * 1.122018454"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "source": "note(1.34, step: 3/4, amp: (level + rise * sectionProgress) * 1)"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "source": "note(1.22, step: 1, amp: (level + rise * sectionProgress) * 0.59)"
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "source": "note(1.29, step: 1/4, amp: (level + rise * sectionProgress) * 0.75)"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "source": "note(1.35, step: 9/8, amp: (level + rise * sectionProgress) * 0.97)"
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "source": "note(1.23, step: 5/8, amp: (level + rise * sectionProgress) * 0.47)"
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "source": "note(1.27, step: 1/4, amp: (level + rise * sectionProgress) * 0.69)"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "source": "note(1.35, step: 5/4, amp: (level + rise * sectionProgress) * 1)"
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "source": "note(1.26, step: 3/4, amp: (level + rise * sectionProgress) * 0.71)"
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "source": "note(1.33, step: 5/8, amp: (level + rise * sectionProgress) * 0.94)"
+    },
+    {
+      "x": 16,
+      "y": 8,
+      "source": "note(1.21, step: 5/8, amp: (level + rise * sectionProgress) * 0.46)"
+    },
+    {
+      "x": 17,
+      "y": 8,
+      "source": "note(1.27, step: 3/4, amp: (level + rise * sectionProgress) * 0.68)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "dynamics = skin[0]"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "source": "fill = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][skin[1]][(t >> 5) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "source": "set(noiseAmp: 0.49 + 1.60 * (level + rise * sectionProgress))"
+    },
+    {
+      "x": 6,
+      "y": 9,
+      "source": "level = level * 1.122018454"
+    },
+    {
+      "x": 7,
+      "y": 9,
+      "source": "rise = rise * 1.122018454"
+    },
+    {
+      "x": 8,
+      "y": 9,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 9,
+      "y": 9,
+      "source": "note(47, step: 1, amp: (level + rise * sectionProgress) * 1, rel: 0.118)"
+    },
+    {
+      "x": 10,
+      "y": 9,
+      "source": "note(50, step: 5/8, amp: (level + rise * sectionProgress) * 0.89, rel: 0.113)"
+    },
+    {
+      "x": 11,
+      "y": 9,
+      "source": "note(53, step: 3/8, amp: (level + rise * sectionProgress) * 0.145, rel: 0.043)"
+    },
+    {
+      "x": 12,
+      "y": 9,
+      "source": "note(47, step: 1, amp: (level + rise * sectionProgress) * 1, rel: 0.118)"
+    },
+    {
+      "x": 13,
+      "y": 9,
+      "source": "note(50, step: 1, amp: (level + rise * sectionProgress) * 0.94, rel: 0.116)"
+    },
+    {
+      "x": 14,
+      "y": 9,
+      "source": "note(47, step: 7/8, amp: (level + rise * sectionProgress) * 1, rel: 0.118)"
+    },
+    {
+      "x": 15,
+      "y": 9,
+      "source": "note(55, step: 1/8, amp: (level + rise * sectionProgress) * 0.105, rel: 0.042)"
+    },
+    {
+      "x": 16,
+      "y": 9,
+      "source": "note(50, step: 1, amp: (level + rise * sectionProgress) * 0.9, rel: 0.113)"
+    },
+    {
+      "x": 17,
+      "y": 9,
+      "source": "note(47, step: 1, amp: (level + rise * sectionProgress) * 0.99, rel: 0.118)"
+    },
+    {
+      "x": 18,
+      "y": 9,
+      "source": "note(50, step: 1/4, amp: (level + rise * sectionProgress) * 0.91, rel: 0.115)"
+    },
+    {
+      "x": 19,
+      "y": 9,
+      "source": "stroke = (level + rise * sectionProgress)"
+    },
+    {
+      "x": 20,
+      "y": 9,
+      "source": "note(53, step: 1/4, hits: [1,2,3][fill], amp: [[stroke * 0.19],[stroke * 0.26,stroke * 0.41],[stroke * 0.19,stroke * 0.33,stroke * 0.53]][fill], rel: 0.037)"
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "source": "dynamics = wire[0]"
+    },
+    {
+      "x": 1,
+      "y": 10,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 10,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 10,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 10,
+      "source": "double = wire[1] * [0,0,0,1][(t >> 4) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 10,
+      "source": "set(rq: 0.37 + 2.16 * (level + rise * sectionProgress))"
+    },
+    {
+      "x": 6,
+      "y": 10,
+      "source": "level = level * 1.122018454"
+    },
+    {
+      "x": 7,
+      "y": 10,
+      "source": "rise = rise * 1.122018454"
+    },
+    {
+      "x": 8,
+      "y": 10,
+      "source": "note(6500, step: 1/4, amp: (level + rise * sectionProgress) * 0.92, rel: 0.05)"
+    },
+    {
+      "x": 9,
+      "y": 10,
+      "source": "note(8100, step: 1/4, amp: (level + rise * sectionProgress) * 0.38, rel: 0.026)"
+    },
+    {
+      "x": 10,
+      "y": 10,
+      "source": "note(6900, step: 1/4, amp: (level + rise * sectionProgress) * 0.67, rel: 0.042)"
+    },
+    {
+      "x": 11,
+      "y": 10,
+      "source": "note(9000, step: 1/2, amp: (level + rise * sectionProgress) * 0.5, rel: 0.03)"
+    },
+    {
+      "x": 12,
+      "y": 10,
+      "source": "note(7700, step: 1/4, amp: (level + rise * sectionProgress) * 0.76, rel: 0.052)"
+    },
+    {
+      "x": 13,
+      "y": 10,
+      "source": "note(6950, step: 1/2, amp: (level + rise * sectionProgress) * 0.62, rel: 0.038)"
+    },
+    {
+      "x": 14,
+      "y": 10,
+      "source": "note(6550, step: 1/4, amp: (level + rise * sectionProgress) * 1, rel: 0.052)"
+    },
+    {
+      "x": 15,
+      "y": 10,
+      "source": "note(8000, step: 1/4, amp: (level + rise * sectionProgress) * 0.33, rel: 0.025)"
+    },
+    {
+      "x": 16,
+      "y": 10,
+      "source": "note(7000, step: 1/4, amp: (level + rise * sectionProgress) * 0.66, rel: 0.038)"
+    },
+    {
+      "x": 17,
+      "y": 10,
+      "source": "note(9300, step: 1/2, amp: (level + rise * sectionProgress) * 0.75, rel: 0.083)"
+    },
+    {
+      "x": 18,
+      "y": 10,
+      "source": "note(8250, step: 1/4, amp: (level + rise * sectionProgress) * 0.49, rel: 0.03)"
+    },
+    {
+      "x": 19,
+      "y": 10,
+      "source": "note(6900, step: 1/4, amp: (level + rise * sectionProgress) * 0.71, rel: 0.04)"
+    },
+    {
+      "x": 20,
+      "y": 10,
+      "source": "stroke = (level + rise * sectionProgress)"
+    },
+    {
+      "x": 21,
+      "y": 10,
+      "source": "note(8400, step: 1/4, hits: 1 + double, amp: [[stroke * 0.35],[stroke * 0.50,stroke * 0.32]][double], rel: 0.022)"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "source": "dynamics = palm"
+    },
+    {
+      "x": 1,
+      "y": 11,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 11,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 11,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 11,
+      "source": "level = level * 1.122018454"
+    },
+    {
+      "x": 5,
+      "y": 11,
+      "source": "rise = rise * 1.122018454"
+    },
+    {
+      "x": 6,
+      "y": 11,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 7,
+      "y": 11,
+      "source": "note(-0.14, step: 4, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 8,
+      "y": 11,
+      "source": "note(0.17, step: 5/2, amp: (level + rise * sectionProgress) * 0.89)"
+    },
+    {
+      "x": 0,
+      "y": 12,
+      "source": "dynamics = coil[0]"
+    },
+    {
+      "x": 1,
+      "y": 12,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 12,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 12,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 12,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][coil[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 12,
+      "source": "set(contact: 0, hardness: 0.74, gamma: 1.48, resonance: 48, attack: 0.001, release: 0.045, pan: 0.37)"
+    },
+    {
+      "x": 6,
+      "y": 12,
+      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
+    },
+    {
+      "x": 7,
+      "y": 12,
+      "source": "span = [3/4,1/4,1/4][pickup]"
+    },
+    {
+      "x": 8,
+      "y": 12,
+      "source": "rest(25/4)"
+    },
+    {
+      "x": 9,
+      "y": 12,
+      "source": "note(72 + key, step: 1/2, hold: 1/8, amp: (level + rise * sectionProgress))"
+    },
+    {
+      "x": 10,
+      "y": 12,
+      "source": "note(73 + key, step: 5/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.78)"
+    },
+    {
+      "x": 11,
+      "y": 12,
+      "source": "stroke = (level + rise * sectionProgress)"
+    },
+    {
+      "x": 12,
+      "y": 12,
+      "source": "note(68 + key, step: span, hits: [3,2,3][pickup], hold: [1/10,1/16,1/20][pickup], amp: [[stroke * 1,stroke * 0.55,stroke * 0.72],[stroke * 0.8,stroke * 0.47],[stroke * 0.83,stroke * 0.57,stroke * 0.39]][pickup])"
+    },
+    {
+      "x": 13,
+      "y": 12,
+      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
+    },
+    {
+      "x": 14,
+      "y": 12,
+      "source": "span = [1/2,1/4,1/4][pickup]"
+    },
+    {
+      "x": 15,
+      "y": 12,
+      "source": "rest(25/4)"
+    },
+    {
+      "x": 16,
+      "y": 12,
+      "source": "note(64 + key, step: 7/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.82)"
+    },
+    {
+      "x": 17,
+      "y": 12,
+      "source": "stroke = (level + rise * sectionProgress)"
+    },
+    {
+      "x": 18,
+      "y": 12,
+      "source": "note(65 + key, step: span, hits: [2,2,3][pickup], hold: [1/10,1/16,1/20][pickup], amp: [[stroke * 1,stroke * 0.63],[stroke * 0.91,stroke * 0.57],[stroke * 0.87,stroke * 0.61,stroke * 0.43]][pickup])"
+    },
+    {
+      "x": 0,
+      "y": 13,
+      "source": "dynamics = cadence"
+    },
+    {
+      "x": 1,
+      "y": 13,
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+    },
+    {
+      "x": 2,
+      "y": 13,
+      "source": "level = dynamics[0] * phraseGain"
+    },
+    {
+      "x": 3,
+      "y": 13,
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "source": "set(attack: 0.026, release: 0.64, cutoff: 1430, subLvl: 0.12, chorusMix: 0.13, revMix: 0.24, pan: 0.02)"
+    },
+    {
+      "x": 5,
+      "y": 13,
+      "source": "note(65, step: 3/4, hold: 3/8, amp: (level + rise * sectionProgress) * 0.94)"
+    },
+    {
+      "x": 6,
+      "y": 13,
+      "source": "note(65, step: 1/2, hold: 1/4, amp: (level + rise * sectionProgress) * 0.77)"
+    },
+    {
+      "x": 7,
+      "y": 13,
+      "source": "note(68, step: 1/4, hold: 3/16, amp: (level + rise * sectionProgress) * 0.89)"
+    },
+    {
+      "x": 8,
+      "y": 13,
+      "source": "note(72, step: 5/2, hold: 13/8, amp: (level + rise * sectionProgress) * 1.08)"
+    },
+    {
+      "x": 9,
+      "y": 13,
+      "source": "note(72, step: 3/4, hold: 3/8, amp: (level + rise * sectionProgress) * 0.94)"
+    },
+    {
+      "x": 10,
+      "y": 13,
+      "source": "note(68, step: 1/2, hold: 1/4, amp: (level + rise * sectionProgress) * 0.86)"
+    },
+    {
+      "x": 11,
+      "y": 13,
+      "source": "note(67, step: 3/4, hold: 1/2, amp: (level + rise * sectionProgress) * 0.76)"
+    },
+    {
+      "x": 12,
+      "y": 13,
+      "source": "note([53,60,65], step: 2, hold: 2, amp: (level + rise * sectionProgress) * 0.90)"
+    },
+    {
+      "x": 13,
+      "y": 13,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 14,
+      "source": "rest(7 + reply[0])"
+    },
+    {
+      "x": 1,
+      "y": 14,
+      "source": "reply = [0,reply[1],reply[2]]"
+    },
+    {
+      "x": 2,
+      "y": 14,
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2]][reply[1]][(t >> 6) % 4]"
+    },
+    {
+      "x": 3,
+      "y": 14,
+      "source": "set(attack: 0.013, release: 0.17, osc1Wave: 3, osc1Lvl: 0.78, osc2Wave: 2, osc2Oct: 1, osc2Lvl: 0.19, subLvl: 0, cutoff: 2400, chorusMix: 0.18, revMix: 0.12, delayMix: 0, pan: -0.31)"
+    },
+    {
+      "x": 4,
+      "y": 14,
+      "source": "note(68 + key, step: 1/2, hold: 5/16, amp: reply[2], velocity: 0.94)"
+    },
+    {
+      "x": 5,
+      "y": 14,
+      "source": "note(67 + key, step: 4, hold: 3/8, amp: reply[2] * 0.86, velocity: 0.87)"
+    },
+    {
+      "x": 6,
+      "y": 14,
+      "source": "note(65 + key, step: 7/2, hold: 3/4, amp: reply[2] * 1.07, velocity: 0.98)"
+    },
+    {
+      "x": 7,
+      "y": 14,
+      "source": "note(53 + key, step: 1, hold: 5/8, amp: reply[2] * 0.78, velocity: 0.85)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Chalk mark": [
+        0,
+        5,
+        7,
+        8,
+        9
+      ],
+      "Heel and toe": [
+        0,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "Drop away": [
+        0,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9
+      ],
+      "Inside rail": [
+        1,
+        3,
+        5,
+        7,
+        8,
+        9,
+        11
+      ],
+      "Wrong foot": [
+        2,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "False landing": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "Suspended span": [
+        1,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "Split pin": [
+        0,
+        2,
+        3,
+        7,
+        8,
+        9,
+        11
+      ],
+      "Overcentre": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "Blind step": [
+        2,
+        5,
+        7,
+        8,
+        9
+      ],
+      "Full throw": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ],
+      "Back on stone": [
+        0,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "Sight line": [
+        0,
+        5,
+        7,
+        8,
+        9
+      ],
+      "Foot down": [
+        7,
+        8,
+        9,
+        12
+      ]
+    },
+    "entryCells": {
+      "Chalk mark": {
+        "0": "warp = [[3,2,1,10,3,2,1,6],[3,2,1,10,3,2,1,6],[0.1904,0.3264,[1,0.91,1,0.91]],0,0,0,0.501187234]",
+        "5": "glass = [[0.0544,0.1258,[1,0.92,1,0.92]],0,16]",
+        "7": "pedal = [0.0374,0.1394,[0.86,1,0.86,1]]",
+        "8": "skin = [[0.0231,0.0861,[0.86,1,0.86,1]],0]",
+        "9": "wire = [[0.00792,0.02952,[0.86,1,0.86,1]],0]"
+      },
+      "Heel and toe": {
+        "0": "warp = [[5,3,3,3,2,2,1,1],[1,2,2,2,3,3,3,4],[0.256,0.3392,[1,1,1,1]],1,0,0,1]",
+        "3": "flooring = [[0.1547,0.23324,[1,0.89,1,0.89]],1,0,0]",
+        "4": "song = [[0.10688,0.167,[1,0.79,1,0.79]],1,-12]",
+        "7": "pedal = [0.14235,0.21462,[1,0.89,1,0.89]]",
+        "8": "skin = [[0.104,0.1568,[1,0.89,1,0.89]],1]",
+        "9": "wire = [[0.0325,0.049,[1,0.89,1,0.89]],0]"
+      },
+      "Drop away": {
+        "0": "warp = [[3,2,2,1,1,1,1,1],[1,2,2,2,3,3,3,4],[0.3502,0.2992,[1,0.69,1.07,1]],1,0,1,1]",
+        "2": "warp = [3,2,[0.1648,0.1408,[1,0.69,1.07,1]],1,-12,0,4,0]",
+        "3": "flooring = [[0.24205,0.2303,[1,0.74,1.03,1]],1,0,0]",
+        "6": "haze = [[0.05658,0.07728,[0.82,1,0.92,0.82]],1]",
+        "7": "pedal = [0.26059,0.24794,[1,0.74,1.03,1]]",
+        "8": "skin = [[0.19055,0.1813,[1,0.74,1.03,1]],1]",
+        "9": "wire = [[0.06283,0.05978,[1,0.74,1.03,1]],1]"
+      },
+      "Inside rail": {
+        "1": "warp = [6,4,[0.15544,0.25056,[0.94,1.07,0.94,1.07]],2,0,1]",
+        "3": "flooring = [[0.1575,0.2475,[1,0.89,1,0.89]],2,0,0]",
+        "5": "glass = [[0.2332,0.154,[1,0.82,1,0.82]],2,0]",
+        "7": "pedal = [0.15939,0.25047,[1,0.89,1,0.89]]",
+        "8": "skin = [[0.11655,0.18315,[1,0.89,1,0.89]],2]",
+        "9": "wire = [[0.03843,0.06039,[1,0.89,1,0.89]],0]",
+        "11": "coil = [[0.1908,0.126,[1,0.82,1,0.82]],2,2]"
+      },
+      "Wrong foot": {
+        "2": "warp = [5,5,[0.1548,0.23865,[1,0.96,1,0.96]],0,-12,1,1,0]",
+        "4": "song = [[0.1666,0.11172,[1,1,1,1]],0,-12]",
+        "5": "glass = [[0.17,0.114,[1,1,1,1]],0,0]",
+        "7": "pedal = [0.16445,0.2783,[0.9,1,0.9,1]]",
+        "8": "skin = [[0.12025,0.2035,[0.9,1,0.9,1]],2]",
+        "9": "wire = [[0.03965,0.0671,[0.9,1,0.9,1]],1]",
+        "10": "palm = [0.0312,0.0528,[0.9,1,0.9,1]]",
+        "11": "coil = [[0.1615,0.1083,[1,1,1,1]],0,2]"
+      },
+      "False landing": {
+        "0": "warp = [[3,2,1,10,3,2,1,6],[1,1,1,2,2,2,2,1],[0.3707,0.31678,[1,0.88,1.07,1]],1,0,0,1]",
+        "2": "warp = [3,3,[0.17513,0.24476,[0.86,1.2,1.04,0.86]],1,-12,0,4,0]",
+        "3": "flooring = [[0.25536,0.20064,[1,0.82,1.02,1]],1,1,1]",
+        "4": "song = [[0.16835,0.1295,[1,0.78,1,1]],1,0]",
+        "6": "haze = [[0.06916,0.0532,[1,0.78,1,1]],1]",
+        "7": "pedal = [0.29456,0.23144,[1,0.82,1.02,1]]",
+        "8": "skin = [[0.22176,0.17424,[1,0.82,1.02,1]],2]",
+        "9": "wire = [[0.07168,0.05632,[1,0.82,1.02,1]],1]",
+        "10": "palm = [0.06496,0.05104,[1,0.82,1.02,1]]"
+      },
+      "Suspended span": {
+        "1": "warp = [7,6,[0.08319,0.09912,[0.96,0.43,0.88,0.96]],3,-12,2]",
+        "5": "glass = [[0.2223,0.2907,[1,0.76,1.08,1]],3,0]",
+        "6": "haze = [[0.043,0.088,[0.87,0.58,1,0.87]],3]",
+        "7": "pedal = [0.051,0.0952,[0.9,0.32,0.84,0.9]]",
+        "8": "skin = [[0.0315,0.0588,[0.9,0.32,0.84,0.9]],0]",
+        "9": "wire = [[0.009,0.01872,[0.77,0.25,1,0.77]],0]"
+      },
+      "Split pin": {
+        "0": "warp = [[3,2,1,1,1,1,1,1],[1,1,1,2,2,2,2,1],[0.1767,0.3286,[0.91,1.03,0.91,1.03]],2,0,2,1]",
+        "2": "warp = [3,4,[0.1083,0.2014,[0.91,1.03,0.91,1.03]],2,-12,1,3,0]",
+        "3": "flooring = [[0.12614,0.25466,[0.85,1,0.85,1]],2,0,0]",
+        "7": "pedal = [0.11607,0.23433,[0.85,1,0.85,1]]",
+        "8": "skin = [[0.0848,0.1712,[0.85,1,0.85,1]],3]",
+        "9": "wire = [[0.0265,0.0535,[0.85,1,0.85,1]],1]",
+        "11": "coil = [[0.11966,0.18528,[0.84,1,0.84,1]],2,3]"
+      },
+      "Overcentre": {
+        "1": "warp = [3,5,[0.25038,0.19188,[1,0.9,1,0.9]],2,0,1]",
+        "2": "warp = [4,2,[0.20865,0.1599,[1,0.9,1,0.9]],2,-12,1,3,0]",
+        "3": "flooring = [[0.28556,0.1936,[1,0.94,1,0.94]],2,1,0]",
+        "6": "haze = [[0.06216,0.074,[0.81,1,0.81,1]],2]",
+        "7": "pedal = [0.29854,0.2024,[1,0.94,1,0.94]]",
+        "8": "skin = [[0.2183,0.148,[1,0.94,1,0.94]],2]",
+        "9": "wire = [[0.07198,0.0488,[1,0.94,1,0.94]],1]",
+        "10": "palm = [0.0649,0.044,[1,0.94,1,0.94]]"
+      },
+      "Blind step": {
+        "2": "warp = [6.5,4,[0.1819,0.07276,[1,1,1,1]],0,-12,0,0.5,1]",
+        "5": "glass = [[0.22325,0.11515,[1,1,1,1]],0,0]",
+        "7": "pedal = [0.17082,0.03504,[1,1,1,1]]",
+        "8": "skin = [[0.1248,0.0256,[1,1,1,1]],0]",
+        "9": "wire = [[0.035,0.004,[1,1,1,1]],0]"
+      },
+      "Full throw": {
+        "1": "warp = [3,4,[0.25296,0.31744,[1,0.76,0.95,1.14]],2,0,1]",
+        "2": "warp = [3,3,[0.21146,0.27686,[0.9,1.19,1.05,1.15]],2,-12,1,4,0]",
+        "3": "flooring = [[0.26656,0.33082,[1,0.64,0.9,1.11]],2,1,1]",
+        "5": "glass = [[0.16464,0.11956,[1,1.05,0.86,0.74]],2,0]",
+        "7": "pedal = [0.29456,0.36557,[1,0.64,0.9,1.11]]",
+        "8": "skin = [[0.22176,0.27522,[1,0.64,0.9,1.11]],3]",
+        "9": "wire = [[0.07168,0.08896,[1,0.64,0.9,1.11]],1]",
+        "10": "palm = [0.06832,0.08479,[1,0.64,0.9,1.11]]",
+        "11": "coil = [[0.13695,0.18315,[0.94,1.06,0.85,1.03]],2,3]",
+        "13": "reply = [48,2,0.247]"
+      },
+      "Back on stone": {
+        "0": "warp = [[3,2,1,10,3,2,1,6],[1,2,2,3,3,4,4,5],[0.3465,0.266,[1,0.9,1,0.9]],1,0,0,1]",
+        "3": "flooring = [[0.21749,0.12667,[1,0.78,1,0.78]],1,0,1]",
+        "4": "song = [[0.18424,0.12596,[1,0.88,1,0.88]],1,0]",
+        "6": "haze = [[0.0882,0.0603,[1,0.88,1,0.88]],1]",
+        "7": "pedal = [0.23023,0.13409,[1,0.78,1,0.78]]",
+        "8": "skin = [[0.16835,0.09805,[1,0.78,1,0.78]],1]",
+        "9": "wire = [[0.05551,0.03233,[1,0.78,1,0.78]],0]"
+      },
+      "Sight line": {
+        "0": "warp = [[3,2,1,10,3,2,1,6],[1,2,2,2,3,3,3,4],[0.2618,0.153,[1,1,1,1]],0,0,0,1]",
+        "5": "glass = [[0.1394,0.09635,[1,1,1,1]],0,0]",
+        "7": "pedal = [0.10731,0.05037,[1,1,1,1]]",
+        "8": "skin = [[0.0784,0.0368,[1,1,1,1]],0]",
+        "9": "wire = [[0.0245,0.0115,[1,1,1,1]],0]"
+      },
+      "Foot down": {
+        "7": "pedal = [0.0612,0.0187,[1,1,1,1]]",
+        "8": "skin = [[0.0378,0.01155,[1,1,1,1]],0]",
+        "9": "wire = [[0.01296,0.00396,[1,1,1,1]],0]",
+        "12": "cadence = [0.20657,0.10669,[1,1,1,1]]"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Chalk mark",
+        "beats": 32
+      },
+      {
+        "scene": "Heel and toe",
+        "beats": 32
+      },
+      {
+        "scene": "Drop away",
+        "beats": 48
+      },
+      {
+        "scene": "Inside rail",
+        "beats": 32
+      },
+      {
+        "scene": "Wrong foot",
+        "beats": 32
+      },
+      {
+        "scene": "False landing",
+        "beats": 48
+      },
+      {
+        "scene": "Suspended span",
+        "beats": 48
+      },
+      {
+        "scene": "Split pin",
+        "beats": 32
+      },
+      {
+        "scene": "Overcentre",
+        "beats": 32
+      },
+      {
+        "scene": "False landing",
+        "beats": 48,
+        "overrides": {
+          "0": {
+            "enabled": true,
+            "source": "warp = [[3,3,3,2,2,1,1,1],[1,1,1,2,2,2,2,1],[0.3536,0.4012,[1,0.73,1.02,1]],1,0,1,1]"
+          },
+          "2": {
+            "enabled": true,
+            "source": "warp = [3,3,[0.20678,0.25531,[1.03,1.02,1.12,1.03]],1,-12,0,4,0]"
+          },
+          "3": {
+            "enabled": true,
+            "source": "flooring = [[0.22344,0.27588,[1,0.7,1,1]],1,1,1]"
+          },
+          "4": {
+            "enabled": false,
+            "source": ""
+          },
+          "6": {
+            "enabled": true,
+            "source": "haze = [[0.05928,0.07448,[0.9,1,0.87,0.9]],1]"
+          },
+          "7": {
+            "enabled": true,
+            "source": "pedal = [0.25774,0.31823,[1,0.7,1,1]]"
+          },
+          "8": {
+            "enabled": true,
+            "source": "skin = [[0.19208,0.23716,[1,0.7,1,1]],3]"
+          },
+          "9": {
+            "enabled": true,
+            "source": "wire = [[0.06272,0.07744,[1,0.7,1,1]],1]"
+          },
+          "10": {
+            "enabled": true,
+            "source": "palm = [0.05684,0.07018,[1,0.7,1,1]]"
+          },
+          "11": {
+            "enabled": true,
+            "source": "coil = [[0.13962,0.17542,[0.9,1,0.87,0.9]],1,3]"
+          },
+          "13": {
+            "enabled": true,
+            "source": "reply = [0,1,0.202]"
+          }
+        }
+      },
+      {
+        "scene": "Blind step",
+        "beats": 16
+      },
+      {
+        "scene": "Full throw",
+        "beats": 64
+      },
+      {
+        "scene": "Back on stone",
+        "beats": 32
+      },
+      {
+        "scene": "Sight line",
+        "beats": 8
+      },
+      {
+        "scene": "Foot down",
+        "beats": 8
+      }
+    ]
+  }
+}

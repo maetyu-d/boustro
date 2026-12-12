@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "tempo": 112,
+  "grid": {
+    "width": 5,
+    "height": 2
+  },
+  "bindings": [
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "pulse",
+      "x": 0,
+      "y": 0,
+      "width": 4,
+      "height": 1
+    },
+    {
+      "id": "reply",
+      "x": 0,
+      "y": 1,
+      "width": 5,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "sequence": "pulse",
+      "instrument": "kick309"
+    },
+    {
+      "id": 1,
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "sequence": "reply",
+      "instrument": "snare309"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(1.5, step:1)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "rest(1)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(1.35, step:1)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "rest(1)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "note(49, step:1, amp:0.13)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "rest(1)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "note(49, step:1/4, hits:3, amp:[0.14,0.09,0.06])"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "rest(3/4)"
+    }
+  ]
+}

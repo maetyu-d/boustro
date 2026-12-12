@@ -1,0 +1,1949 @@
+import math
+import shutil
+import heapq
+import copy
+import reprlib
+from collections import deque
+from functools import lru_cache
+from tkinter.scrolledtext import ScrolledText
+import tkinter as tk
+from tkinter import ttk, filedialog, simpledialog, messagebox
+from pathlib import Path
+from .core import DIR, Engine, EMPTY, F, source, parse
+from .files import (
+    DEMOS,
+    EXAMPLES,
+    authored_for_save,
+    engine_at_section,
+    captured_project,
+    load,
+    new_project,
+    save_project_folder,
+    SHOWCASES,
+    write,
+    snapshot,
+    restart,
+)
+from .server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Server
+from .editor_transport import EditorTransport
+from .material import transformed
+from .history import EditHistory
+from .syntax import base_instruction, functions, methods, read_only_names, token
+from .panels import Panel
+from .layout import GridLayout
+from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
+from .flow_monitor import FlowMonitor
+from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, part_colour, pitch_colours, written_interval
+from .arranger import ArrangementView, SongDialog
+from .dialogs import fields, show_phrase_events
+from .render import Exporter
+from .instruments import standard_banks
+from .audition import Audition, capture_head, phrase_events, vary_phrase
+from .voice_browser import VoiceBrowser
+
+class Editor:
+    def __init__(self, root, path, *, block_size=DEFAULT_BLOCK_SIZE):
+        self.root = root
+
+        @lru_cache(maxsize=2048)
+        def fit_label(text, width, size, weight):
+            for px in range(size, 9, -1):
+                font = ("Helvetica", -px, weight)
+                if root.tk.call("font", "measure", font, text) <= width:
+                    return text, font
+            font = ("Helvetica", -10, weight)
+            prefix = text[:max(0, width // 2)]
+            while prefix and root.tk.call("font", "measure", font, prefix + "…") > width:
+                prefix = prefix[:-1]
+            return prefix + "…", font
+
+        self.fit_label = fit_label
+        self.path = Path(path)
+        self.e = load(path)
+        self.asset_dir = self.path.parent
+        self.saved_project = copy.deepcopy(self.e.project)
+        self.server = None
+        self.audition = Audition()
+        self.exporter = Exporter()
+        self.silent = tk.BooleanVar(value=False)
+        self.count_in = tk.BooleanVar(value=True)
+        self.block_size = tk.IntVar(value=block_size)
+        self.fit_grid = True
+        self.zoom = 1.0
+        self.row_scale = 60
+        self.scroll = [0, 0]
+        self.sel = (0, 0)
+        self.anchor = self.sel
+        self.copied = None
+        self.follow = tk.BooleanVar()
+        self.show_flows = tk.BooleanVar(value=True)
+        self.selected = tk.StringVar(value=str(min(self.e.heads, default="")))
+        self.message = tk.StringVar()
+        self.beat = tk.StringVar()
+        self.detail_text = None
+        root.title("boustro · " + self.path.name)
+        root.geometry("1080x640")
+        root.minsize(800, 460)
+        menu = tk.Menu(root)
+        root.config(menu=menu)
+
+        def submenu(parent, title):
+            child = tk.Menu(parent, tearoff=0)
+            parent.add_cascade(label=title, menu=child)
+            return child
+
+        def command(parent, label, callback):
+            parent.add_command(label=label, command=lambda: self.guard(callback))
+
+        file_menu = submenu(menu, "File")
+        command(file_menu, "New Project", self.new)
+        examples_menu = submenu(file_menu, "Examples")
+        for number, (title, filename) in enumerate(DEMOS, start=1):
+            command(examples_menu, f"{number:02d}  {title}",
+                    lambda path=EXAMPLES / filename: self.open_path(path))
+        examples_menu.add_separator()
+        for title, filename in SHOWCASES:
+            command(examples_menu, title, lambda name=filename: self.open_path(
+                EXAMPLES / "showcases" / name, view=self.flows if name == "compass-rose.json" else None))
+        file_menu.add_separator()
+        command(file_menu, "Open…", self.open)
+        command(file_menu, "Open Project Folder…", self.open_folder)
+        file_menu.add_separator()
+        command(file_menu, "Save", self.save)
+        command(file_menu, "Save As…", self.save_as)
+        command(file_menu, "Save Evolved Snapshot…", self.save_snapshot)
+        command(file_menu, "Move Project…", self.move_project)
+        file_menu.add_separator()
+        command(file_menu, "Export Stereo WAV…", self.export_wav)
+
+        self.edit_menu = submenu(menu, "Edit")
+        command(self.edit_menu, "Undo Grid Edit", lambda: self.reverse(False))
+        command(self.edit_menu, "Redo Grid Edit", lambda: self.reverse(True))
+        self.edit_menu.add_separator()
+        command(self.edit_menu, "Cut Rectangle", self.cut_rectangle)
+        command(self.edit_menu, "Copy Rectangle", self.copy)
+        command(self.edit_menu, "Paste Rectangle", self.paste)
+        command(self.edit_menu, "Paste at Active Cell", self.paste_at_cell)
+        command(self.edit_menu, "Clear Rectangle", self.clear_rectangle)
+        self.edit_menu.add_separator()
+        command(self.edit_menu, "Select Entire Grid", self.select_grid)
+        command(self.edit_menu, "Mirror Columns", lambda: self.mirror_rectangle("x"))
+        command(self.edit_menu, "Mirror Rows", lambda: self.mirror_rectangle("y"))
+        command(
+            self.edit_menu,
+            "Transform Selection…",
+            lambda: self.transform(
+                simpledialog.askstring(
+                    "Transform", "Material method, e.g. repeat(x: 2)"
+                )
+            ),
+        )
+
+        view_menu = submenu(menu, "View")
+        command(view_menu, "Grid", lambda: self.views.select(self.grid_view))
+        command(view_menu, "Arrangement", self.arrange_song)
+        command(view_menu, "Flows", lambda: self.views.select(self.flows))
+        view_menu.add_separator()
+        command(view_menu, "Reset Grid Layout", lambda: self.grid_layout.reset())
+
+        score_menu = submenu(menu, "Score")
+        command(score_menu, "Song Arranger…", self.arrange_song)
+        command(score_menu, "Set Tempo…", self.tempo)
+        command(score_menu, "Resize Grid…", self.resize_grid)
+        score_menu.add_separator()
+        playheads_menu = submenu(score_menu, "Playheads")
+        command(playheads_menu, "Add Playhead…", self.add_head)
+        command(
+            playheads_menu, "Edit Selected Playhead…", lambda: self.add_head(edit=True)
+        )
+        command(playheads_menu, "Assign to Sequence…", self.assign)
+        command(playheads_menu, "Duplicate Selected Playhead", self.duplicate_head)
+        playheads_menu.add_separator()
+        command(playheads_menu, "Remove Selected Playhead…", self.remove_head)
+        sequences_menu = submenu(score_menu, "Sequences")
+        command(sequences_menu, "Create Sequence from Selection…", self.create_sequence)
+        command(sequences_menu, "Select Sequence…", self.select_sequence)
+        command(
+            sequences_menu, "Redefine Sequence from Selection…", self.redefine_sequence
+        )
+        command(sequences_menu, "Copy Sequence to Cell…", self.instance)
+        regions_menu = submenu(score_menu, "Regions")
+        command(regions_menu, "Name Selected Region…", self.name_region)
+        command(regions_menu, "Select Named Region…", self.select_region)
+        command(regions_menu, "Redefine Region from Selection…", self.redefine_region)
+
+        phrase_menu = submenu(menu, "Phrase")
+        command(phrase_menu, "Capture Phrase…", self.capture_phrase)
+        command(phrase_menu, "Inspect Captured Events…", self.inspect_phrase)
+        command(phrase_menu, "Edit Captured Phrase…", self.edit_phrase)
+        phrase_menu.add_separator()
+        command(phrase_menu, "Undo Phrase Edit", lambda: self.reverse_phrase(False))
+        command(phrase_menu, "Redo Phrase Edit", lambda: self.reverse_phrase(True))
+        command(phrase_menu, "Restore Original Capture", self.restore_phrase)
+        phrase_menu.add_separator()
+        command(
+            phrase_menu, "Audition Captured Phrase", lambda: self.preview_phrase(False)
+        )
+        command(
+            phrase_menu, "Audition Mirrored Phrase", lambda: self.preview_phrase(True)
+        )
+        phrase_menu.add_separator()
+        command(phrase_menu, "Save Captured Phrase as Project…", self.save_phrase)
+        command(phrase_menu, "Export Captured Phrase as WAV…", self.export_phrase_wav)
+
+        audio_menu = submenu(menu, "Audio")
+        for family, bank in standard_banks(EXAMPLES).items():
+            command(audio_menu, f"Add {family} Instrument…",
+                    lambda group=bank, title=family: self.add_bank_instrument(group, title))
+        command(audio_menu, "Import SynthDefs…", self.import_instrument)
+        command(audio_menu, "Audition Instrument…", self.audition_instrument)
+        audio_menu.add_separator()
+        timing_menu = submenu(audio_menu, "Private server block size")
+        for label, size in (("1 sample (precise)", 1), ("32 samples (lower CPU)", 32)):
+            timing_menu.add_radiobutton(label=label, value=size, variable=self.block_size,
+                                        command=lambda: self.guard(self.change_block_size))
+        command(audio_menu, "Start private scsynth", lambda: self.audio(True))
+        command(audio_menu, "Connect to localhost", lambda: self.audio(False))
+        command(audio_menu, "Disconnect", self.disconnect)
+        audio_menu.add_separator()
+
+        audio_menu.add_checkbutton(label="One-bar count-in", variable=self.count_in)
+        audio_menu.add_checkbutton(
+            label="Silent playback",
+            variable=self.silent,
+            command=lambda: self.guard(self.change_silent),
+        )
+        transport_menu = submenu(menu, "Transport")
+        command(transport_menu, "Play", self.play)
+        command(transport_menu, "Pause", self.pause)
+        command(transport_menu, "Stop", self.stop)
+        transport_menu.add_separator()
+        command(transport_menu, "Restart on Current Grid", lambda: self.reset(False))
+        command(transport_menu, "Restore Authored Grid", lambda: self.reset(True))
+        bar = ttk.Frame(root, padding=(8, 5))
+        bar.pack(fill="x")
+        for label, fn in [
+            ("Play", self.play),
+            ("Pause", self.pause),
+            ("Stop", self.stop),
+            ("All Sound Off", self.all_sound_off),
+        ]:
+            if label == "All Sound Off":
+                ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=9)
+            ttk.Button(
+                bar,
+                text=label,
+                width=len(label),
+                command=lambda f=fn: self.guard(f),
+            ).pack(side="left")
+        ttk.Label(bar, textvariable=self.beat, font="TkHeadingFont").pack(side="right", padx=8)
+        ttk.Separator(root).pack(fill="x")
+        # Reserve the status line before the expanding notebook claims the window.
+        ttk.Label(root, padding=(9, 3), textvariable=self.message, anchor="w").pack(side="bottom", fill="x")
+        ttk.Separator(root).pack(side="bottom", fill="x")
+        self.views = ttk.Notebook(root)
+        self.views.pack(fill="both", expand=True)
+        body = ttk.Frame(self.views, padding=5)
+        self.grid_view = body
+        self.arrangement = ArrangementView(self.views, self)
+        self.flows = FlowMonitor(self.views, self)
+        self.views.add(body, text="Grid")
+        self.views.add(self.arrangement, text="Arrangement")
+        self.views.add(self.flows, text="Flows")
+        self.views.bind("<<NotebookTabChanged>>", self.change_view)
+        split = tk.PanedWindow(
+            body, orient="horizontal", sashwidth=8, sashrelief="raised",
+            opaqueresize=True, borderwidth=0, background="#b5c3c6",
+        )
+        split.pack(fill="both", expand=True)
+        score = Panel(split, "Score grid")
+        workspace = score.body
+        split.add(score, minsize=300, stretch="always")
+        self.grid_tools = tk.Frame(score.header, background=score.header.cget("background"))
+        self.grid_tools.pack(side="right", padx=4)
+        self.grid_caption = score.heading
+        for label, factor in (("−", 0.8), ("+", 1.25)):
+            ttk.Button(
+                self.grid_tools,
+                text=label,
+                width=2,
+                command=lambda f=factor: self.scale(f),
+            ).pack(side="left")
+        ttk.Button(self.grid_tools, text="Fit", width=4, command=self.fit_view).pack(side="left")
+        ttk.Checkbutton(self.grid_tools, text="Flows", variable=self.show_flows,
+                        command=self.draw).pack(side="left")
+        ttk.Checkbutton(self.grid_tools, text="Follow", variable=self.follow).pack(
+            side="left"
+        )
+        self.flow_key = ttk.Label(workspace, anchor="w", padding=(7, 2))
+        self.canvas = tk.Canvas(workspace, bg="#e4eaed", highlightthickness=0, takefocus=True)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        side = tk.PanedWindow(
+            split, orient="vertical", sashwidth=8, sashrelief="raised",
+            opaqueresize=True, borderwidth=0, background="#b5c3c6",
+        )
+        split.add(side, width=252, minsize=224, stretch="never")
+        cell = Panel(side, "Cell", inspector=True, padding=6)
+        side.add(cell, minsize=178, stretch="never")
+        self.coord = cell.heading
+        template_button = ttk.Menubutton(cell.body, text="Use template…")
+        template_button.pack(anchor="w", pady=(0, 4))
+        templates = tk.Menu(template_button, tearoff=False)
+        template_button.configure(menu=templates)
+        for title, instruction in (
+            ("Note", "note(0, step: 1/4)"),
+            ("Ratchet", "note(0, step: 1/4, hits: 3)"),
+            ("Rhythmic mask", "mask([1, 0, 1, 1], { note(0, step: 1/4) }, rotate: 0)"),
+            ("Flow-step melody", "note([0, 2, 4, 2][flowStep % 4], amp: 0.1 + 0.1 * flowProgress)"),
+            ("Chord", "note([0, 2, 4])"),
+            ("Transposed note", "transpose(7, { note(0, step: 1/4) })"),
+            ("Emit", "emit(0)"),
+            ("Rest", "rest(1/4)"),
+            ("Set defaults", "set(step: 1/4, hold: 1/8)"),
+            ("Ramp a control", r"ramp(\cutoff, to: 3200, beats: 8)"),
+            ("Local variable", "pitch = (t * 3) % 7"),
+            ("Branch", r"branch(t % 8 == 0, \down, \right)"),
+            ("Stop", "stop()"),
+            ("Empty cell", ""),
+        ):
+            templates.add_command(label=title, command=lambda s=instruction: self.use_template(s))
+        templates.add_separator()
+        for title, curve in (("Timed flow", None), ("Accelerating flow", "accelerate")):
+            headings = submenu(templates, title)
+            for direction, arrow in ARROWS.items():
+                headings.add_command(label=f"{arrow}  {direction.title()}",
+                                     command=lambda d=direction, c=curve: self.use_flow_template(d, c))
+        self.input = tk.Text(
+            cell.body, height=4, wrap="char", font=("Menlo", 12), padx=7, pady=6,
+            undo=True, foreground="#203642", background="#fafcfd", insertbackground="#203642",
+        )
+        for tag, color in (("command", "#005b74"), ("literal", "#784083"), ("number", "#a0441b")):
+            self.input.tag_configure(tag, foreground=color)
+        self.input.tag_raise("sel")
+        self.draft_state = None
+        self.draft_status = ttk.Label(cell.body, wraplength=222)
+        self.draft_status.bind("<Configure>", lambda event:
+                               self.draft_status.configure(wraplength=max(1, event.width - 4)))
+        actions = ttk.Frame(cell.body)
+        actions.pack(side="bottom", fill="x", pady=(4, 0))
+        self.draft_status.pack(side="bottom", fill="x", pady=(3, 0))
+        self.input.pack(fill="both", expand=True)
+        self.commit_cell = ttk.Button(actions, text="Commit", width=7,
+                                      command=lambda: self.guard(self.edit))
+        self.commit_cell.pack(side="left")
+        self.revert_cell = ttk.Button(actions, text="Revert", width=7, command=self.refresh)
+        self.revert_cell.pack(side="left")
+        playhead = Panel(side, "Playhead inspector", inspector=True, padding=6)
+        side.add(playhead, minsize=104, stretch="always")
+        head_row = ttk.Frame(playhead.body)
+        head_row.pack(fill="x")
+        self.playhead_heading = playhead.heading
+        self.head_badge = tk.Label(head_row, font=("Menlo", -11, "bold"), fg="white", padx=4)
+        self.head_badge.pack(side="left", padx=(0, 5))
+        self.picker = ttk.Combobox(
+            head_row, textvariable=self.selected, state="readonly", width=4
+        )
+        self.picker.pack(side="left")
+        self.head_name = ttk.Label(head_row)
+        self.head_name.pack(side="left", padx=5)
+        self.details = ScrolledText(
+            playhead.body,
+            wrap="word",
+            borderwidth=0,
+            highlightthickness=0,
+            font="TkDefaultFont",
+            padx=7, pady=7,
+            state="disabled",
+        )
+        self.details.pack(fill="both", expand=True, pady=8)
+        self.grid_layout = GridLayout(split, side, cell)
+        c = self.canvas
+        c.bind("<Button-1>", lambda ev: self.select(ev, False))
+        c.bind("<Shift-Button-1>", lambda ev: self.select(ev, True))
+        c.bind("<B1-Motion>", lambda ev: self.select(ev, True))
+        c.bind("<ButtonPress-2>", self.panstart)
+        c.bind("<B2-Motion>", self.pan)
+        c.bind("<ButtonPress-3>", self.panstart)
+        c.bind("<B3-Motion>", self.pan)
+        c.bind("<MouseWheel>", lambda ev: self.scale(1.1 if ev.delta > 0 else 1 / 1.1))
+        for key, delta in [
+            ("Left", (-1, 0)),
+            ("Right", (1, 0)),
+            ("Up", (0, -1)),
+            ("Down", (0, 1)),
+        ]:
+            c.bind(
+                "<" + key + ">", lambda ev, d=delta: self.move(d, bool(ev.state & 1))
+            )
+        for key, fn in [
+            ("space", lambda: self.pause() if self.t.playing else self.play()),
+            ("plus", lambda: self.scale(1.25)),
+            ("minus", lambda: self.scale(0.8)),
+            ("Return", self.input.focus_set),
+            ("Control-c", self.copy),
+            ("Control-v", self.paste),
+        ]:
+            c.bind("<" + key + ">", lambda ev, f=fn: self.guard(f))
+        mac = root.tk.call("tk", "windowingsystem") == "aqua"
+        modifier = "Command" if mac else "Control"
+        for number, name in enumerate(("Grid", "Arrangement", "Flows"), 1):
+            view_menu.entryconfigure(name, accelerator=f"{'Cmd' if mac else 'Ctrl'}+{number}")
+        for redo, name, key, hint in [
+            (False, "Undo Grid Edit", "z", "Z"),
+            (True, "Redo Grid Edit", "Shift-Z", "Shift+Z"),
+        ]:
+            self.edit_menu.entryconfigure(
+                name, accelerator=("Cmd+" if mac else "Ctrl+") + hint
+            )
+            c.bind(f"<{modifier}-{key}>", lambda event, r=redo: self.history_key(r))
+            self.input.bind(
+                f"<{modifier}-{key}>",
+                lambda event, r=redo: self.history_key(r, draft=True),
+            )
+        if mac:
+            self.input.bind("<Command-Return>", lambda ev: self.guard(self.edit) or "break")
+        self.input.bind("<Control-Return>", lambda ev: self.guard(self.edit) or "break")
+        for key, dx, dy in [
+            ("Left", -1, 0),
+            ("Right", 1, 0),
+            ("Up", 0, -1),
+            ("Down", 0, 1),
+        ]:
+            c.bind("<Alt-" + key + ">", lambda ev, x=dx, y=dy: self.scroll_by(x, y))
+        root.bind("<Escape>", lambda event: self.guard(self.all_sound_off))
+        root.protocol("WM_DELETE_WINDOW", self.close)
+        if root.tk.call("tk", "windowingsystem") == "aqua":
+            root.createcommand("tk::mac::Quit", self.close)
+        self.install(self.e)
+        root.bind(f"<{modifier}-1>", lambda _: self.views.select(self.grid_view))
+        root.bind(f"<{modifier}-2>", lambda _: self.arrange_song())
+        root.bind(f"<{modifier}-3>", lambda _: self.views.select(self.flows))
+        self.views.select(self.arrangement if self.e.song else self.grid_view)
+        c.focus_set()
+        self.tick()
+
+    def guard(self, fn):
+        try:
+            fn()
+        except Exception as exc:
+            self.message.set(str(exc))
+
+    def install(self, e):
+        self.phrase_undo = deque(maxlen=16)
+        self.phrase_redo = deque(maxlen=16)
+        self.original_phrase = None
+        self.phrase = None
+        self.e = e
+        self.history = EditHistory(e)
+        self.update_history_menu()
+        self.t = EditorTransport(e, self.server)
+        self.t.audible = float(e.now)
+        self.picker["values"] = list(sorted(e.heads))
+        if self.selected.get() not in [str(i) for i in e.heads]:
+            self.selected.set(str(min(e.heads, default="")))
+        self.sel = (min(self.sel[0], e.w - 1), min(self.sel[1], e.h - 1))
+        self.anchor = self.sel
+        self.refresh()
+        self.message.set(
+            "Ready · "
+            + (
+                "scsynth"
+                if self.server
+                else "silent playback"
+                if self.silent.get()
+                else "audio starts on Play"
+            )
+        )
+
+    def refresh(self):
+        n = self.e.grid.get(self.sel, EMPTY)
+        self.input.delete("1.0", "end")
+        self.input.insert("1.0", source(n))
+        self.displayed = n
+        self.input.edit_reset()
+        self.input.edit_modified(False)
+        self.draft_state = None
+        self.coord.config(text="Cell editor   ·   (%d, %d)" % self.sel)
+        self.update_draft()
+
+    def use_template(self, instruction):
+        self.input.edit_separator()
+        self.input.replace("1.0", "end-1c", instruction)
+        self.input.edit_separator()
+        self.input.focus_set()
+        self.update_draft()
+
+    def use_flow_template(self, direction, curve):
+        dx, dy = DIR[direction]
+        col, row = self.sel
+        x, y = (col + dx) % self.e.w, (row + dy) % self.e.h
+        if (x, y) == self.sel:
+            # On a one-row or one-column world, start off the caller if possible.
+            x, y = (col + 1) % self.e.w, (row + 1) % self.e.h
+        timing = rf", curve: \{curve}" if curve else ""
+        self.use_template(rf"flow(from: world.cell({x}, {y}), direction: \{direction}, beats: 4{timing})")
+
+    def update_draft(self):
+        dirty = bool(self.input.edit_modified())
+        if not dirty and self.draft_state and not self.draft_state[1]:
+            return
+        text = self.input.get("1.0", "end-1c")
+        state = text, dirty
+        if state == self.draft_state:
+            return
+        self.draft_state = state
+        for tag in ("command", "literal", "number"):
+            self.input.tag_remove(tag, "1.0", "end")
+        if len(text) <= 8192:
+            for match in token.finditer(text):
+                word = match[0]
+                if word in functions or word in methods:
+                    tag = "command"
+                elif word in read_only_names or word.startswith(('"', "\\")):
+                    tag = "literal"
+                elif word[0].isdigit() or (word.startswith(".") and len(word) > 1):
+                    tag = "number"
+                else:
+                    continue
+                self.input.tag_add(tag, f"1.0+{match.start()}c", f"1.0+{match.end()}c")
+        valid = True
+        status = "No draft changes"
+        if dirty:
+            try:
+                node = parse(text)
+                status = "Draft · empty cell" if node == EMPTY else "Draft · syntax OK"
+            except ValueError as exc:
+                valid = False
+                status = f"Syntax · {exc}"
+        self.draft_status.configure(text=status)
+        self.commit_cell.state(["!disabled" if valid and dirty else "disabled"])
+        self.revert_cell.state(["!disabled" if dirty else "disabled"])
+
+    def draft_blocks_navigation(self):
+        if self.input.edit_modified():
+            self.message.set("Commit or revert this cell before moving to another.")
+            return True
+        return False
+
+    def rect(self):
+        x, y = map(min, zip(self.anchor, self.sel))
+        return self.e.rect(
+            x,
+            y,
+            abs(self.anchor[0] - self.sel[0]) + 1,
+            abs(self.anchor[1] - self.sel[1]) + 1,
+        )
+
+    def select(self, ev, extend):
+        self.canvas.focus_set()
+        w, h = self.size()
+        ox, oy = self.origin()
+        x, y = int((ev.x - ox) // w), int((ev.y - oy) // h)
+        if not (0 <= x < self.e.w and 0 <= y < self.e.h):
+            return
+        if self.draft_blocks_navigation():
+            return
+        self.sel = (x, y)
+        if not extend:
+            self.anchor = self.sel
+        self.refresh()
+
+    def move(self, d, extend):
+        if self.draft_blocks_navigation():
+            return
+        x, y = self.sel
+        self.sel = (
+            max(0, min(self.e.w - 1, x + d[0])),
+            max(0, min(self.e.h - 1, y + d[1])),
+        )
+        if not extend:
+            self.anchor = self.sel
+        self.refresh()
+
+    def size(self):
+        return 190 * self.zoom, self.row_scale * self.zoom
+
+    def origin(self):
+        w, h = self.size()
+        return (
+            max(8, (self.canvas.winfo_width() - self.e.w * w) / 2) - self.scroll[0],
+            max(8, (self.canvas.winfo_height() - self.e.h * h) / 2) - self.scroll[1],
+        )
+
+    def fit_view(self):
+        self.fit_grid = True
+        self.draw()
+
+    def scale(self, f):
+        self.fit_grid = False
+        old = self.zoom
+        self.zoom = min(max(3, old), max(min(old, 0.02), old * f))
+        self.scroll = [v * self.zoom / old for v in self.scroll]
+
+    def scroll_by(self, x, y):
+        self.fit_grid = False
+        w, h = self.size()
+        self.scroll = [max(0, self.scroll[0] + x * w), max(0, self.scroll[1] + y * h)]
+
+    def panstart(self, ev):
+        self.drag = (ev.x, ev.y, *self.scroll)
+
+    def pan(self, ev):
+        self.fit_grid = False
+        x, y, s, t = self.drag
+        self.scroll = [max(0, s + x - ev.x), max(0, t + y - ev.y)]
+
+    def edit_beat(self):
+        if not self.t.playing:
+            return self.e.now
+        return (
+            max(self.e.now, F(str(self.t.audible + self.t.lookahead / self.t.spb)))
+            // self.e.tick
+            + 1
+        ) * self.e.tick
+
+    def update_history_menu(self):
+        for name, stack in [
+            ("Undo Grid Edit", self.history.undo),
+            ("Redo Grid Edit", self.history.redo),
+        ]:
+            self.edit_menu.entryconfigure(name, state="normal" if stack else "disabled")
+
+    def finish_edit(self, label):
+        if not self.t.playing:
+            while self.e.edits and self.e.edits[0][0] <= self.e.now:
+                self.e.apply_editor(*heapq.heappop(self.e.edits)[2:])
+        self.update_history_menu()
+        self.last_draw = None
+        self.message.set(label)
+
+    def submit(self, changes, *, prior_work=0):
+        with self.t.state_lock:
+            due = self.history.ordered_beat(self.edit_beat())
+            self.history.submit(changes, due, prior_work=prior_work)
+        self.finish_edit(
+            "Edit queued for beat " + str(due)
+            if self.t.playing or due > self.e.now
+            else "Edit committed"
+        )
+
+    def reverse(self, redo):
+        with self.t.state_lock:
+            self.history.reverse(redo, self.edit_beat())
+        self.finish_edit("Redo grid edit" if redo else "Undo grid edit")
+        if not self.input.edit_modified():
+            self.refresh()
+
+    def history_key(self, redo, draft=False):
+        if draft and (redo or self.input.edit_modified()):
+            try:
+                self.input.edit_redo() if redo else self.input.edit_undo()
+                return "break"
+            except tk.TclError:
+                if self.input.edit_modified():
+                    return "break"
+        self.guard(lambda: self.reverse(redo))
+        return "break"
+
+    def edit(self):
+        self.submit([(*self.sel, self.input.get("1.0", "end-1c"))])
+        self.input.edit_reset()
+        self.input.edit_modified(False)
+
+    def select_grid(self):
+        self.select_rectangle("entire grid", self.e.rect(0, 0, self.e.w, self.e.h))
+
+    def edit_context(self):
+        # A grid transform has its own work budget and reads one grid revision.
+        with self.t.state_lock:
+            draft = copy.copy(self.e)
+            draft.grid = self.e.grid.copy()
+        return draft
+
+    def edit_head_copy(self):
+        with self.t.state_lock:
+            return copy.deepcopy(self.selected_head())
+
+    def copy(self):
+        draft = self.edit_context()
+        draft.work = 0
+        self.copied = draft.material(self.rect())
+
+    def cut_rectangle(self):
+        draft = self.edit_context()
+        draft.work = 0
+        material = draft.material(self.rect())
+        self.clear_rectangle(prior_work=draft.work)
+        self.copied = material
+
+    def clear_rectangle(self, *, prior_work=0):
+        if self.input.edit_modified():
+            raise ValueError(
+                "Commit or discard the current cell draft before clearing the rectangle"
+            )
+        r = self.rect()
+        draft = self.edit_context()
+        draft.work = prior_work
+        draft.charge(r.w * r.h)
+        self.submit(
+            [
+                (x, y, None)
+                for y in range(r.y, r.y + r.h)
+                for x in range(r.x, r.x + r.w)
+            ],
+            prior_work=draft.work,
+        )
+
+    def paste(self):
+        if self.copied:
+            self.place(self.copied)
+
+    def paste_at_cell(self):
+        if not self.copied:
+            self.message.set("Copy or cut a rectangle first")
+            return
+        if self.input.edit_modified():
+            raise ValueError(
+                "Commit or discard the current cell draft before pasting here"
+            )
+        target = self.e.rect(*self.sel, self.copied.w, self.copied.h)
+        self.place(self.copied, target)
+
+    def place(self, m, target=None, *, prior_work=0):
+        draft = self.edit_context()
+        draft.work = prior_work
+        changes = draft.plan(m, target or self.rect())
+        self.submit(
+            [(x, y, source(n)) for (x, y), n in changes.items()], prior_work=draft.work
+        )
+
+    def mirror_rectangle(self, axis):
+        draft = self.edit_context()
+        draft.work = 0
+        material = draft.material(self.rect())
+        result = transformed("mirror", [material], {"axis": axis}, None, draft.charge)
+        self.place(result, prior_work=draft.work)
+
+    def transform(self, method):
+        if not method:
+            return
+        r = self.rect()
+        n = parse(f"world.region({r.x},{r.y},{r.w},{r.h})." + method)
+        if n.op != "method" or n.args[1] not in (
+            "duplicate",
+            "mirror",
+            "sliceX",
+            "sliceY",
+            "repeat",
+            "randomise",
+        ):
+            raise ValueError("expected a material method")
+        draft = self.edit_context()
+        draft.work = 0
+
+        m = draft.eval(n, self.edit_head_copy())
+        self.place(m, prior_work=draft.work)
+
+    def change_view(self, event=None):
+        if self.views.select() == str(self.arrangement):
+            self.arrangement.invalidate()
+            self.arrangement.draw()
+            self.arrangement.chart.focus_set()
+        elif self.views.select() == str(self.flows):
+            self.flows.draw()
+            self.flows.canvas.focus_set()
+        else:
+            self.canvas.focus_set()
+            self.last_draw = None
+
+    def arrange_song(self):
+        self.views.select(self.arrangement)
+
+    def edit_song(self):
+        result = SongDialog(self.root, self.e).result
+        if result is not None:
+            self.apply_song(result[0])
+
+    def apply_song(self, song):
+        if song == self.e.project.get("song"):
+            return
+        if self.input.edit_modified():
+            self.edit()
+        project = dict(authored_for_save(self.e))
+        if song is None:
+            project.pop("song", None)
+        else:
+            project["song"] = song
+        engine = Engine(project)
+        self.pause()
+        self.install(engine)
+        self.arrangement.invalidate()
+        self.arrangement.draw()
+        self.message.set("Arrangement updated · transport reset to beat zero")
+
+    def resize_grid(self):
+        form = fields(
+            self.root,
+            "Resize grid",
+            ("Columns", self.e.w, None),
+            ("Rows", self.e.h, None),
+        )
+        if not form:
+            return
+        w, h = int(form["Columns"]), int(form["Rows"])
+        if (w, h) == (self.e.w, self.e.h):
+            return
+        x, y = self.sel
+        if self.input.edit_modified() and (x >= w or y >= h):
+            raise ValueError(
+                f"Commit or discard the draft at ({x}, {y}) before removing its cell"
+            )
+        with self.t.state_lock:
+            self.e.resize_grid(w, h)
+        self.sel = (min(x, w - 1), min(y, h - 1))
+        self.anchor = (min(self.anchor[0], w - 1), min(self.anchor[1], h - 1))
+        cw, ch = self.size()
+        self.scroll = [
+            min(self.scroll[0], max(0, w * cw - self.canvas.winfo_width())),
+            min(self.scroll[1], max(0, h * ch - self.canvas.winfo_height())),
+        ]
+        if self.sel != (x, y):
+            self.refresh()
+        invalid_history = any(
+            cx >= w or cy >= h
+            for stack in (self.history.undo, self.history.redo)
+            for action in stack
+            for cx, cy in action.after
+        )
+        if invalid_history:
+            self.history = EditHistory(self.e)
+            self.update_history_menu()
+        self.last_draw = None
+        self.message.set(
+            f"Grid resized to {w} × {h}"
+            + (" · grid edit history cleared" if invalid_history else "")
+        )
+
+    def add_head(self, edit=False):
+        current = (
+            self.e.heads.get(int(self.selected.get())) if self.selected.get() else None
+        )
+        authored = next(
+            (
+                h
+                for h in self.e.project["playheads"]
+                if edit and current and h["id"] == current.id
+            ),
+            {},
+        )
+        if edit and not authored:
+            raise ValueError("Select a playhead to edit")
+        form = fields(
+            self.root,
+            "Edit selected playhead" if edit else "Add playhead",
+            ("Start X", authored.get("x", self.sel[0]), None),
+            ("Start Y", authored.get("y", self.sel[1]), None),
+            (
+                "Direction",
+                authored.get("direction", "right"),
+                ("right", "left", "up", "down"),
+            ),
+            (
+                "Sequence",
+                authored.get(
+                    "sequence",
+                    current.sequence if current else next(iter(self.e.frames)),
+                ),
+                tuple(self.e.frames),
+            ),
+            (
+                "Instrument",
+                authored.get(
+                    "instrument",
+                    current.binding if current else next(iter(self.e.bindings)),
+                ),
+                tuple(self.e.bindings),
+            ),
+            (
+                "Output",
+                "Audible" if authored.get("audible", True) else "Silent",
+                ("Audible", "Silent"),
+            ),
+        )
+        if form:
+            self.pause()
+            args = (
+                int(form["Start X"]),
+                int(form["Start Y"]),
+                form["Direction"],
+                form["Sequence"],
+                form["Instrument"],
+                form["Output"] == "Audible",
+            )
+            head = (
+                self.e.edit_head(current.id, *args) if edit else self.e.add_head(*args)
+            )
+            self.picker["values"] = sorted(self.e.heads)
+            self.selected.set(str(head.id))
+            self.message.set(f"{'Edited' if edit else 'Added'} playhead {head.id}")
+
+    def duplicate_head(self):
+        source_id = self.selected_head().id
+        with self.t.state_lock:
+            head = self.e.duplicate_head(source_id)
+        self.pause()
+        self.picker["values"] = sorted(self.e.heads)
+        self.selected.set(str(head.id))
+        self.message.set(f"Duplicated playhead {source_id} as {head.id}")
+
+    def selected_head(self):
+        if not self.selected.get():
+            raise ValueError("Add a playhead first")
+        return self.e.heads[int(self.selected.get())]
+
+    def remove_head(self):
+        head = self.selected_head()
+        if not messagebox.askyesno(
+            "Remove playhead",
+            f"Remove playhead {head.id} from the score?",
+            parent=self.root,
+        ):
+            return
+        self.pause()
+        self.e.remove_head(head.id)
+        remaining = sorted(self.e.heads)
+        self.picker["values"] = remaining
+        self.selected.set(str(remaining[0]) if remaining else "")
+        self.message.set(f"Removed playhead {head.id}")
+
+    def create_sequence(self):
+        r = self.rect()
+        name = simpledialog.askstring(
+            "Create sequence",
+            f"Sequence name for {r.w} × {r.h} cells at ({r.x}, {r.y})",
+            parent=self.root,
+        )
+        if name is not None:
+            with self.t.state_lock:
+                self.e.create_sequence(name.strip(), r)
+            self.message.set(f"Created sequence {name.strip()}")
+
+    def name_region(self):
+        r = self.rect()
+        name = simpledialog.askstring(
+            "Name selected region",
+            f"Name for {r.w} × {r.h} cells at ({r.x}, {r.y})",
+            parent=self.root,
+        )
+        if name is not None:
+            with self.t.state_lock:
+                self.e.name_region(name.strip(), r)
+            self.message.set(f"Named region {name.strip()}")
+
+    def choose_region(self, title):
+        names = sorted(self.e.regions)
+        if not names:
+            self.message.set(
+                "Name a region first with Score → Regions → Name Selected Region…"
+            )
+            return
+        form = fields(self.root, title, ("Region", names[0], names))
+        return form["Region"] if form else None
+
+    def redefine_region(self):
+        r = self.rect()
+        name = self.choose_region(f"Redefine region as {r.w} × {r.h} at ({r.x}, {r.y})")
+        if name is not None:
+            with self.t.state_lock:
+                self.e.redefine_region(name, r)
+            self.message.set(f"Redefined {name} · {r.w} × {r.h} at ({r.x}, {r.y})")
+
+    def select_region(self):
+        name = self.choose_region("Select named region")
+        if name is None:
+            return
+        self.select_rectangle(name, self.e.regions[name])
+
+    def choose_sequence(self, title):
+        sequences = sorted(self.e.frames)
+        current = self.selected_head().sequence if self.selected.get() else sequences[0]
+        form = fields(self.root, title, ("Sequence", current, sequences))
+        return form["Sequence"] if form else None
+
+    def redefine_sequence(self):
+        r = self.rect()
+        name = self.choose_sequence(
+            f"Redefine sequence as {r.w} × {r.h} at ({r.x}, {r.y})"
+        )
+        if name is not None:
+            with self.t.state_lock:
+                self.e.redefine_sequence(name, r)
+            self.message.set(f"Redefined {name} · {r.w} × {r.h} at ({r.x}, {r.y})")
+
+    def select_sequence(self):
+        name = self.choose_sequence("Select sequence")
+        if name is not None:
+            self.select_rectangle(name, self.e.frames[name])
+
+    def select_rectangle(self, name, region):
+        origin = (region.x, region.y)
+        if self.sel != origin and self.input.edit_modified():
+            raise ValueError(
+                "Commit or discard the current cell draft before selecting another rectangle"
+            )
+        self.anchor = (region.x + region.w - 1, region.y + region.h - 1)
+        if self.sel != origin:
+            self.sel = origin
+            self.refresh()
+        self.follow.set(False)
+        w, h = self.size()
+        self.scroll = [
+            min(region.x * w, max(0, self.e.w * w - self.canvas.winfo_width())),
+            min(region.y * h, max(0, self.e.h * h - self.canvas.winfo_height())),
+        ]
+        self.canvas.focus_set()
+        self.message.set(f"Selected {name} · {region.w} × {region.h} cells")
+
+    def instance(self):
+        sequences = sorted(self.e.frames)
+        original = (
+            self.selected_head().sequence if self.selected.get() else sequences[0]
+        )
+        form = fields(
+            self.root,
+            "Instantiate sequence",
+            ("Source sequence", original, sequences),
+            ("New name", "", None),
+            ("Destination X", self.sel[0], None),
+            ("Destination Y", self.sel[1], None),
+        )
+        if not form:
+            return
+        name = form["New name"].strip()
+        x, y = int(form["Destination X"]), int(form["Destination Y"])
+        with self.t.state_lock:
+            self.e.instantiate(name, form["Source sequence"], x, y)
+        self.pause()
+        self.history = EditHistory(self.e)
+        self.update_history_menu()
+        self.message.set(f"Created sequence {name} at ({x}, {y})")
+
+    def assign(self):
+        head = self.selected_head()
+        form = fields(
+            self.root,
+            f"Assign playhead {head.id}",
+            ("Sequence", head.sequence, sorted(self.e.frames)),
+        )
+        if not form or form["Sequence"] == head.sequence:
+            return
+        self.pause()
+        self.e.assign_head(head.id, form["Sequence"])
+        self.message.set(f"Assigned playhead {head.id} to {head.sequence}")
+
+    def tempo(self):
+        bpm = simpledialog.askfloat(
+            "Tempo", "Beats per minute for restart", minvalue=1, maxvalue=999
+        )
+        if bpm is not None:
+            self.pause()
+            self.e.project["tempo"] = bpm
+            self.install(restart(self.e))
+
+    def can_leave(self):
+        if (
+            not self.input.edit_modified()
+            and authored_for_save(self.e) == self.saved_project
+        ):
+            return True
+        answer = messagebox.askyesnocancel(
+            "Unsaved project",
+            "Save your authored changes before leaving this project?",
+            parent=self.root,
+        )
+        if answer is None:
+            return False
+        return self.save() if answer else True
+
+    def switch_project(self, engine, path):
+        self.disconnect()
+        self.path = path
+        self.asset_dir = path.parent if path else EXAMPLES
+        self.sel = self.anchor = (0, 0)
+        self.scroll = [0, 0]
+        self.fit_grid = True
+        self.zoom = 1.0
+        self.row_scale = 60
+        self.follow.set(False)
+        self.saved_project = copy.deepcopy(engine.project)
+        self.arrangement.index = 0
+        self.install(engine)
+        self.views.select(self.arrangement if engine.song else self.grid_view)
+        self.update_title()
+
+    def update_title(self):
+        name = self.path.name if self.path else "Untitled"
+        if self.path and self.path.name == "project.json":
+            name = self.path.parent.name
+        self.root.title("boustro · " + name)
+
+    def new(self):
+        if self.can_leave():
+            self.switch_project(new_project(), None)
+            self.input.focus_set()
+            self.input.tag_add("sel", "1.0", "end-1c")
+
+    def is_project_folder(self):
+        return (
+            self.path is not None
+            and self.path.name == "project.json"
+            and self.path.parent.suffix.lower() in (".boustro", ".wend")
+        )
+
+    def save(self):
+        if not self.is_project_folder():
+            return self.save_as()
+        if self.input.edit_modified():
+            self.edit()
+        document = authored_for_save(self.e)
+        write(self.path, document)
+        self.saved_project = copy.deepcopy(document)
+        self.message.set(f"Saved {self.path.parent.name}")
+        return True
+
+    def save_as(self):
+        name = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Save As — name a new project folder",
+            defaultextension=".boustro",
+            initialfile="Untitled.boustro" if not self.path else None,
+        )
+        if not name:
+            return False
+        if self.input.edit_modified():
+            self.edit()
+        folder = Path(name)
+        if folder.suffix.lower() != ".boustro":
+            folder = folder.with_name(folder.name + ".boustro")
+        document = save_project_folder(
+            folder, authored_for_save(self.e), self.asset_dir
+        )
+        for binding, saved in zip(self.e.project["bindings"], document["bindings"]):
+            binding["file"] = saved["file"]
+            self.e.bindings[binding["id"]]["file"] = saved["file"]
+        self.saved_project = document
+        self.path = folder / "project.json"
+        self.asset_dir = folder
+        self.update_title()
+        self.message.set(f"Saved {folder.name}")
+        return True
+
+    def export_wav(self):
+        form = fields(
+            self.root,
+            "Export authored performance",
+            ("Start beat", 0, None),
+            ("End beat (exclusive)", self.e.song.end if self.e.song else 4, None),
+            ("Release tail (seconds)", 1, None),
+            ("Sample rate", 48000, (44100, 48000, 96000)),
+            ("Processing block (samples)", DEFAULT_BLOCK_SIZE, BLOCK_SIZES),
+        )
+        if not form:
+            return
+        start, end, tail = map(
+            F,
+            (
+                form["Start beat"],
+                form["End beat (exclusive)"],
+                form["Release tail (seconds)"],
+            ),
+        )
+        if start < 0 or end <= start or tail < 0:
+            raise ValueError("Invalid beat range or tail")
+        filename = filedialog.asksaveasfilename(
+            title="Export stereo WAV",
+            parent=self.root,
+            defaultextension=".wav",
+            filetypes=[("Stereo WAV", "*.wav")],
+        )
+        if filename:
+            if self.input.edit_modified():
+                self.edit()
+            self.exporter.start(
+                copy.deepcopy(authored_for_save(self.e)),
+                self.asset_dir,
+                Path(filename),
+                start,
+                end,
+                tail,
+                int(form["Sample rate"]),
+                block_size=int(form.get("Processing block (samples)", DEFAULT_BLOCK_SIZE)),
+            )
+            self.message.set("Rendering " + Path(filename).name)
+
+    def save_snapshot(self):
+        name = filedialog.asksaveasfilename(parent=self.root, defaultextension=".json")
+        if name:
+            import os
+
+            with self.t.state_lock:
+                data = copy.deepcopy(snapshot(self.e))
+            for binding in data["project"]["bindings"]:
+                binding["file"] = os.path.relpath(
+                    (self.asset_dir / binding["file"]).resolve(), Path(name).parent
+                )
+            write(name, data)
+
+    def move_project(self):
+        if not self.is_project_folder():
+            self.message.set("Use Save As to create a portable .boustro folder first.")
+            return
+        parent = filedialog.askdirectory(
+            parent=self.root, title="Move project to folder", mustexist=True
+        )
+        if not parent:
+            return
+        folder = self.path.parent.resolve()
+        target = Path(parent).resolve() / folder.name
+        if target == folder:
+            return
+        if target.exists() or folder in target.parents:
+            raise ValueError(
+                "Choose a destination outside the project with no folder of the same name."
+            )
+        self.save()
+        shutil.move(str(folder), str(target))
+        self.path = target / "project.json"
+        self.asset_dir = target
+        self.message.set(f"Moved project to {target}")
+
+    def open_path(self, path, *, view=None):
+        if path and self.can_leave():
+            path = Path(path)
+            if path.is_dir():
+                path = path / "project.json"
+            self.switch_project(load(path), path)
+            if view is not None:
+                self.views.select(view)
+
+    def open(self):
+        self.open_path(filedialog.askopenfilename(parent=self.root))
+
+    def open_folder(self):
+        self.open_path(
+            filedialog.askdirectory(
+                parent=self.root, title="Open boustro project folder", mustexist=True
+            )
+        )
+
+    def capture_phrase(self):
+        self.selected_head()
+        end = max(4, 4 * (self.e.now // 4))
+        form = fields(
+            self.root,
+            "Capture completed beats",
+            ("Playhead", self.selected.get(), tuple(self.e.heads)),
+            ("Start beat", end - 4, None),
+            ("End beat (exclusive)", end, None),
+            ("Column span", self.e.tick, None),
+        )
+        if form:
+            with self.t.state_lock:
+                phrase = capture_head(
+                    self.e,
+                    int(form["Playhead"]),
+                    F(form["Start beat"]),
+                    F(form["End beat (exclusive)"]),
+                    F(form["Column span"]),
+                )
+            self.phrase_undo.clear()
+            self.phrase_redo.clear()
+            self.original_phrase = self.phrase = phrase
+            self.message.set(
+                f"Captured {phrase.w * phrase.span} beats · choose an audition from Phrase"
+            )
+
+    def inspect_phrase(self):
+        if self.phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        show_phrase_events(self.root, self.phrase)
+
+    def edit_phrase(self):
+        if self.phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        form = fields(
+            self.root,
+            "Edit captured phrase",
+            ("First column (zero-based)", 0, None),
+            ("End column (exclusive)", self.phrase.w, None),
+            ("Column order", "Forward", ("Forward", "Reverse")),
+            ("Copies", 1, None),
+        )
+        if form:
+            with self.t.state_lock:
+                phrase = vary_phrase(
+                    self.e,
+                    self.phrase,
+                    int(form["First column (zero-based)"]),
+                    int(form["End column (exclusive)"]),
+                    form["Column order"] == "Reverse",
+                    int(form["Copies"]),
+                )
+            self.apply_phrase_edit(phrase)
+            self.message.set(
+                f"Edited phrase · {self.phrase.w} columns · {self.phrase.w * self.phrase.span} beats"
+            )
+
+    def apply_phrase_edit(self, phrase):
+        if phrase != self.phrase:
+            self.phrase_undo.append(self.phrase)
+            self.phrase_redo.clear()
+            self.phrase = phrase
+
+    def reverse_phrase(self, redo):
+        origin, destination = (
+            (self.phrase_redo, self.phrase_undo)
+            if redo
+            else (self.phrase_undo, self.phrase_redo)
+        )
+        if not origin:
+            self.message.set(
+                "No phrase edit to redo" if redo else "No phrase edit to undo"
+            )
+            return
+        destination.append(self.phrase)
+        self.phrase = origin.pop()
+        self.message.set(
+            f"Current phrase · {self.phrase.w} columns · {self.phrase.w * self.phrase.span} beats"
+        )
+
+    def restore_phrase(self):
+        if self.original_phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        self.apply_phrase_edit(self.original_phrase)
+        self.message.set("Restored original capture")
+
+    def export_phrase_wav(self):
+        if self.phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        form = fields(
+            self.root,
+            "Export captured phrase",
+            ("Release tail (seconds)", 1, None),
+            ("Sample rate", 48000, (44100, 48000, 96000)),
+            ("Processing block (samples)", DEFAULT_BLOCK_SIZE, BLOCK_SIZES),
+        )
+        if not form:
+            return
+        tail = F(form["Release tail (seconds)"])
+        if tail < 0:
+            raise ValueError("Release tail must be nonnegative")
+        filename = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Export captured phrase",
+            defaultextension=".wav",
+            filetypes=[("Stereo WAV", "*.wav")],
+        )
+        if filename:
+            project = captured_project(self.e, self.phrase)
+            self.exporter.start(
+                project,
+                self.asset_dir,
+                Path(filename),
+                0,
+                self.phrase.w * self.phrase.span,
+                tail,
+                int(form["Sample rate"]),
+                block_size=int(form.get("Processing block (samples)", DEFAULT_BLOCK_SIZE)),
+            )
+            self.message.set("Rendering " + Path(filename).name)
+
+    def save_phrase(self):
+        if self.phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        path = filedialog.asksaveasfilename(
+            parent=self.root,
+            title="Save captured phrase as a new project",
+            initialfile="Phrase.boustro",
+            defaultextension=".boustro",
+        )
+        if path:
+            folder = Path(path)
+            if folder.suffix.lower() != ".boustro":
+                folder = folder.with_name(folder.name + ".boustro")
+            save_project_folder(
+                folder, captured_project(self.e, self.phrase), self.asset_dir
+            )
+            self.message.set(f"Saved captured phrase to {folder.name}")
+
+    def preview_phrase(self, mirror):
+        if self.phrase is None:
+            raise ValueError("Capture a completed phrase first")
+        phrase = self.phrase
+        self.audition.start(
+            self.e.bindings,
+            self.asset_dir,
+            self.e.tempo,
+            phrase_events(phrase, mirror),
+            phrase.span * phrase.w,
+            port=self.server.port if self.server else None,
+            block_size=self.block_size.get(),
+        )
+        self.message.set(
+            "Auditioning mirrored phrase" if mirror else "Auditioning captured phrase"
+        )
+
+    def add_bank_instrument(self, bank, family):
+        available = tuple(name for name in bank if name not in self.e.bindings)
+        if not available:
+            self.message.set(f"All {family} instrument names are already in use")
+            return
+        form = fields(
+            self.root, f"Add {family} instrument", ("Instrument", available[0], available)
+        )
+        if form:
+            binding = dict(bank[form["Instrument"]])
+            path = (EXAMPLES / binding["file"]).resolve()
+            binding["file"] = str(path)
+            self.install_instrument(binding, path)
+
+    def import_instrument(self):
+        paths = VoiceBrowser.choose_files(self.root)
+        if paths:
+            VoiceBrowser(self, paths)
+
+    def install_instrument(self, b, path):
+        if b["id"] in self.e.bindings:
+            raise ValueError("Choose an unused instrument identifier")
+        self.disconnect()
+        if self.is_project_folder():
+            from .files import store_instrument
+
+            b["file"] = store_instrument(Path(path), self.asset_dir)
+        self.e.project["bindings"].append(b)
+        self.e.bindings[b["id"]] = b
+        self.message.set(
+            "Imported " + b["id"] + " · choose Audio → Audition Instrument"
+        )
+
+    def audition_instrument(self):
+        VoiceBrowser(self)
+
+    def change_block_size(self):
+        if self.server and self.server.process:
+            self.disconnect()
+            self.message.set("Private server timing changed · press Play to resume")
+
+    def audio(self, managed):
+        self.disconnect()
+        self.silent.set(False)
+        self.message.set("Starting audio…" if managed else "Connecting to scsynth…")
+        self.root.update_idletasks()
+        self.server = Server(self.e.bindings, self.asset_dir, managed=managed, block_size=self.block_size.get())
+        self.server.seconds_per_beat = self.t.spb
+        self.t.server = self.server
+        self.message.set("Ready · scsynth")
+
+    def change_silent(self):
+        if self.silent.get():
+            self.disconnect()
+            self.message.set("Ready · silent playback")
+        else:
+            self.pause()
+            self.message.set("Ready · audio starts on Play")
+
+    def disconnect(self):
+        try:
+            self.audition.stop_playback()
+            self.pause()
+        finally:
+            server, self.server = self.server, None
+            self.t.server = None
+            if server:
+                server.close()
+
+    def release_exited_audio(self):
+        server = self.server
+        if server is not None and server.exited:
+            self.t.stop_worker()
+            self.server = self.t.server = None
+            self.t.pause()
+            server.close()
+            self.message.set("Audio server stopped · press Play to reconnect")
+
+    def play_from_section(self):
+        index = self.arrangement.index
+        if not self.e.song or not 0 <= index < len(self.e.song.names):
+            raise ValueError("Select a song section first")
+        if self.input.edit_modified():
+            self.edit()
+        self.release_exited_audio()
+        self.pause()
+        self.message.set(f"Preparing {self.e.song.names[index]}…")
+        self.root.update_idletasks()
+        fresh = engine_at_section(self.e, index)
+        if self.server is None and not self.silent.get():
+            self.audio(True)
+        self.e = fresh
+        self.t = EditorTransport(fresh, self.server)
+        # Queued manual edits are now part of the authored score. Their old
+        # scheduler IDs no longer identify transactions in the new performance.
+        self.history.engine = fresh
+        for action in (*self.history.undo, *self.history.redo):
+            action.pending_id = None
+        self.refresh()
+        self.start_transport(fresh.song.meter)
+        self.update_beat_display()
+        self.arrangement.draw()
+
+    def start_transport(self, count_in):
+        self.t.start(count_in if self.count_in.get() else 0)
+        self.message.set("Playing · silent playback" if self.silent.get() else "Playing · scsynth")
+
+    def play(self):
+        self.release_exited_audio()
+        if not self.e.heads:
+            raise ValueError("Add a playhead first")
+        if self.input.edit_modified():
+            self.edit()
+        if self.e.song:
+            finished = self.e.song_index == len(self.e.song.starts)
+        else:
+            finished = all(h.status == "stopped" for h in self.e.heads.values()) and not self.e.queue
+        if finished:
+            fresh = Engine(authored_for_save(self.e))
+            self.t.pause()
+            self.install(fresh)
+        if self.server is None and not self.silent.get():
+            self.audio(True)
+        with self.t.state_lock:
+            for h in self.e.heads.values():
+                if h.status == "paused":
+                    h.status = "running"
+                    boundary = (
+                        (
+                            max(
+                                F(str(self.t.audible + self.t.lookahead / self.t.spb)),
+                                self.e.now,
+                            )
+                            // self.e.tick
+                            + 1
+                        )
+                        * self.e.tick
+                        if self.t.playing
+                        else self.e.now
+                    )
+                    h.due = max(h.due, boundary)
+                    h.error = ""
+        if not self.t.playing:
+            beats = self.e.song.meter if self.e.song else 4
+            from_start = self.t.audible == 0 and self.e.now == 0 and not self.e.voices
+            self.start_transport(beats if from_start else 0)
+
+    def pause(self):
+        self.t.stop_worker()
+        if self.t.playing:
+            self.t.pause()
+
+    def stop(self):
+        self.pause()
+        self.e.end_arrangement()
+        self.e.queue.clear()
+        self.e.voices.clear()
+        for h in self.e.heads.values():
+            h.status = "stopped"
+
+    def all_sound_off(self):
+        self.t.stop_worker()
+        self.e.end_arrangement()
+        self.t.playing = False
+        self.t.count_length = self.t.count_number = 0
+        self.audition.stop.set()
+        server, self.server = self.server, None
+        self.t.server = None
+        self.e.queue.clear()
+        self.e.voices.clear()
+        for head in self.e.heads.values():
+            head.status = "stopped"
+        try:
+            if server:
+                server.panic()
+        finally:
+            self.audition.stop_playback()
+        self.message.set("All sound off · press Play to start again")
+
+    def reset(self, original):
+        self.pause()
+        self.install(Engine(self.e.project) if original else restart(self.e))
+
+    def close(self):
+        if not self.can_leave():
+            return
+        try:
+            self.grid_layout.save()
+        except OSError as exc:
+            messagebox.showwarning("Grid layout", f"Could not save the grid layout.\n{exc}", parent=self.root)
+        try:
+            self.disconnect()
+        finally:
+            self.exporter.close()
+            self.audition.close()
+            self.root.destroy()
+
+    def tick(self):
+        try:
+            if self.exporter.future and self.exporter.future.done():
+                future, self.exporter.future = self.exporter.future, None
+                try:
+                    self.message.set("Exported " + str(future.result()))
+                except Exception as exc:
+                    self.message.set(str(exc))
+            if self.audition.future and self.audition.future.done():
+                future, self.audition.future = self.audition.future, None
+                try:
+                    future.result()
+                except Exception as exc:
+                    self.message.set(str(exc))
+            self.release_exited_audio()
+            self.t.pump()
+            if self.views.select() == str(self.arrangement):
+                self.update_beat_display()
+                self.arrangement.draw()
+            elif self.views.select() == str(self.flows):
+                self.update_beat_display()
+                self.flows.draw()
+            else:
+                self.update_draft()
+                self.draw()
+        except Exception as exc:
+            self.message.set(str(exc))
+        self.root.after(25, self.tick)
+
+    def update_beat_display(self):
+        if self.t.playing and self.t.count_number:
+            position = f"Count-in  {self.t.count_number} / {self.t.count_length}"
+        elif self.e.song and self.t.audible >= self.e.song.end:
+            bars = self.e.song.end / self.e.song.meter
+            position = f"End · {bars} {'bar' if bars == 1 else 'bars'}"
+        else:
+            meter = self.e.song.meter if self.e.song else 4
+            bar, beat = divmod(int(self.t.audible), meter)
+            position = f"Bar {bar + 1} · Beat {beat + 1}"
+            if self.e.song:
+                position += f"    {self.e.song.label(self.t.audible)}"
+        self.beat.set(f"{float(self.e.tempo):g} BPM    {position}")
+
+    def audible_routes(self, traces):
+        if self.t.count_number or (not self.t.playing and all(
+                h.status == "stopped" for h in self.e.heads.values())):
+            return {}, {}
+        return audible_flows(self.e.heads, traces, self.t.audible)
+
+    def draw(self):
+        c = self.canvas
+        show_flows = self.show_flows.get()
+        if self.fit_grid and c.winfo_width() > 16 and c.winfo_height() > 16:
+            self.zoom = min(1.4, (c.winfo_width() - 16) / (190 * self.e.w))
+            row_height = min(72, (c.winfo_height() - 16) / self.e.h)
+            self.row_scale = row_height / self.zoom
+            self.scroll = [0, 0]
+        state = (
+            self.fit_grid,
+            id(self.e),
+            self.t.audible,
+            self.t.playing,
+            self.t.count_number,
+            self.sel,
+            self.anchor,
+            self.zoom,
+            tuple(self.scroll),
+            self.follow.get(),
+            show_flows,
+            self.selected.get(),
+            c.winfo_width(),
+            c.winfo_height(),
+            self.e.serial,
+            self.e.counter,
+            len(self.e.trace),
+            self.e.work,
+            tuple(h.status for h in self.e.heads.values()),
+        )
+        if state == getattr(self, "last_draw", None):
+            return
+        self.last_draw = state
+        self.grid_caption.configure(text=f"Score grid   ·   {self.e.w} × {self.e.h}")
+        c.delete("all")
+        w, h = self.size()
+        sx, sy = self.scroll
+        audible = self.t.audible
+        self.update_beat_display()
+        traces = list(self.e.trace)
+        positions = {}
+        directions = {}
+        flashes = {}
+        trail = []
+        markers = []
+        future = {}
+        for beat, i, kind, data in traces:
+            if float(beat) > audible:
+                if kind == "write":
+                    for p, old in data.items():
+                        future.setdefault(p, old)
+                continue
+            age = audible - float(beat)
+            if kind in ("visit", "event") and i not in self.e.heads:
+                continue
+            if kind == "visit":
+                positions[i] = data[:2]
+                directions[i] = data[2]
+                if age < 0.3:
+                    trail.append((i, data[:2]))
+            elif kind == "event":
+                if age < 0.25:
+                    markers.append((i, data))
+            elif kind == "write" and age < 0.4:
+                for p in data:
+                    flashes[p] = i
+        head = (
+            self.e.heads.get(int(self.selected.get())) if self.selected.get() else None
+        )
+        stacks, flow_trails = self.audible_routes(traces) if show_flows else ({}, {})
+        if not self.fit_grid and self.follow.get() and head and head.id in positions:
+            x, y = positions[head.id]
+            sx = max(0, x * w - c.winfo_width() / 2)
+            sy = max(0, y * h - c.winfo_height() / 2)
+            self.scroll = [sx, sy]
+
+        ox, oy = self.origin()
+
+        def box(p):
+            x = p[0] * w + ox
+            y = p[1] * h + oy
+            return x, y, x + w, y + h
+
+        c.create_rectangle(ox, oy, ox + self.e.w * w, oy + self.e.h * h,
+                           fill="#ffffff", outline="#839698", width=1, tags="grid_area")
+        compact = w < 28 or h < 12
+        if compact:
+            cells = self.e.grid.keys() | future.keys() | flashes.keys()
+        else:
+            rows = range(max(0, math.floor(-oy / h)),
+                         min(self.e.h, math.ceil((c.winfo_height() - oy) / h)))
+            cols = range(max(0, math.floor(-ox / w)),
+                         min(self.e.w, math.ceil((c.winfo_width() - ox) / w)))
+            cells = ((x, y) for y in rows for x in cols)
+        occupied = {positions.get(i, (hd.x, hd.y)) for i, hd in self.e.heads.items()}
+        declarations = self.e.project["playheads"]
+
+        def binding_at(pos, explicit):
+            if explicit is not None:
+                return self.e.bindings.get(explicit)
+            x, y = pos
+            candidates = []
+            for decl in declarations:
+                frame = self.e.frames[decl["sequence"]]
+                if frame.x <= x < frame.x + frame.w and frame.y <= y < frame.y + frame.h:
+                    candidates.append(decl)
+            if len(candidates) > 1:
+                aligned = [d for d in candidates if
+                           (y == d["y"] if d["direction"] in ("left", "right") else x == d["x"])]
+                candidates = aligned or candidates
+            instruments = {d["instrument"] for d in candidates}
+            if len(instruments) == 1:
+                return self.e.bindings[next(iter(instruments))]
+            return None
+
+        focus = head.id if head else None
+        lit_cells = flow_cells(stacks, flow_trails, focus) if show_flows else {}
+        if compact:
+            cells |= lit_cells.keys()
+        has_flow = False
+        for p in cells:
+            left, t, r, b = box(p)
+            n = future.get(p, self.e.grid.get(p, EMPTY))
+            label, detail, degrees, explicit, arrow = notation(n)
+            base = base_instruction(n)
+            shift = written_interval(n)
+            binding = binding_at(p, explicit) if degrees else None
+            colours = pitch_colours(degrees, binding, shift)
+            raw = binding and binding["pitch"]["mode"] in ("raw", "variant")
+            flow_cell = show_flows and base.op == "call" and base.args[0] == "flow"
+            has_flow = has_flow or flow_cell
+            if len(colours) == len(degrees) == 1 and binding["pitch"]["mode"] == "midi":
+                degree = degrees[0] + shift
+                if degree.denominator == 1:
+                    label = f"{PITCH_NAMES[WHEEL.index(colours[0])]}{int(degree)//12-1}  {int(degree)}"
+            elif raw and len(degrees) == 1 and degrees[0] is not None:
+                label = binding["id"]
+                value = format(float(degrees[0]), ".6g")
+                detail = f"{detail} · {value}" if " hits" in detail or "Mask " in detail else value
+            if compact:
+                if n != EMPTY or p in flashes or p in lit_cells:
+                    fill = ("#18756c" if flow_cell else colours[0] if colours else "#454545")
+                    if p in flashes:
+                        fill = part_colour(flashes[p])
+                    if p in lit_cells:
+                        fill = part_colour(lit_cells[p][0])
+                    c.create_rectangle(left, t, max(left + 1, r), max(t + 1, b), fill=fill, outline="")
+                continue
+            if colours:
+                fill = colours[0]
+            elif flow_cell:
+                fill = "#18756c"
+            elif n == EMPTY:
+                fill = "#f4f7f8"
+            elif raw:
+                fill = "#b6d8dc"
+            elif base.op == "call" and base.args[0] in ("rest", "wait"):
+                fill = "#dce9ef"
+            else:
+                fill = "#c7d9ef"
+            if p in lit_cells:
+                fill = flow_fill(fill, *lit_cells[p])
+            foreground = ink(fill)
+            c.create_rectangle(left, t, r, b, fill=fill, outline="#d9e1e2")
+            if len(colours) > 1:
+                stripe = (w - 2) / len(colours)
+                for j, colour in enumerate(colours):
+                    c.create_rectangle(left + 1 + j * stripe, b - 4, left + 1 + (j + 1) * stripe,
+                                       b - 1, fill=colour, outline="", tags="pitch_colour")
+            if label:
+                top = t + (13 if p in occupied and h >= 32 else 1)
+                room = b - top - 4
+                two_lines = detail and room >= 26
+                size = max(10, min(19 if arrow else 16, int(room * .65)))
+                width = max(1, int(w - 8))
+                text, font = self.fit_label(label, width, size, "bold")
+                c.create_text((left + r) / 2, top + room / 2 - (6 if two_lines else 0),
+                              text=text, font=font, fill=foreground, tags="score_label")
+                if two_lines:
+                    text, font = self.fit_label(detail, width, 12, "normal")
+                    if text.endswith("…"):
+                        text, font = self.fit_label(detail.split(" · ")[0], width, 12, "normal")
+                    if not text.endswith("…"):
+                        c.create_text((left + r) / 2, top + room / 2 + 8,
+                                      text=text, font=font, fill=foreground, tags="score_detail")
+            if p in flashes:
+                c.create_rectangle(
+                    left + 3,
+                    t + 3,
+                    r - 3,
+                    b - 3,
+                    outline=part_colour(flashes[p]),
+                    width=2,
+                )
+        for i, p in trail[-64:]:
+            if show_flows and stacks.get(i):
+                continue
+            left, t, r, b = box(p)
+            c.create_line(left + 5, b - 6, r - 5, b - 6, fill=part_colour(i), width=2)
+        if show_flows:
+            grid = self.e.w, self.e.h
+            instruction = future.get(self.sel, self.e.grid.get(self.sel, EMPTY))
+            preview = preview_launch(instruction, self.sel,
+                                     self.e.frames[head.sequence] if head else None, grid)
+            draw_flows(c, box, grid, self.sel, preview, stacks, flow_trails, audible,
+                       focus)
+        if show_flows and (has_flow or lit_cells):
+            active = [self.e.heads[i].sequence for i, stack in stacks.items() if stack]
+            key = "◆  Entry     ━  Travelled path     ▶  Current cell"
+            if active:
+                key += "     ·     " + ", ".join(active)
+            self.flow_key.configure(text=key)
+            if not self.flow_key.winfo_manager():
+                self.flow_key.pack(side="bottom", fill="x", before=c)
+        elif self.flow_key.winfo_manager():
+            self.flow_key.pack_forget()
+        badge_offsets = {}
+        for i, hd in self.e.heads.items():
+            pos = positions.get(i, (hd.x, hd.y))
+            left, t, r, b = box(pos)
+            if h < 32 or w < 36:
+                c.create_line(left, t + 1, r, t + 1, fill=part_colour(i), width=2)
+                continue
+            badge = f"{i}{ARROWS[directions.get(i, hd.direction)]}"
+            badge_width = 7 * len(badge) + 6
+            left += badge_offsets.get(pos, 0)
+            if left + badge_width + 2 > r:
+                c.create_line(r - 3, t + 2, r - 3, t + 12, fill=part_colour(i), width=2)
+                continue
+            badge_offsets[pos] = badge_offsets.get(pos, 0) + badge_width + 1
+            c.create_rectangle(left + 2, t + 1, left + 2 + badge_width, t + 13,
+                               fill=part_colour(i), outline="", tags="playhead_badge")
+            c.create_text(left + 5, t + 7, font=("Menlo", -10, "bold"), text=badge,
+                          anchor="w", fill=ink(part_colour(i)))
+            if hd.error:
+                c.create_text(r - 5, t + 2, text="!", anchor="ne", fill="black")
+        for i, p in markers:
+            left, t, r, b = box(p)
+            c.create_oval(r - 12, b - 12, r - 6, b - 6, fill=part_colour(i), outline="")
+        rect = self.rect()
+        left, t, _, _ = box((rect.x, rect.y))
+        c.create_rectangle(
+            left + 1, t + 1, left + w * rect.w - 1, t + h * rect.h - 1, width=2, outline=SELECTION
+        )
+        if (
+            self.e.grid.get(self.sel, EMPTY) != self.displayed
+            and not self.input.edit_modified()
+        ):
+            self.refresh()
+        if head:
+            self.playhead_heading.configure(text=f"Playhead {head.id} · {head.sequence}")
+            self.head_name.configure(text=head.binding)
+            self.head_badge.configure(text=f"{head.id}{ARROWS[directions.get(head.id, head.direction)]}",
+                                      bg=part_colour(head.id), fg=ink(part_colour(head.id)))
+            last_change = next(
+                (
+                    (b, i)
+                    for b, i, k, data in reversed(traces)
+                    if k == "write" and self.sel in data and float(b) <= audible
+                ),
+                None,
+            )
+            change = (
+                ""
+                if last_change is None
+                else f"\nLast change at {last_change[0]} by "
+                + (
+                    "editor"
+                    if last_change[1] is None
+                    else "head " + str(last_change[1])
+                )
+            )
+            lines = [f"{head.status.capitalize()}   ·   {head.direction}"]
+            if stacks.get(head.id):
+                route = stacks[head.id][-1]
+                start = (f" {ARROWS[route.heading]} ({route.target.x}, {route.target.y})"
+                         if route.target else "")
+                lines.append(f"Flow{start} · until beat {route.end}\nReturn to ({route.cell.x}, {route.cell.y})")
+            if head.locals:
+                lines.extend(["", "Variables"])
+                lines.extend(f"{k} = {reprlib.repr(v)}" for k, v in head.locals.copy().items())
+            if head.error or change:
+                lines.extend(filter(None, [head.error, change.strip()]))
+            if self.e.edits:
+                lines.append(f"Pending edits   {len(self.e.edits)}")
+            if self.t.late:
+                lines.append(f"Late sends   {self.t.late}   ·   worst {self.t.max_lateness * 1000:.2f} ms")
+            if self.server and self.server.coarse_ramps:
+                lines.append(f"Ramps using 1/96-beat updates   {self.server.coarse_ramps}")
+            detail_text = "\n".join(lines)
+        else:
+            self.playhead_heading.configure(text="Playhead inspector")
+            self.head_name.configure(text="")
+            self.head_badge.configure(text="—", bg="#545c61")
+            detail_text = "No playheads"
+        if self.detail_text != detail_text:
+            self.detail_text = detail_text
+            scroll = self.details.yview()[0]
+            self.details.configure(state="normal")
+            self.details.delete("1.0", "end")
+            self.details.insert("1.0", detail_text)
+            self.details.configure(state="disabled")
+            self.details.yview_moveto(scroll)
+
+
+def launch(path, *, block_size=DEFAULT_BLOCK_SIZE):
+    root = tk.Tk()
+    Editor(root, path, block_size=block_size)
+    root.mainloop()

@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "grid": {
+    "width": 1,
+    "height": 1
+  },
+  "tempo": 120,
+  "tick": "1/4",
+  "defaultStep": "1/4",
+  "seed": 17,
+  "bindings": [
+    {
+      "id": "glass",
+      "synthDef": "boustroTone",
+      "file": "synthdefs/boustroTone.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "scaleDegree",
+        "control": "freq",
+        "rootHz": 261.625565,
+        "ratios": [
+          1,
+          1.122462,
+          1.259921,
+          1.33484,
+          1.498307,
+          1.681793,
+          1.887749
+        ],
+        "period": 2
+      },
+      "defaults": {
+        "amp": 0.12,
+        "hold": "1/4"
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "main",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "main",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(((t * 5) & (t >> 2)) % 14)"
+    }
+  ]
+}

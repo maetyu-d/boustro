@@ -1,0 +1,235 @@
+[
+  {
+    "id": "sh101Sub",
+    "synthDef": "boustroSH101Sub",
+    "file": "synthdefs/sh101/boustroSH101Sub.scsyndef",
+    "pitch": {
+      "mode": "midi",
+      "control": "freq"
+    },
+    "policy": "persistent",
+    "controls": {
+      "amp": {
+        "min": 0,
+        "max": 1
+      },
+      "pan": {
+        "min": -1,
+        "max": 1
+      },
+      "cutoff": {
+        "min": 40,
+        "max": 16000
+      },
+      "resonance": {
+        "min": 0,
+        "max": 1
+      },
+      "sweep": {
+        "min": 0,
+        "max": 6
+      },
+      "saw": {
+        "min": 0,
+        "max": 1
+      },
+      "pulse": {
+        "min": 0,
+        "max": 1
+      },
+      "sub": {
+        "min": 0,
+        "max": 1
+      },
+      "width": {
+        "min": 0.04,
+        "max": 0.96
+      },
+      "glide": {
+        "min": 0,
+        "max": 2
+      },
+      "strike": {
+        "min": 0,
+        "max": 1,
+        "control": "t_strike"
+      },
+      "decay": {
+        "min": 0.005,
+        "max": 5
+      }
+    },
+    "defaults": {
+      "amp": 0.17,
+      "pan": 0.0,
+      "cutoff": 380.0,
+      "resonance": 0.35,
+      "sweep": 2.8,
+      "saw": 0.55,
+      "pulse": 0.22,
+      "sub": 0.8,
+      "width": 0.41,
+      "glide": 0.0,
+      "strike": 1.0,
+      "decay": 0.17
+    },
+    "durationControl": "length",
+    "stop": {
+      "control": "gate",
+      "value": 0
+    }
+  },
+  {
+    "id": "sh101PWM",
+    "synthDef": "boustroSH101PWM",
+    "file": "synthdefs/sh101/boustroSH101PWM.scsyndef",
+    "pitch": {
+      "mode": "midi",
+      "control": "freq"
+    },
+    "policy": "gated",
+    "controls": {
+      "amp": {
+        "min": 0,
+        "max": 1
+      },
+      "pan": {
+        "min": -1,
+        "max": 1
+      },
+      "cutoff": {
+        "min": 40,
+        "max": 16000
+      },
+      "resonance": {
+        "min": 0,
+        "max": 1
+      },
+      "sweep": {
+        "min": 0,
+        "max": 6
+      },
+      "width": {
+        "min": 0.04,
+        "max": 0.96
+      },
+      "pwm": {
+        "min": 0,
+        "max": 0.45
+      },
+      "rate": {
+        "min": 0.1,
+        "max": 30
+      },
+      "sub": {
+        "min": 0,
+        "max": 1
+      },
+      "attack": {
+        "min": 0.001,
+        "max": 4
+      },
+      "decay": {
+        "min": 0.005,
+        "max": 5
+      },
+      "sustain": {
+        "min": 0,
+        "max": 1
+      },
+      "release": {
+        "min": 0.005,
+        "max": 5
+      }
+    },
+    "defaults": {
+      "amp": 0.16,
+      "pan": 0.0,
+      "cutoff": 1050.0,
+      "resonance": 0.28,
+      "sweep": 1.7,
+      "width": 0.36,
+      "pwm": 0.19,
+      "rate": 1.2,
+      "sub": 0.12,
+      "attack": 0.025,
+      "decay": 0.32,
+      "sustain": 0.66,
+      "release": 0.18
+    },
+    "gate": {
+      "control": "gate",
+      "start": 1,
+      "release": 0
+    }
+  },
+  {
+    "id": "sh101Pluck",
+    "synthDef": "boustroSH101Pluck",
+    "file": "synthdefs/sh101/boustroSH101Pluck.scsyndef",
+    "pitch": {
+      "mode": "midi",
+      "control": "freq"
+    },
+    "policy": "gated",
+    "controls": {
+      "amp": {
+        "min": 0,
+        "max": 1
+      },
+      "pan": {
+        "min": -1,
+        "max": 1
+      },
+      "cutoff": {
+        "min": 40,
+        "max": 16000
+      },
+      "resonance": {
+        "min": 0,
+        "max": 1
+      },
+      "sweep": {
+        "min": 0,
+        "max": 6
+      },
+      "noise": {
+        "min": 0,
+        "max": 1
+      },
+      "width": {
+        "min": 0.04,
+        "max": 0.96
+      },
+      "envPWM": {
+        "min": 0,
+        "max": 0.6
+      },
+      "decay": {
+        "min": 0.005,
+        "max": 5
+      },
+      "release": {
+        "min": 0.005,
+        "max": 5
+      }
+    },
+    "defaults": {
+      "amp": 0.17,
+      "pan": 0.0,
+      "cutoff": 430.0,
+      "resonance": 0.66,
+      "sweep": 3.6,
+      "noise": 0.09,
+      "width": 0.23,
+      "envPWM": 0.19,
+      "decay": 0.13,
+      "release": 0.07
+    },
+    "gate": {
+      "control": "gate",
+      "start": 1,
+      "release": 0
+    }
+  }
+]

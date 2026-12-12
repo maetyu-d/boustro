@@ -1,0 +1,18 @@
+boustro macOS runtime components
+
+CPython 3.12 — Python Software Foundation. See Python.txt.
+https://github.com/python/cpython
+
+Tcl and Tk 9.0 — Tcl Core Team and contributors.
+https://github.com/tcltk/tcl
+https://github.com/tcltk/tk
+
+SuperCollider 3.14.1 scsynth and standard server plug-ins — GPL.
+https://github.com/supercollider/supercollider/tree/Version-3.14.1
+
+libsndfile from the SuperCollider distribution — LGPL.
+https://github.com/libsndfile/libsndfile
+
+Galdr DSP and factory patches — Copyright (C) 2026 Andrea De Murtas, GPL-3.0-or-later.
+Port sources and license accompany the compiled bank in Resources/examples/synthdefs/collections/galdr.
+https://github.com/andreademurtas/galdr/tree/dd24d989a52acfbf53bfd55cca90e4590eebe29c

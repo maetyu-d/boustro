@@ -1,0 +1,383 @@
+"""Versioned JSON state. Only explicitly listed value types can be reconstructed."""
+
+import copy
+import json
+import os
+import tempfile
+import shutil
+from collections import deque
+from dataclasses import fields
+from pathlib import Path
+from random import Random
+from .core import (
+    Engine,
+    F,
+    Node,
+    Rect,
+    Cell,
+    DIR,
+    MAX_FLOW_DEPTH,
+    MAX_CURVE_SEGMENTS,
+    TimedRoute,
+    ControlRamp,
+    ramp_control,
+    ramp_level,
+    Symbol,
+    Material,
+    Event,
+    TransposedEvent,
+    Head,
+    require,
+    source,
+)
+
+classes = {c.__name__: c for c in (Rect, Cell, TimedRoute, ControlRamp, Material, Event, TransposedEvent, Head)}
+
+
+def pack(v):
+    if isinstance(v, Symbol):
+        return ["symbol", str(v)]
+    if isinstance(v, F):
+        return ["fraction", str(v)]
+    if isinstance(v, Node):
+        return ["ast", v.op, pack(v.args)]
+    if isinstance(v, Random):
+        return ["rng", pack(v.getstate())]
+    if type(v).__name__ in classes:
+        return [type(v).__name__, {f.name: pack(getattr(v, f.name)) for f in fields(v)}]
+    if isinstance(v, tuple):
+        return ["tuple", [pack(x) for x in v]]
+    if isinstance(v, list):
+        return ["list", [pack(x) for x in v]]
+    if isinstance(v, dict):
+        return ["map", [[pack(k), pack(x)] for k, x in v.items()]]
+    return v
+
+
+def unpack(v):
+    if not isinstance(v, list):
+        return v
+    tag, d = v[:2]
+    if tag == "symbol":
+        return Symbol(d)
+    if tag == "fraction":
+        return F(d)
+    if tag == "ast":
+        return Node(d, unpack(v[2]))
+    if tag == "rng":
+        rng = Random()
+        rng.setstate(unpack(d))
+        return rng
+    if tag == "tuple":
+        return tuple(map(unpack, d))
+    if tag == "list":
+        return list(map(unpack, d))
+    if tag == "map":
+        return {unpack(k): unpack(x) for k, x in d}
+    return classes[tag](**{k: unpack(x) for k, x in d.items()})
+
+
+def write(path, data):
+    p = Path(path)
+    with tempfile.NamedTemporaryFile(
+        "w", encoding="utf8", dir=p.parent, delete=False
+    ) as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(f.name, p)
+
+
+def authored(e):
+    return dict(
+        e.project,
+        cells=[
+            dict(x=x, y=y, source=source(n))
+            for (x, y), n in e.grid.items()
+            if n.op != "empty"
+        ],
+        sequences=[
+            dict(id=k, x=r.x, y=r.y, width=r.w, height=r.h) for k, r in e.frames.items()
+        ],
+    )
+
+
+def snapshot(e):
+    keys = "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split()
+    state = {k: pack(getattr(e, k)) for k in keys}
+    state["ramps"] = pack(e.ramps)
+    state["song_index"] = e.song_index
+    state["next_head_id"] = e.next_head_id
+    state["history"] = pack(list(e.history))
+    state["locals"] = pack({i: (h.locals, h.defaults) for i, h in e.heads.items()})
+    return {"snapshotVersion": 1, "project": e.project, "state": state}
+
+
+def load(path):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, "duplicate JSON field " + key)
+            result[key] = value
+        return result
+
+    data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=unique)
+    if "snapshotVersion" not in data:
+        return Engine(data)
+    require(data["snapshotVersion"] == 1, "unknown snapshot version")
+    e = Engine(data["project"])
+    s = data["state"]
+    for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
+        setattr(e, k, unpack(s[k]))
+    if "ramps" in s:
+        e.ramps = unpack(s["ramps"])
+        require(isinstance(e.ramps, dict), "invalid saved ramps")
+        for (head, binding, control), r in e.ramps.items():
+            require(head in e.heads and binding in e.bindings and isinstance(r, ControlRamp)
+                    and all(type(v) is F for v in (r.start, r.end, r.due))
+                    and 0 <= r.start <= e.now <= r.due <= r.end and r.start < r.due,
+                    "invalid saved ramp timing or owner")
+            spec = ramp_control(e.bindings[binding], control)
+            ramp_level(spec, r.initial)
+            ramp_level(spec, r.target)
+    e.next_head_id = max(e.next_head_id, s.get("next_head_id", e.next_head_id))
+    e.song_index = s.get("song_index", 0)
+    require(
+        type(e.song_index) is int
+        and 0 <= e.song_index <= (len(e.song.starts) if e.song else 0),
+        "Invalid saved song position",
+    )
+    e.history = deque(unpack(s["history"]))
+    for i, (loc, defaults) in unpack(s["locals"]).items():
+        e.heads[i].locals = loc
+        e.heads[i].defaults = defaults
+    for pos, instr in e.grid.items():
+        e.pos(*pos)
+        require(isinstance(instr, Node), "invalid saved cell")
+    for h in e.heads.values():
+        e.pos(h.x, h.y)
+        require(type(h.step_index) is int and h.step_index >= 0, "invalid saved rhythm step")
+        require(isinstance(h.flow_returns, list) and len(h.flow_returns) <= MAX_FLOW_DEPTH, "invalid saved flow stack")
+        outer_end = None
+        for route in h.flow_returns:
+            require(isinstance(route, TimedRoute) and isinstance(route.cell, Cell)
+                    and isinstance(route.direction, str) and route.direction in DIR
+                    and type(route.start) is F and type(route.end) is F
+                    and 0 <= route.start <= e.now and route.start < route.end
+                    and (outer_end is None or route.end <= outer_end), "invalid saved flow return")
+            knots = route.knots
+            require(type(knots) is tuple and (not knots or (
+                2 <= len(knots) <= MAX_CURVE_SEGMENTS + 1 and knots[0] == 0 and knots[-1] == 1
+                and all(type(t) is F for t in knots)
+                and all(a < b for a, b in zip(knots, knots[1:]))
+            )), "invalid saved flow curve")
+            require((route.target is None and route.heading is None) or
+                    (isinstance(route.target, Cell) and route.heading in DIR),
+                    "invalid saved flow launch")
+            require(type(route.semitones) is F, "invalid saved flow transposition")
+            require(type(route.resume_step) is int and route.resume_step >= 0, "invalid saved flow step")
+            for point in (route.target, route.caller):
+                # A historical launch can be outside a subsequently resized world.
+                require(point is None or isinstance(point, Cell) and
+                        all(type(n) is int and 0 <= n < 1_000_000 for n in (point.x, point.y)),
+                        "invalid saved flow address")
+            e.pos(route.cell.x, route.cell.y)
+            outer_end = route.end
+        require(
+            h.sequence in e.frames
+            and h.binding in e.bindings
+            and h.status in ("running", "paused", "stopped"),
+            "invalid saved playhead",
+        )
+    for item in e.queue:
+        require(len(item) in (3, 4), "invalid saved onset")
+        due, _, event = item[:3]
+        if len(item) == 4:
+            origin = item[3]
+            require(isinstance(origin, tuple) and len(origin) == 2 and
+                    all(type(n) is int and 0 <= n < 1_000_000 for n in origin),
+                    "invalid saved onset address")
+        require(due >= e.now, "queued onset precedes frontier")
+        e.validate_event(event)
+    return e
+
+
+def restart(e):
+    fresh = Engine(authored(e))
+    fresh.project["cells"] = copy.deepcopy(e.project["cells"])
+    return fresh
+
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+DEMOS = (
+    ("First Steps · Notes and rests", "first-steps.json"),
+    ("Afterglow · Chords and holds", "overlap.json"),
+    ("Drum Duet · Playheads and ratchets", "drum-duet.json"),
+    ("Writing in Circles · A self-editing grid", "melody.json"),
+    ("Acid Circuit · Accents and slides", "acid-techno.json"),
+    ("Acid Song · Arranging sections", "acid-song.json"),
+    ("Copper Return · Phrase Answers", "copper-return-phrase-answers.json"),
+    ("Switchback · Four-direction routing", "switchback.json"),
+    ("Copper Return · Live capture and variation", "copper-return.json"),
+    ("Shear Register · Evolving polyrhythms", "shear-register.json"),
+)
+
+
+SHOWCASES = (
+    ("Timed Flows", "timed-flows.json"),
+    ("Compass Rose · Four-way flows", "compass-rose.json"),
+    ("Borrowed Seconds · Variable-speed flow", "borrowed-seconds.json"),
+    ("Bell Siphon", "bell-siphon.json"),
+    ("False Landing", "false-landing.json"),
+    ("The Sticking Point", "the-sticking-point.json"),
+    ("Black Tie Optional", "black-tie-optional.json"),
+    ("Soundings Under Glass", "soundings-under-glass.json"),
+    ("Cover Charge", "cover-charge.json"),
+)
+
+
+def new_project():
+    instrument = load(EXAMPLES / DEMOS[0][1]).project["bindings"][0]
+    return Engine(
+        {
+            "version": 1,
+            "grid": {"width": 8, "height": 4},
+            "bindings": [instrument],
+            "cells": [{"x": 0, "y": 0, "source": "note(0)"}],
+        }
+    )
+
+
+def authored_for_save(engine):
+    """Include scheduled author edits without advancing the running performance."""
+    if not engine.edits:
+        return engine.project
+    result = Engine(engine.project)
+    for entry in sorted(engine.edits):
+        result.apply_editor(*entry[2:])
+    return result.project
+
+
+def engine_at_section(engine, index):
+    """Rebuild the performance up to, but not including, this occurrence's downbeat."""
+    require(engine.song and 0 <= index < len(engine.song.names), "Select a song section first")
+    fresh = Engine(authored_for_save(engine))
+    target = fresh.song.starts[index]
+    while fresh.next_due() < target:
+        fresh.advance()
+    # The boundary remains due, even if the last grid event was much earlier.
+    fresh.now = target
+    return fresh
+
+
+def captured_project(engine, phrase):
+    """Build a looping authored score from exact lane onsets and resolved controls."""
+    from .syntax import ident
+
+    duration = phrase.span * phrase.w
+    cells, heads, used = [], [], set()
+    width = 1
+    for y, row in enumerate(phrase.rows):
+        instructions = []
+        beat = F(0)
+        for column, bundle in enumerate(row):
+            for offset, event in bundle:
+                onset = column * phrase.span + offset
+                if onset > beat:
+                    instructions.append(f"wait({onset - beat})")
+                beat = onset
+                used.add(event.binding)
+                args = [
+                    str(event.degree),
+                    f"instrument: {json.dumps(event.binding)}",
+                    f"hold: {event.hold}",
+                ]
+                if event.controls:
+                    require(
+                        all(ident.fullmatch(k) for k, _ in event.controls),
+                        "A captured control name cannot be represented in boustro source",
+                    )
+                    controls = ", ".join(f"{k}: {v}" for k, v in event.controls)
+                    args.append(f"params: ({controls})")
+                instruction = "emit(" + ", ".join(args) + ")"
+                if event.semitones:
+                    instruction = f"transpose({event.semitones}, {{ {instruction} }})"
+                instructions.append(instruction)
+        instructions.append(f"wait({duration - beat})")
+        width = max(width, len(instructions))
+        cells.extend(dict(x=x, y=y, source=src) for x, src in enumerate(instructions))
+        heads.append(dict(id=y, sequence="main", x=0, y=y, direction="right"))
+    bindings = [
+        b for b in engine.project["bindings"] if b["id"] in used
+    ] or engine.project["bindings"][:1]
+    for head in heads:
+        head["instrument"] = bindings[0]["id"]
+    project = dict(
+        version=1,
+        grid=dict(width=width, height=len(heads)),
+        cells=cells,
+        playheads=heads,
+        bindings=bindings,
+        tempo=str(engine.tempo),
+        tick=str(engine.tick),
+        workLimit=engine.limit,
+    )
+    playback = Engine(project)
+    while playback.next_due() is not None and playback.next_due() <= duration:
+        playback.advance()
+        for head in playback.heads.values():
+            require(not head.error, head.error)
+    return playback.project
+
+
+def save_project_folder(folder, project, source_dir):
+    """Publish a complete new project folder only after all assets have copied."""
+    folder = Path(folder)
+    if folder.exists():
+        raise FileExistsError(
+            f"Choose a new folder name. {folder.name} already exists."
+        )
+    document = copy.deepcopy(project)
+    with tempfile.TemporaryDirectory(dir=folder.parent) as staging:
+        root = Path(staging) / "project"
+        assets = root / "synthdefs"
+        assets.mkdir(parents=True)
+        copies = {}
+        names = set()
+        for binding in document["bindings"]:
+            original = (Path(source_dir) / binding["file"]).resolve(strict=True)
+            if original not in copies:
+                name = original.name
+                index = 1
+                while name.casefold() in names:
+                    index += 1
+                    name = f"{original.stem}-{index}{original.suffix}"
+                shutil.copyfile(original, assets / name)
+                names.add(name.casefold())
+                copies[original] = "synthdefs/" + name
+            binding["file"] = copies[original]
+        write(root / "project.json", document)
+        root.rename(folder)
+    return document
+
+
+def store_instrument(path, folder):
+    """Keep a newly imported asset portable in an already-saved project."""
+    directory = folder / "synthdefs"
+    directory.mkdir(exist_ok=True)
+    data = path.read_bytes()
+    index = 1
+    while True:
+        target = directory / (
+            path.name if index == 1 else f"{path.stem}-{index}{path.suffix}"
+        )
+        try:
+            with target.open("xb") as f:
+                f.write(data)
+            break
+        except FileExistsError:
+            if target.read_bytes() == data:
+                break
+            index += 1
+    return target.relative_to(folder).as_posix()

@@ -1,0 +1,643 @@
+{
+  "version": 1,
+  "tempo": 126,
+  "grid": {
+    "width": 8,
+    "height": 4
+  },
+  "bindings": [
+    {
+      "id": "slide303",
+      "synthDef": "boustroSlide303",
+      "file": "synthdefs/acid/boustroSlide303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0.04
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "hotrod309",
+      "synthDef": "boustroHotrod309",
+      "file": "synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.09
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "attack": {
+          "min": 0.001,
+          "max": 8
+        },
+        "release": {
+          "min": 0.005,
+          "max": 12
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "acidGate",
+      "synthDef": "acidOto3091",
+      "file": "synthdefs/acid/acidOto3091.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.06,
+        "filterRange": 3,
+        "rel": 0.08
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "filterRange": {
+          "min": 0,
+          "max": 6
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.95
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "acidPerc",
+      "synthDef": "acidOto3092",
+      "file": "synthdefs/acid/acidOto3092.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.08,
+        "filterRange": 4,
+        "rel": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "filterRange": {
+          "min": 0,
+          "max": 6
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.95
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "clap309",
+      "synthDef": "clapOto309",
+      "file": "synthdefs/acid/clapOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "pan"
+      },
+      "defaults": {
+        "amp": 0.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "kick808",
+      "synthDef": "kick808",
+      "file": "synthdefs/acid/kick808.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq2"
+      },
+      "defaults": {
+        "amp": 0.22
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "freq1": {
+          "min": 60,
+          "max": 1200
+        },
+        "ringTime": {
+          "min": 0.05,
+          "max": 10
+        },
+        "rel": {
+          "min": 0.035,
+          "max": 3
+        },
+        "dist": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "cymbal808",
+      "synthDef": "cymbal808",
+      "file": "synthdefs/acid/cymbal808.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "freqMultiplier"
+      },
+      "defaults": {
+        "amp": 0.12
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "dec": {
+          "min": 0.01,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 2
+        },
+        "reverb": {
+          "min": 0,
+          "max": 1
+        },
+        "damp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "sosTom",
+      "synthDef": "sosTom",
+      "file": "synthdefs/acid/sosTom.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "drumRel": {
+          "min": 0.02,
+          "max": 2
+        },
+        "stickRel": {
+          "min": 0.001,
+          "max": 0.15
+        },
+        "timbreIndex": {
+          "min": 0,
+          "max": 5
+        },
+        "drumModeAmp": {
+          "min": 0,
+          "max": 0.7
+        }
+      }
+    },
+    {
+      "id": "fmBass",
+      "synthDef": "fmBass",
+      "file": "synthdefs/acid/fmBass.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.08,
+        "rel": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 3
+        },
+        "modIndex": {
+          "min": 0,
+          "max": 1200
+        },
+        "modRatio": {
+          "min": 0.25,
+          "max": 8
+        },
+        "modFB": {
+          "min": 0,
+          "max": 1.5
+        },
+        "subAmp": {
+          "min": 0,
+          "max": 1
+        }
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "coil",
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 1
+    },
+    {
+      "id": "pulse",
+      "x": 0,
+      "y": 1,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "rim",
+      "x": 0,
+      "y": 2,
+      "width": 2,
+      "height": 1
+    },
+    {
+      "id": "foil",
+      "x": 0,
+      "y": 3,
+      "width": 2,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "sequence": "coil",
+      "instrument": "accent303"
+    },
+    {
+      "id": 1,
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "sequence": "pulse",
+      "instrument": "kick309"
+    },
+    {
+      "id": 2,
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "sequence": "rim",
+      "instrument": "snare309"
+    },
+    {
+      "id": 3,
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "sequence": "foil",
+      "instrument": "hat"
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(36, step:1/2)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(36, step:1/2, accent:0.8)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(43, step:1/2, hit:0, slide:0.18, accent:1)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "note(36, step:1/2, hit:0, slide:0.18)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(36, step:1/2)"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "note(39, step:1/2)"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "note(48, step:1/2, hit:0, slide:0.18, accent:1)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "note(36, step:1/2, open:0)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "note(1.5, step:1)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "note(49, step:1, amp:0.10)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "note(7100, step:1/2, rel:0.05, amp:0.065)"
+    }
+  ]
+}
