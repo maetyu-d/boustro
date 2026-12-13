@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from scripts.build_macos import copy_examples
+from boustro.effects import STOCK_RETURNS, stock_return
 from boustro.core import Engine
 from boustro.files import DEMOS, EXAMPLES, SHOWCASES, load, new_project
 from boustro.instruments import binding_ramps, binding_timing, standard_banks
@@ -30,7 +31,7 @@ class StandardVoiceTests(unittest.TestCase):
                     files.add(path)
             bell = root / "synthdefs/collections/galdr/bell-siphon"
             performance_graphs = {bell / f"galdrBell{voice}.scsyndef" for voice in ("Organ", "Choir")}
-            self.assertEqual(files | performance_graphs, set(root.rglob("*.scsyndef")))
+            self.assertEqual(files | performance_graphs | {root / stock_return(k)["file"] for k in STOCK_RETURNS}, set(root.rglob("*.scsyndef")))
             projects = {root / name for _, name in DEMOS}
             projects.update(root / "showcases" / name for _, name in SHOWCASES)
             for path in projects:

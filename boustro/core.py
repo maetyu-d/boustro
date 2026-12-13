@@ -208,15 +208,48 @@ class TransposedEvent(Event):
 
 
 @dataclass
-class ControlRamp:
+class LinearRamp:
     start: F
     end: F
     initial: F
     target: F
-    due: F
 
     def value(self, beat):
         return self.initial + (self.target - self.initial) * (beat - self.start) / (self.end - self.start)
+
+
+@dataclass
+class PartGain(LinearRamp):
+    head: int
+
+    def at(self, beat):
+        return self.target if beat >= self.end else self.value(max(self.start, beat))
+
+
+@dataclass
+class EffectSend(PartGain):
+    effect: str
+
+
+@dataclass
+class EffectControl:
+    beat: F
+    effect: str
+    values: dict
+
+
+@dataclass
+class ControlRamp(LinearRamp):
+    due: F
+
+
+@dataclass
+class CounterRamp(LinearRamp):
+    stepped: bool
+
+    def reading(self, beat):
+        value = self.value(min(beat, self.end))
+        return F(value // 1) if self.stepped else value
 
 
 @dataclass(frozen=True)
@@ -252,6 +285,16 @@ def ramp_level(spec, value):
     return value
 
 
+RESET_CLOCKS = {"beat", "t", "sectionBeat", "sectionProgress", "flowStep", "flowProgress"}
+
+
+@dataclass
+class CounterReset:
+    every: F
+    chance: F
+    due: F
+
+
 @dataclass
 class Head:
     id: int
@@ -269,6 +312,27 @@ class Head:
     flow_returns: list[TimedRoute] = field(default_factory=list)
     # Next timed instruction in the current flow, or in the main part.
     step_index: int = 0
+    counter_resets: dict = field(default_factory=dict)
+    counter_origins: dict = field(default_factory=dict)
+
+    counter_ramps: dict = field(default_factory=dict)
+    counter_bases: dict = field(default_factory=dict)
+    gain: "PartGain | None" = None
+    sends: dict = field(default_factory=dict)
+
+    def counter_key(self, name):
+        return (name, len(self.flow_returns)) if name in flow_clocks else name
+
+    def discard_flow_counters(self, depth):
+        self.counter_origins.pop(depth, None)
+        self.counter_bases.pop(depth, None)
+        for name in flow_clocks:
+            self.counter_ramps.pop((name, depth), None)
+
+    def clear_flows(self):
+        for depth in range(1, len(self.flow_returns) + 1):
+            self.discard_flow_counters(depth)
+        self.flow_returns.clear()
 
 
 def grid_dimensions(width, height):
@@ -310,7 +374,7 @@ class Engine:
         require(
             not set(project)
             - set(
-                "version grid tempo tick defaultStep seed bindings sequences regions playheads cells retention workLimit song".split()
+                "version grid tempo tick defaultStep seed bindings effects sequences regions playheads cells retention workLimit song".split()
             ),
             "unknown project field",
         )
@@ -320,6 +384,9 @@ class Engine:
         self.tick = positive(F(str(project.get("tick", "1/4"))))
         self.tempo = positive(F(str(project.get("tempo", 120))))
         self.retention = positive(F(str(project.get("retention", 64))))
+        from .effects import effect_bindings
+        self.effects = effect_bindings(project.get("effects", []))
+        self.effect_values = {}
         self.bindings = {}
         require(project["bindings"], "project needs an instrument binding")
         project.setdefault(
@@ -531,7 +598,7 @@ class Engine:
 
     def check_authored_instruction(self, instr):
         base = base_instruction(instr)
-        if base.op == "call" and base.args[0] in ("note", "emit", "set", "use", "ramp"):
+        if base.op == "call" and base.args[0] in ("note", "emit", "set", "use", "ramp", "send", "fx"):
             # A shared cell may execute under any configured binding.
             failures = []
             for b in self.bindings:
@@ -800,7 +867,7 @@ class Engine:
         for head in self.heads.values():
             if head.flow_returns:
                 head.step_index = head.flow_returns[0].resume_step
-            head.flow_returns.clear()
+            head.clear_flows()
         if self.song:
             self.song_index = len(self.song.starts)
 
@@ -813,13 +880,20 @@ class Engine:
             self.clear_head_playback(i)
         for declaration in self.project["playheads"]:
             i = declaration["id"]
+            for clock in ("sectionBeat", "sectionProgress"):
+                self.heads[i].counter_ramps.pop(clock, None)
+                self.heads[i].counter_bases.pop(clock, None)
             if i not in current:
                 self.heads[i].status = "stopped"
                 if self.heads[i].flow_returns:
                     self.trace.append((self.now, i, "flow", tuple(self.heads[i].flow_returns)))
-                self.heads[i].flow_returns.clear()
+                self.heads[i].clear_flows()
             elif i not in previous:
+                sends = self.heads[i].sends
+                gain = self.heads[i].gain
                 self.heads[i] = self._make_head(declaration)
+                self.heads[i].gain = gain
+                self.heads[i].sends = sends
             if i in current:
                 scene = self.song.names[self.song_index - 1]
                 instruction = self.song.instruction(self.song_index - 1, i)
@@ -828,9 +902,11 @@ class Engine:
                     self.work = 0
                     rng = head.rng.getstate()
                     try:
-                        route = self.eval(instruction, head)
-                        if isinstance(route, TimedRoute):
-                            self.enter_flow(head, route, section_entry=True)
+                        actions = instruction.args if instruction.op == "entry_list" else (instruction,)
+                        for action in actions:
+                            route = self.eval(action, head)
+                            if isinstance(route, TimedRoute):
+                                self.enter_flow(head, route, section_entry=True)
                     except (ValueError, KeyError, ArithmeticError, TypeError, IndexError, RecursionError) as exc:
                         head.rng.setstate(rng)
                         head.status = "paused"
@@ -839,6 +915,10 @@ class Engine:
     def next_due(self):
         return min(
             [h.due for h in self.heads.values() if h.status == "running"]
+            + [max(self.now, rule.due) for h in self.heads.values() if h.status == "running"
+               for rule in h.counter_resets.values()]
+            + [max(self.now, ramp.end) for h in self.heads.values() if h.status == "running"
+               for ramp in h.counter_ramps.values()]
             + [r.due for r in self.ramps.values()]
             + [q[0] for q in self.queue[:1] + self.edits[:1]]
             + (
@@ -865,9 +945,19 @@ class Engine:
         for h in self.heads.values():
             while h.status == "running" and h.flow_returns and h.flow_returns[-1].end <= now:
                 self.trace.append((now, h.id, "flow", tuple(h.flow_returns)))
+                h.discard_flow_counters(len(h.flow_returns))
                 resume = h.flow_returns.pop()
                 h.x, h.y, h.direction = resume.cell.x, resume.cell.y, resume.direction
                 h.step_index = resume.resume_step
+        # Reset before same-beat section entry code and grid instructions.
+        for h in self.heads.values():
+            if h.status == "running":
+                if h.counter_ramps:
+                    self.advance_counter_ramps(h)
+                for target, rule in h.counter_resets.items():
+                    if rule.due <= now:
+                        self.reset_counter(h, target, rule.chance)
+                        rule.due += (1 + (now - rule.due) // rule.every) * rule.every
         self.voices = {
             k: e
             for k, e in self.voices.items()
@@ -940,7 +1030,7 @@ class Engine:
                 resume_step = resume.resume_step
             else:
                 cell = Cell(h.x, h.y)
-            h.flow_returns.clear()
+            h.clear_flows()
             self.cancel_queued_onsets(h.id)
         else:
             require(len(h.flow_returns) < MAX_FLOW_DEPTH, "flow nesting limit reached")
@@ -1028,6 +1118,43 @@ class Engine:
         self.ramps[key] = ControlRamp(self.now, end, initial, target, min(self.now + RAMP_TICK, end))
         self.update_sounding(key, initial, self.ramps[key])
 
+    def advance_counter_ramps(self, h):
+        for key, ramp in list(h.counter_ramps.items()):
+            name = key[0] if isinstance(key, tuple) else key
+            if name not in RESET_CLOCKS:
+                h.locals[name] = ramp.reading(self.now)
+            if self.now < ramp.end:
+                continue
+            del h.counter_ramps[key]
+            if name == "flowStep":
+                depth = key[1]
+                if depth == len(h.flow_returns):
+                    h.step_index = int(ramp.target)
+                else:
+                    # A nested flow is holding this counter's return value.
+                    h.flow_returns[depth] = replace(h.flow_returns[depth], resume_step=int(ramp.target))
+            elif name in RESET_CLOCKS:
+                origin = key[1] if name == "flowProgress" else name
+                h.counter_origins[origin] = ramp.end
+                h.counter_bases[origin] = ramp.target
+
+    def reset_counter(self, h, target, chance):
+        if target in flow_clocks and not h.flow_returns:
+            return
+        if target in section_clocks and not self.song:
+            return
+        if chance == 0 or (chance < 1 and h.rng.randrange(chance.denominator) >= chance.numerator):
+            return
+        h.counter_ramps.pop(h.counter_key(target), None)
+        if target == "flowStep":
+            h.step_index = 0
+        elif target in RESET_CLOCKS:
+            key = len(h.flow_returns) if target == "flowProgress" else target
+            h.counter_origins[key] = self.now
+            h.counter_bases.pop(key, None)
+        else:
+            h.locals[target] = F(0)
+
     def eval(self, n, h, *, semitones=F(0), sounding=True):
         self.charge(1)
         op, a = n
@@ -1040,7 +1167,9 @@ class Engine:
         if op == "mask":
             pattern = rhythm_pattern(ev(a[0]))
             rotation = integer(ev(a[2])) if a[2] is not None else 0
-            enabled = pattern[(h.step_index - rotation) % len(pattern)]
+            ramp = h.counter_ramps.get(h.counter_key("flowStep"))
+            step = int(ramp.reading(self.now)) if ramp else h.step_index
+            enabled = pattern[(step - rotation) % len(pattern)]
             return self.eval(a[1], h, semitones=semitones, sounding=sounding and bool(enabled))
         if op == "empty":
             return
@@ -1055,16 +1184,21 @@ class Engine:
             return
         if op == "id":
             k = a[0]
+            if h.counter_ramps:
+                ramp = h.counter_ramps.get(h.counter_key(k))
+                if ramp:
+                    return num(ramp.reading(self.now))
             if k == "t":
-                return self.now // self.tick
+                return h.counter_bases.get(k, 0) + (self.now - h.counter_origins.get(k, 0)) // self.tick
             if k == "beat":
-                return self.now
+                return h.counter_bases.get(k, 0) + self.now - h.counter_origins.get(k, 0)
             if k in flow_clocks:
                 require(h.flow_returns, f"{k} requires an active flow")
                 if k == "flowStep":
                     return h.step_index
                 route = h.flow_returns[-1]
-                return num((self.now - route.start) / (route.end - route.start))
+                depth = len(h.flow_returns)
+                return num(h.counter_bases.get(depth, 0) + (self.now - h.counter_origins.get(depth, route.start)) / (route.end - route.start))
             if k in section_clocks:
                 require(self.song and 0 < self.song_index <= len(self.song.names),
                         f"{k} requires an active arrangement section")
@@ -1072,8 +1206,8 @@ class Engine:
                 if k == "sectionLength":
                     return num(end - start)
                 if k == "sectionBeat":
-                    return num(self.now - start)
-                return num((self.now - start) / (end - start))
+                    return num(h.counter_bases.get(k, 0) + self.now - max(start, h.counter_origins.get(k, 0)))
+                return num(h.counter_bases.get(k, 0) + (self.now - max(start, h.counter_origins.get(k, 0))) / (end - start))
             if k in h.locals:
                 return h.locals[k]
             if k in self.regions:
@@ -1084,7 +1218,10 @@ class Engine:
         if op == "assign":
             require(a[0] in h.locals or len(h.locals) < 128, "variable limit")
             value = ev(a[1])
+            if a[0] in h.counter_resets:
+                num(value)
             self.measure(value)
+            h.counter_ramps.pop(a[0], None)
             h.locals[a[0]] = value
             return
         if op == "array":
@@ -1259,6 +1396,39 @@ class Engine:
                     m.span,
                 )
             return m
+        if name in ("resetCounter", "cancelReset", "rampCounter"):
+            target = p["counter"]
+            require(isinstance(target, str) and (target in RESET_CLOCKS or target in h.locals),
+                    "expected a named counter or an initialized numeric local")
+            if name == "rampCounter":
+                initial = num(ev(node("id", target)))
+                goal = num(p["to"])
+                end = num(self.now + positive(p["beats"]))
+                stepped = boolean(p.get("stepped", False)) or target in ("t", "flowStep")
+                if stepped:
+                    integer(initial)
+                    integer(goal)
+                if target == "flowStep":
+                    require(goal >= 0, "flowStep target must be nonnegative")
+                h.counter_ramps[h.counter_key(target)] = CounterRamp(self.now, end, initial, goal, stepped)
+                return
+            if name == "cancelReset":
+                h.counter_resets.pop(target, None)
+                return
+            if target not in RESET_CLOCKS:
+                num(h.locals[target])
+            chance = num(p.get("chance", 1))
+            require(0 <= chance <= 1, "reset chance must be between 0 and 1")
+            if "every" in p:
+                every = num(positive(p["every"]))
+                previous = h.counter_resets.get(target)
+                if previous is None or previous.every != every:
+                    h.counter_resets[target] = CounterReset(every, chance, num(self.now + every))
+                else:
+                    previous.chance = chance
+            else:
+                self.reset_counter(h, target, chance)
+            return
         if name == "rand":
             n = integer(p["n"])
             require(n > 0, "invalid rand")
@@ -1282,6 +1452,34 @@ class Engine:
         if name == "use":
             require(p["instrument"] in self.bindings, "missing binding")
             h.binding = p["instrument"]
+            return
+        if name in ("send", "fx"):
+            effect = p.pop("effect")
+            require(isinstance(effect, str) and effect in self.effects, "unknown effect return")
+            if name == "send":
+                target = num(p["to"])
+                require(0 <= target <= 1, "send level must be between 0 and 1")
+                duration = positive(p["beats"]) if "beats" in p else F(0)
+                current = h.sends[effect].at(self.now) if effect in h.sends else F(0)
+                change = EffectSend(self.now, num(self.now + duration), current if duration else target,
+                                    target, h.id, effect)
+                h.sends[effect] = change
+            else:
+                from .effects import checked_values
+                values = checked_values(self.effects[effect], p)
+                self.effect_values.setdefault(effect, {}).update(values)
+                change = EffectControl(self.now, effect, values)
+            if self.include_controls:
+                self.batch.append(change)
+            return
+        if name == "gain":
+            target = num(p["to"])
+            require(-160 <= target <= 60, "gain must be between -160 and +60 dB")
+            duration = positive(p["beats"]) if "beats" in p else F(0)
+            current = h.gain.at(self.now) if h.gain else F(0)
+            h.gain = PartGain(self.now, num(self.now + duration), current if duration else target, target, h.id)
+            if self.include_controls:
+                self.batch.append(h.gain)
             return
         if name == "ramp":
             self.start_ramp(h, p)
@@ -1423,6 +1621,22 @@ class Engine:
         if n.op == "call":
             name, args = n.args
             fields = bind(name, args)
+            if name in ("send", "fx") and is_constant(fields["effect"]):
+                key = self.eval(fields["effect"], h)
+                require(isinstance(key, str) and key in self.effects, "unknown effect return")
+                if name == "fx":
+                    from .effects import checked_values
+                    params = {k: v for k, v in fields.items() if k != "effect"}
+                    require(params and params.keys() <= self.effects[key]["controls"].keys(),
+                            "expected declared effect controls")
+                    for alias, expr in params.items():
+                        if is_constant(expr):
+                            checked_values(self.effects[key], {alias: self.eval(expr, h)})
+            if name == "send":
+                if is_constant(fields["to"]):
+                    require(0 <= num(self.eval(fields["to"], h)) <= 1, "send level must be between 0 and 1")
+                if "beats" in fields and is_constant(fields["beats"]):
+                    positive(self.eval(fields["beats"], h))
             if name == "ramp":
                 spec = {}
                 if is_constant(fields["control"]):

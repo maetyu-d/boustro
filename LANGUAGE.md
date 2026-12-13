@@ -458,3 +458,89 @@ Deliver a repository with build/run instructions, syntax reference, executable e
 ## 13. Scope and decisions still open
 
 The confirmed architecture, syntax choices, all eight transformations and their seven mandatory safety/consistency rules, local coordinates, beat durations, completed-window capture and visual treatment must remain intact. Engineering defaults in this document fill gaps required for an implementable first version (grammar details, exact numeric/error rules, project JSON schema, budget sizes, editor commit ordering, host stack and fixture). They are proposals, not additional user decisions. Exact UI dimensions, font, palette, fade duration, RNG implementation and transport look-ahead may be tuned without changing musical semantics. Optional future features include playhead spawning/merging, collision interaction, a navigable history or performance mode, explicit lane-dependent routing and more elaborate live capture tools. Keep these out of the initial critical path. No full sclang compatibility or raw-audio synthesis is requested.
+
+### Counter resets
+
+`resetCounter(\name)` immediately sets the named playhead-local counter to zero. With `every: duration` it installs a recurring reset, with the first attempt one duration after the command runs. Durations are positive, exact beat quantities. With `chance: probability`, each attempt succeeds with that probability (0 through 1, default 1). Intermediate probabilities use the playhead’s seeded random generator. A grid cell or arrangement entry cell can issue either command.
+
+Periodic attempts happen before the grid instructions and section entry at that beat, including during long rests. Installing the same period again preserves phase and updates the probability. Changing the period starts a new cycle. `cancelReset(\name)` cancels future attempts and retains the current reading. A one-shot reset leaves an existing periodic rule in place.
+
+Targets can be initialised numeric locals or the clock readings `t`, `beat`, `flowStep`, `flowProgress`, `sectionBeat` and `sectionProgress`. Each target resets independently on the issuing playhead. Resetting `t` counts whole ticks since the reset. Resetting a progress reading counts elapsed beats since reset divided by the original flow or section length. Flow resets apply to the innermost active flow; resetting `flowStep` also restarts its rhythmic mask index. Outside their musical context flow and section resets have no effect. The transport beat, flow speed curve, deadlines and section length stay on the score timeline.
+
+Evolved snapshots preserve the next reset beat, clock origins and RNG state. A fresh playhead starts with no reset rules.
+
+### Counter ramps
+
+Initialize a numeric local named visits, then run this in a grid cell or arrangement entry:
+
+    rampCounter(\visits, to: 2 + rand(7), beats: 4)
+
+The command draws one target from 2 through 8 when it runs. Reads interpolate linearly from the current value to that target over four score beats. Locals hold the final value. Built-in clocks resume counting from the target. Fractional beat durations work too.
+
+Add stepped: true for an integer staircase between integer endpoints. Tick and flow-step counters always use this mode. A new ramp starts from the current reading. Assigning the local or successfully resetting the counter interrupts its ramp.
+
+### Part gain in decibels
+
+    gain(-6)
+    gain(to: 0, beats: 8)
+
+Use either instruction in a grid cell or an arrangement entry. Each playhead starts at 0 dB (unity). The first form sets its stereo output trim immediately. The second moves linearly in decibels from the current trim to the target over eight beats. A new fade takes over at the current level. Targets range from −160 to +60 dB, and fade durations must be positive.
+
+The trim applies after synthesis to the part's contribution to the main stereo output, including held notes, ratchets and release tails. It persists across instrument and section changes. Instrument amp, accent and drive retain their own values. External OSC receivers can implement the same trim using /boustro/part/gain (head, starting dB, target dB, duration in seconds).
+
+### Shared SuperCollider effects
+
+Use **Effects → Add Tempo Delay…** to create a named stereo return, or **Effects → Import Effect SynthDef…** to load your own compiled graph. Each name identifies an independent processor. You can use the same SynthDef for multiple returns, feed one return from many playheads, or feed several returns from one playhead. There is no fixed slot count. The available private stereo buses, server nodes, memory and CPU set the practical limit.
+
+For a dotted-eighth throw, name a delay return **dub**, then use these successive grid cells:
+
+    fx(\dub, time: 3/4, decay: 1.5)
+    send(\dub, 0.5)
+    note(36, hold: 1/8, step: 1/2)
+    send(\dub, 0)
+    note(43)
+
+Send levels are linear from 0 to 1, start at zero and follow part gain. Fade a feed over two beats with:
+
+    send(\dub, to: 0, beats: 2)
+
+An arrangement entry cell can apply several instructions in order on one beat, for example `strokes = 2; send(\smallHall, 0.26)`.
+
+Closing a send preserves the processor's existing tail. The fx command changes shared parameters immediately. Both commands also work in arrangement entry cells. Returns run in parallel and sum into the main stereo mix. Pause or All Sound Off clears the live DSP buffers. Resume restores control values and send envelopes. Allow enough release tail in the WAV export to capture the last repeats.
+
+The stock delay's **time** is in beats (up to four seconds of delay memory), and **decay** is the time in seconds for echoes to fall 60 dB. For custom effects, compile a persistent, fully wet stereo SynthDef that reads its input bus with In.ar and adds its signal to the output bus with Out.ar. The importer recognises inBus and outBus or asks for the actual control names. The graph's required UGens must be available to scsynth.
+
+An authored project's optional effects array holds records like this:
+
+    {"id":"dub", "synthDef":"boustroEcho", "file":"synthdefs/effects/boustroEcho.scsyndef",
+     "input":"inBus", "output":"outBus",
+     "controls":{"time":{"control":"delaySeconds","unit":"beats","min":0},
+                 "decay":{"control":"decaySeconds","min":0}},
+     "defaults":{"time":"3/4","decay":2}}
+
+Control aliases, ranges and defaults belong to each instance. A beats control is converted to seconds at the song tempo. Raw controls pass through in SynthDef units. Save As copies the compiled effect assets into the portable project.
+
+#### Included effect returns
+
+Choose **Effects → Add…** for the processor and give each instance its own score name. These aliases are the suggested names. The three mono processors average left and right at the input and pan their processed output. The dry part keeps its original stereo placement.
+
+| Suggested name | Processor | Score controls |
+|---|---|---|
+| body | Tuned Body, mono modal resonator | note (MIDI), structure, brightness, damping, pan, level |
+| tape | Tape Damage, mono tape chew and loss | depth, rate, variance, speed, pan, level |
+| metal | Metal Shift, mono frequency shifter | hz (signed frequency shift), pan, level |
+| room | Shared Room, stereo FreeVerb2 | room, damp, lowcut (Hz), predelay (seconds) |
+| crush | Parallel Drum Compressor, stereo-linked detector | threshold and makeup (dB), ratio, attack and release (seconds) |
+| smash | Break Smash, stereo-linked limiter into soft saturation | crush (input drive, dB), crunch (saturation drive, dB), attack and release (seconds), tone (post-distortion low-pass, Hz), trim (wet output, dB) |
+| spread | Pitch Spread, separate shifts per stereo channel | left and right (cents), dispersion (pitch ratio), timeDispersion (seconds) |
+| hall | Long Hall, stereo JPverb | decay (seconds), size, damp, diffusion, depth, rate (Hz), low/mid/high (decay multipliers), lowcut/highcut (crossover Hz) |
+| dub | Tempo Delay | time (beats), decay (seconds) |
+
+For a tuned response, put these commands in successive cells. Close the send on the next beat to let the body ring on its own.
+
+    fx(\body, note: 65, brightness: 0.7, pan: -0.2)
+    send(\body, 0.7)
+    note(53, step: 1, hits: 3)
+    send(\body, 0)
+
+Each Long Hall owns a reverb delay network. Multiple parts can feed the same hall to share both its space and processing cost. The private server allocates its delay storage before playback; its processor sleeps until the return is first addressed. Offline export runs the same SynthDef.

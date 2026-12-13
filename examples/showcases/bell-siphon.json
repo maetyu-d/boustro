@@ -1985,7 +1985,7 @@
         "6": "foot = 0.24",
         "8": "kit = [0.186,1,1]",
         "9": "hand = [0.066,1/48]",
-        "14": "veil = 0.082",
+        "14": "veil = 0.082; fx(\\concertHall, midDecay:2.7, bassDecay:3.1); send(\\concertHall, 0.13)",
         "16": "comp = [0.073,0]",
         "20": "depth = 0.237",
         "15": "chorus = [0.232,1,12]"
@@ -2031,7 +2031,7 @@
         "6": "foot = 0.24",
         "8": "kit = [0.186,1,0]",
         "9": "hand = [0.066,1/48]",
-        "14": "veil = 0.082",
+        "14": "veil = 0.082; send(\\concertHall, 0)",
         "17": "weight = 0.159",
         "18": "weight = 0.204",
         "15": "chorus = [0.241,1,12]"
@@ -2069,7 +2069,7 @@
       },
       "Silt": {
         "13": "pipes = [0.087,635,49,1,0]",
-        "14": "veil = 0.101"
+        "14": "veil = 0.101; fx(\\concertHall, midDecay:4.8, bassDecay:5.6); send(\\concertHall, to:0.33, beats:4)"
       }
     },
     "timeline": [
@@ -2164,5 +2164,58 @@
         "beats": 32
       }
     ]
-  }
+  },
+  "effects": [
+    {
+      "id": "concertHall",
+      "synthDef": "boustroDiffuseHall",
+      "file": "../synthdefs/effects/boustroDiffuseHall.scsyndef",
+      "controls": {
+        "midDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "bassDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "trebleRatio": {
+          "min": 0.05,
+          "max": 1
+        },
+        "lowFreq": {
+          "min": 50,
+          "max": 1000
+        },
+        "hiFreq": {
+          "min": 1500,
+          "max": 12000
+        },
+        "early": {
+          "min": 0,
+          "max": 0.95
+        },
+        "late": {
+          "min": 0,
+          "max": 0.95
+        },
+        "width": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 1
+        },
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "predelay": {
+          "min": 0,
+          "max": 0.2
+        }
+      }
+    }
+  ]
 }

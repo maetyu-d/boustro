@@ -20,6 +20,11 @@ from .core import (
     MAX_CURVE_SEGMENTS,
     TimedRoute,
     ControlRamp,
+    EffectSend,
+    PartGain,
+    CounterRamp,
+    CounterReset,
+    RESET_CLOCKS,
     ramp_control,
     ramp_level,
     Symbol,
@@ -31,7 +36,7 @@ from .core import (
     source,
 )
 
-classes = {c.__name__: c for c in (Rect, Cell, TimedRoute, ControlRamp, Material, Event, TransposedEvent, Head)}
+classes = {c.__name__: c for c in (Rect, Cell, TimedRoute, ControlRamp, EffectSend, PartGain, CounterRamp, CounterReset, Material, Event, TransposedEvent, Head)}
 
 
 def pack(v):
@@ -104,6 +109,7 @@ def authored(e):
 def snapshot(e):
     keys = "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split()
     state = {k: pack(getattr(e, k)) for k in keys}
+    state["effect_values"] = pack(e.effect_values)
     state["ramps"] = pack(e.ramps)
     state["song_index"] = e.song_index
     state["next_head_id"] = e.next_head_id
@@ -128,6 +134,10 @@ def load(path):
     s = data["state"]
     for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
         setattr(e, k, unpack(s[k]))
+    from .effects import checked_values
+    for effect, values in unpack(s.get("effect_values", {})).items():
+        require(effect in e.effects, "unknown saved effect")
+        e.effect_values[effect] = checked_values(e.effects[effect], values)
     if "ramps" in s:
         e.ramps = unpack(s["ramps"])
         require(isinstance(e.ramps, dict), "invalid saved ramps")
@@ -157,6 +167,42 @@ def load(path):
         e.pos(h.x, h.y)
         require(type(h.step_index) is int and h.step_index >= 0, "invalid saved rhythm step")
         require(isinstance(h.flow_returns, list) and len(h.flow_returns) <= MAX_FLOW_DEPTH, "invalid saved flow stack")
+        require(isinstance(h.counter_resets, dict) and isinstance(h.counter_origins, dict),
+                "invalid saved counter state")
+        for target, rule in h.counter_resets.items():
+            require(isinstance(target, str) and (target in RESET_CLOCKS or type(h.locals.get(target)) in (F, int))
+                    and isinstance(rule, CounterReset) and all(type(v) is F for v in (rule.every, rule.chance, rule.due))
+                    and rule.every > 0 and 0 <= rule.chance <= 1 and rule.due >= 0,
+                    "invalid saved counter reset")
+        for key, origin in h.counter_origins.items():
+            require((key in ("t","beat","sectionBeat","sectionProgress") or
+                     type(key) is int and 1 <= key <= len(h.flow_returns)) and type(origin) is F
+                    and 0 <= origin <= e.now, "invalid saved counter origin")
+        require(isinstance(h.counter_ramps, dict) and isinstance(h.counter_bases, dict),
+                "invalid saved counter ramps")
+        for key, ramp in h.counter_ramps.items():
+            scoped = (isinstance(key, tuple) and len(key) == 2 and key[0] in ("flowStep", "flowProgress")
+                      and type(key[1]) is int and 1 <= key[1] <= len(h.flow_returns))
+            named = isinstance(key, str) and (key in ("beat", "t", "sectionBeat", "sectionProgress")
+                                              or type(h.locals.get(key)) in (F, int))
+            require((scoped or named) and isinstance(ramp, CounterRamp)
+                    and all(type(v) is F for v in (ramp.start, ramp.end, ramp.initial, ramp.target))
+                    and 0 <= ramp.start <= e.now and ramp.start < ramp.end and type(ramp.stepped) is bool
+                    and (not ramp.stepped or ramp.initial.denominator == ramp.target.denominator == 1),
+                    "invalid saved counter ramp")
+        for key, base in h.counter_bases.items():
+            require(key in h.counter_origins and type(base) is F, "invalid saved counter base")
+        for effect, send in h.sends.items():
+            require(isinstance(send, EffectSend) and effect == send.effect and effect in e.effects
+                    and send.head == h.id and 0 <= send.start <= e.now and send.start <= send.end
+                    and 0 <= send.initial <= 1 and 0 <= send.target <= 1, "invalid saved send")
+        if h.gain is not None:
+            g = h.gain
+            require(isinstance(g, PartGain) and g.head == h.id
+                    and all(type(v) is F for v in (g.start, g.end, g.initial, g.target))
+                    and 0 <= g.start <= e.now and g.start <= g.end
+                    and -160 <= g.initial <= 60 and -160 <= g.target <= 60,
+                    "invalid saved part gain")
         outer_end = None
         for route in h.flow_returns:
             require(isinstance(route, TimedRoute) and isinstance(route.cell, Cell)
@@ -224,17 +270,28 @@ DEMOS = (
 )
 
 
-SHOWCASES = (
+FLOW_STUDIES = (
     ("Timed Flows", "timed-flows.json"),
     ("Compass Rose · Four-way flows", "compass-rose.json"),
     ("Borrowed Seconds · Variable-speed flow", "borrowed-seconds.json"),
-    ("Bell Siphon", "bell-siphon.json"),
-    ("False Landing", "false-landing.json"),
-    ("The Sticking Point", "the-sticking-point.json"),
-    ("Black Tie Optional", "black-tie-optional.json"),
-    ("Soundings Under Glass", "soundings-under-glass.json"),
-    ("Cover Charge", "cover-charge.json"),
 )
+
+EFFECT_STUDIES = (
+    ("First Reverb · Dry and wet", "first-reverb.json"),
+    ("Vacancy Light · Hall comparison", "vacancy-light-halls.json"),
+)
+
+FULL_PIECES = (
+    ("Bell Siphon", "bell-siphon.json"),
+    ("Black Tie Optional", "black-tie-optional.json"),
+    ("Cover Charge", "cover-charge.json"),
+    ("False Landing", "false-landing.json"),
+    ("Soundings Under Glass", "soundings-under-glass.json"),
+    ("The Sticking Point", "the-sticking-point.json"),
+    ("Vacancy Light · Seven effect returns", "vacancy-light.json"),
+)
+
+SHOWCASES = FLOW_STUDIES + EFFECT_STUDIES + FULL_PIECES
 
 
 def new_project():
@@ -345,7 +402,7 @@ def save_project_folder(folder, project, source_dir):
         assets.mkdir(parents=True)
         copies = {}
         names = set()
-        for binding in document["bindings"]:
+        for binding in document["bindings"] + document.get("effects", []):
             original = (Path(source_dir) / binding["file"]).resolve(strict=True)
             if original not in copies:
                 name = original.name

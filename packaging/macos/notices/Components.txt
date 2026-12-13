@@ -16,3 +16,7 @@ https://github.com/libsndfile/libsndfile
 Galdr DSP and factory patches — Copyright (C) 2026 Andrea De Murtas, GPL-3.0-or-later.
 Port sources and license accompany the compiled bank in Resources/examples/synthdefs/collections/galdr.
 https://github.com/andreademurtas/galdr/tree/dd24d989a52acfbf53bfd55cca90e4590eebe29c
+
+JPverbRaw by Julian Parker, with fixes by Till Bovermann. GPL-2.0-or-later. Built from sc3-plugins 800db95593579590f6121446b2221ef55a14173c. Source, headers, Faust DSP and license accompany the app in examples/synthdefs/effects/JPverb-source.zip.
+
+NHHall by Nathan Ho, public domain (Unlicense). SC wrapper and DSP from sc3-plugins 800db95593579590f6121446b2221ef55a14173c, included in examples/synthdefs/effects/NHHall-source.zip.

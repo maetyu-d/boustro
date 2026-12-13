@@ -915,12 +915,30 @@
           "8": {
             "enabled": true,
             "source": "set(drive: 5, cutoff: 1450)"
+          },
+          "4": {
+            "enabled": true,
+            "source": "strokes = 2; send(\\smallHall, 0.26)"
+          },
+          "5": {
+            "enabled": true,
+            "source": "send(\\smallHall, 0.34)"
           }
         }
       },
       {
         "scene": "Call",
-        "beats": 12
+        "beats": 12,
+        "overrides": {
+          "4": {
+            "enabled": true,
+            "source": "strokes = 1; send(\\smallHall, 0)"
+          },
+          "5": {
+            "enabled": true,
+            "source": "send(\\smallHall, 0)"
+          }
+        }
       },
       {
         "scene": "Afterimage",
@@ -931,5 +949,69 @@
         "beats": 4
       }
     ]
-  }
+  },
+  "effects": [
+    {
+      "id": "smallHall",
+      "synthDef": "boustroDiffuseHall",
+      "file": "synthdefs/effects/boustroDiffuseHall.scsyndef",
+      "controls": {
+        "midDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "bassDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "trebleRatio": {
+          "min": 0.05,
+          "max": 1
+        },
+        "lowFreq": {
+          "min": 50,
+          "max": 1000
+        },
+        "hiFreq": {
+          "min": 1500,
+          "max": 12000
+        },
+        "early": {
+          "min": 0,
+          "max": 0.95
+        },
+        "late": {
+          "min": 0,
+          "max": 0.95
+        },
+        "width": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 1
+        },
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "predelay": {
+          "min": 0,
+          "max": 0.2
+        }
+      },
+      "defaults": {
+        "midDecay": 1.2,
+        "bassDecay": 1.35,
+        "trebleRatio": 0.5,
+        "early": 0.78,
+        "late": 0.82,
+        "width": 0.56,
+        "rate": 0.16,
+        "depth": 0.06,
+        "predelay": 0.008
+      }
+    }
+  ]
 }

@@ -7,13 +7,18 @@ from .syntax import base_instruction, parse, require
 
 def entry_instruction(text):
     require(isinstance(text, str), "Entry instruction must be text")
-    node = parse(text)
-    base = base_instruction(node)
-    require(base.op in ("empty", "assign", "dir") or
-            (base.op == "call" and base.args[0] in ("set", "ramp", "use", "branch", "turn", "flow")) or
-            (base.op == "method" and base.args[1] == "transpose"),
-            "Use an assignment, arrow, set, ramp, use, turn, branch, flow or cell transposition at section entry")
+    node = parse(text, entry=True)
+    for action in node.args if node.op == "entry_list" else (node,):
+        validate_entry_action(action)
     return node
+
+
+def validate_entry_action(action):
+    base = base_instruction(action)
+    require(base.op in ("empty", "assign", "dir") or
+            (base.op == "call" and base.args[0] in ("set", "ramp", "gain", "fx", "send", "use", "branch", "turn", "flow", "resetCounter", "cancelReset", "rampCounter")) or
+            (base.op == "method" and base.args[1] == "transpose"),
+            "Use an assignment, arrow, set, ramp, gain, send, fx, use, turn, branch, flow, counter ramp/reset or cell transposition at section entry")
 
 
 class Song:

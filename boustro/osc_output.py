@@ -10,7 +10,7 @@ import threading
 import time
 from tempfile import NamedTemporaryFile
 
-from .core import ControlChange, RampStart, mapped_pitch
+from .core import ControlChange, EffectControl, EffectSend, PartGain, RampStart, mapped_pitch
 from .layout import preference_path
 from .server import message
 
@@ -26,11 +26,15 @@ DEFAULTS = {
     "note": Route("/boustro/note", "head instrument pitch hold beat controls"),
     "control": Route("/boustro/control", "head instrument control value"),
     "ramp": Route("/boustro/ramp", "head instrument control value target duration"),
+    "send": Route("/boustro/part/send", "head effect value target duration"),
+    "fx": Route("/boustro/fx", "effect controls"),
+    "gain": Route("/boustro/part/gain", "head value target duration"),
     "part_stop": Route("/boustro/part/stop", "head"),
     "stop": Route("/boustro/stop", ""),
 }
 FIELDS = {key: route.arguments.split() for key, route in DEFAULTS.items()}
 FIELDS["note"] += ["degree", "semitones", "sequence", "hold_beats"]
+FIELDS["gain"] += ["beat"]
 FIELDS["control"] += ["beat"]
 FIELDS["ramp"] += ["beat"]
 
@@ -55,7 +59,7 @@ def load_settings():
     try:
         data = json.loads(preference_path().with_name("osc-output.json").read_text())
         host, port = data["host"], data["port"]
-        routes = {k: Route(**data["routes"][k]) for k in DEFAULTS}
+        routes = {k: Route(**data["routes"][k]) if k in data["routes"] else DEFAULTS[k] for k in DEFAULTS}
         validate(host, port, routes)
         return (host, port), routes
     except (OSError, ValueError, KeyError, TypeError):
@@ -122,7 +126,18 @@ class OSCOutput:
         return message(address, *args)
 
     def event_packet(self, event, bindings, spb):
-        if isinstance(event, ControlChange):
+        if isinstance(event, EffectSend):
+            if "send" in self.routes:
+                return self.packet("send", dict(head=event.head, effect=event.effect, value=event.initial,
+                                                target=event.target, duration=(event.end-event.start)*spb))
+        elif isinstance(event, EffectControl):
+            if "fx" in self.routes:
+                return self.packet("fx", dict(effect=event.effect), event.values.items())
+        elif isinstance(event, PartGain):
+            if "gain" in self.routes:
+                return self.packet("gain", dict(head=event.head, value=event.initial, target=event.target,
+                                                duration=(event.end-event.start)*spb, beat=event.start))
+        elif isinstance(event, ControlChange):
             ramp = isinstance(event, RampStart)
             kind = "ramp" if ramp else "control"
             if kind in self.routes:

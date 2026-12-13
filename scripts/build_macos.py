@@ -35,7 +35,7 @@ def copy_examples(destination):
     synths = source / "synthdefs"
     target = destination / "synthdefs"
     target.mkdir()
-    for folder in ("acid", "collections/gutter", "collections/galdr"):
+    for folder in ("effects", "acid", "collections/gutter", "collections/galdr"):
         shutil.copytree(synths / folder, target / folder, ignore=IGNORE)
     for name in ("boustroCountIn.scsyndef", "compile_count_in.scd", "compile_acid.scd",
                  "ramp_level.scd", "hold_gate.scd", "collections/compile.scd", "collections/classes/Galdr.sc",
@@ -140,8 +140,8 @@ def build(work, python, supercollider):
         CFBundleIdentifier="music.boustro.editor",
         CFBundlePackageType="APPL",
         CFBundleIconFile="boustro.icns",
-        CFBundleShortVersionString="0.1.2",
-        CFBundleVersion="3",
+        CFBundleShortVersionString="0.1.3",
+        CFBundleVersion="4",
         LSMinimumSystemVersion="12.0",
         NSHighResolutionCapable=True,
     )

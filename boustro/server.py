@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from .core import ControlChange, RampStart, mapped_pitch, Error, require
+from .core import ControlChange, EffectSend, EffectControl, PartGain, RampStart, mapped_pitch, Error, require
 from .instruments import bound_definitions
 
 
@@ -29,13 +29,22 @@ def synth_resources(block_size, *, memory_kib=65536):
             "-c", str(CONTROL_BUSES), "-a", str(AUDIO_BUSES))
 
 
-def live_resources(bindings, block_size=AUTO_LIVE_BLOCK):
+HALL_GRAPHS = {"boustroLongHall", "boustroDiffuseHall"}
+
+
+def hall_memory_kib(effects):
+    # JPverbRaw has roughly 2.5 MiB of fixed delay storage per graph.
+    return 4096 * sum(b["synthDef"] in HALL_GRAPHS for b in effects.values())
+
+
+def live_resources(bindings, block_size=AUTO_LIVE_BLOCK, effects=None):
     # These stock graphs contain per-voice resonators or delay networks.
     heavy = any(b["synthDef"].startswith("galdr") or b["synthDef"] in ("gutterBody", "gutterSynth")
                 for b in bindings.values())
+    hall_memory = hall_memory_kib(effects or {})
     if type(block_size) is int and block_size == AUTO_LIVE_BLOCK:
-        block_size = 64 if heavy else DEFAULT_BLOCK_SIZE
-    return synth_resources(block_size, memory_kib=262144 if heavy else 65536)
+        block_size = 64 if heavy or hall_memory else DEFAULT_BLOCK_SIZE
+    return synth_resources(block_size, memory_kib=(262144 if heavy else 65536) + hall_memory)
 
 
 # Older scripts writing their own raw NRT timestamps use the 32-frame clock.
@@ -158,6 +167,15 @@ class VoiceCommands:
         self.audio_controls = {}
         self.coarse_ramps = 0
         self.last_beat = 0
+        self.effects = {}
+        self.return_group = None
+        self.return_nodes = {}
+        self.sleeping_returns = set()
+        self.return_buses = {}
+        self.send_nodes = {}
+        self.part_groups = {}
+        self.part_outputs = {}
+        self.part_scratch = None
         self.synth_names = {}
         self.timed_gates = set()
         self.render_rate = None
@@ -169,6 +187,12 @@ class VoiceCommands:
             bindings, directory, timed_gates=self.timed_gates, audio_controls=self.audio_controls)
         self.line_synth = timing_definition(definitions, "boustroControlLine")
         self.audio_line_synth = timing_definition(definitions, "boustroAudioLine")
+        self.part_input_synth = timing_definition(definitions, "boustroPartInput")
+        self.part_output_synth = timing_definition(definitions, "boustroPartOutput")
+        if self.effects:
+            from .effects import load_effect_definitions
+            self.send_synth = timing_definition(definitions, "boustroSend")
+            self.effect_names = load_effect_definitions(self.effects, directory, definitions)
         return definitions
 
     def assign_ramp_buses(self, control_buses, audio_buses, io_buses, client=0, clients=1):
@@ -308,6 +332,82 @@ class VoiceCommands:
         return setup + [message("/n_set", nid, *flat) for nid in nodes
                         if self.live is None or nid in self.live]
 
+    def part_group(self, head, msgs):
+        if head not in self.part_groups:
+            group = self.allocate()
+            msgs.append(message("/g_new", group, 2 if self.return_group else 1, self.return_group or self.group))
+            self.part_groups[head] = group
+        return self.part_groups[head]
+
+    def part_gain(self, gain, msgs):
+        # Each group runs contiguously, so every strip can reuse the same stereo scratch bus.
+        if self.part_scratch is None:
+            self.part_scratch = self.stereo_bus()
+        group = self.part_group(gain.head, msgs)
+        previous = self.part_outputs.get(gain.head)
+        if previous is None:
+            msgs.append(message("/s_new", self.part_input_synth, self.allocate(), 0, group,
+                                "scratch", self.part_scratch))
+        output = self.allocate()
+        self.part_outputs[gain.head] = output
+        msgs.append(message("/s_new", self.part_output_synth, output, 4 if previous else 1, previous or group,
+                            "scratch", self.part_scratch, "initial", float(gain.initial),
+                            "target", float(gain.target), "seconds", self.segment_seconds(gain.start, gain.end)))
+
+    def stereo_bus(self):
+        available = set(self.free_audio_buses)
+        bus = next((b for b in reversed(self.free_audio_buses) if b + 1 in available), None)
+        require(bus is not None, "Not enough private stereo audio buses for this mix")
+        self.free_audio_buses.remove(bus)
+        self.free_audio_buses.remove(bus + 1)
+        return bus
+
+    def effect_fields(self, effect, values):
+        fields = []
+        for alias, value in values.items():
+            spec = self.effects[effect]["controls"][alias]
+            value = Fraction(str(value))
+            if spec.get("unit") == "beats":
+                value *= self.seconds_per_beat
+            fields.extend((spec.get("control", alias), float(value)))
+        return fields
+
+    def ensure_return(self, effect, msgs):
+        if effect in self.return_nodes:
+            if effect in self.sleeping_returns:
+                self.sleeping_returns.remove(effect)
+                node = self.return_nodes[effect]
+                fields = self.effect_fields(effect, self.effects[effect].get("defaults", {}))
+                if fields:
+                    msgs.append(message("/n_set", node, *fields))
+                msgs.append(message("/n_run", node, 1))
+            return
+        bus = self.stereo_bus()
+        if self.return_group is None:
+            self.return_group = self.allocate()
+            msgs.append(message("/g_new", self.return_group, 1, self.group))
+        b = self.effects[effect]
+        node = self.allocate()
+        msgs.append(message("/s_new", self.effect_names[effect], node, 1, self.return_group,
+                            b.get("input", "inBus"), bus, b.get("output", "outBus"), 0,
+                            *self.effect_fields(effect, b.get("defaults", {}))))
+        self.return_nodes[effect] = node
+        self.return_buses[effect] = bus
+
+    def effect_send(self, event, msgs):
+        head, effect = event.head, event.effect
+        if head not in self.part_outputs:
+            self.part_gain(PartGain(event.start, event.start, 0, 0, head), msgs)
+        self.ensure_return(effect, msgs)
+        key = head, effect
+        previous = self.send_nodes.get(key)
+        node = self.allocate()
+        msgs.append(message("/s_new", self.send_synth, node, 4 if previous else 1,
+                            previous or self.part_groups[head], "scratch", self.part_scratch,
+                            "bus", self.return_buses[effect], "initial", float(event.initial),
+                            "target", float(event.target), "seconds", self.segment_seconds(event.start, event.end)))
+        self.send_nodes[key] = node
+
     def commands(self, beat, events, stopped=()):
         self.last_beat = beat
         msgs = []
@@ -342,6 +442,16 @@ class VoiceCommands:
             elif fields := self.freeze_bus_fields(head, binding):
                 msgs.append(message("/n_set", nid, *fields))
         for e in events:
+            if isinstance(e, EffectSend):
+                self.effect_send(e, msgs)
+                continue
+            if isinstance(e, EffectControl):
+                self.ensure_return(e.effect, msgs)
+                msgs.append(message("/n_set", self.return_nodes[e.effect], *self.effect_fields(e.effect, e.values)))
+                continue
+            if isinstance(e, PartGain):
+                self.part_gain(e, msgs)
+                continue
             if isinstance(e, ControlChange):
                 msgs.extend(self.control_messages(e))
                 continue
@@ -391,7 +501,10 @@ class VoiceCommands:
             nid = self.allocate()
             if self.live is not None:
                 self.live.add(nid)
-            msgs.append(message("/s_new", self.synth_names.get(e.binding, b["synthDef"]), nid, 1, self.group, *flat))
+            group = self.part_group(e.lane[0], msgs) if self.synth_names else self.group
+            output = self.part_outputs.get(e.lane[0])
+            msgs.append(message("/s_new", self.synth_names.get(e.binding, b["synthDef"]), nid,
+                                2 if output else 1, output or group, *flat))
             if policy == "persistent":
                 self.persistent[owner] = nid
             if policy == "gated":
@@ -415,10 +528,11 @@ class VoiceCommands:
 
 
 class Server(VoiceCommands):
-    def __init__(self, bindings, directory, port=57110, managed=False, executable=None, *, block_size=AUTO_LIVE_BLOCK):
+    def __init__(self, bindings, directory, port=57110, managed=False, executable=None, *, block_size=AUTO_LIVE_BLOCK, effects=None):
         self.bindings = bindings
         self.directory = Path(directory)
         self.prepare_ramps()
+        self.effects = effects or {}
         definitions = self.instrument_definitions(bindings, self.directory)
         info_synth = timing_definition(definitions, "boustroTimingInfo")
         self.port = port
@@ -446,7 +560,7 @@ class Server(VoiceCommands):
                     self.port = probe.getsockname()[1]
                 command = [
                     binary,
-                    *live_resources(bindings, block_size),
+                    *live_resources(bindings, block_size, self.effects),
                     "-u",
                     str(self.port),
                     "-B",
@@ -517,6 +631,7 @@ class Server(VoiceCommands):
                 self.assign_ramp_buses(int(info[3]), int(info[5]), int(info[6]), client, reply[2])
             elif managed:
                 self.assign_ramp_buses(int(info[3]), int(info[5]), int(info[6]))
+            self.prepare_halls()
             self.ready = True
         except BaseException:
             self.close()
@@ -596,6 +711,19 @@ class Server(VoiceCommands):
             return True
         return False
 
+    def prepare_halls(self):
+        # Creating a JPverbRaw unit clears its delay memory on the audio thread.
+        # Allocate one per sync before transport starts, and sleep it until first use.
+        for effect, binding in self.effects.items():
+            if binding["synthDef"] not in HALL_GRAPHS or effect in self.return_nodes:
+                continue
+            msgs = []
+            self.ensure_return(effect, msgs)
+            msgs.append(message("/n_run", self.return_nodes[effect], 0))
+            self.send(bundle(None, msgs))
+            self.sync()
+            self.sleeping_returns.add(effect)
+
     def silence(self):
         if self.group is None or self.exited:
             return
@@ -622,6 +750,18 @@ class Server(VoiceCommands):
         self.native_ramps.clear()
         for key in list(self.bus_ramps):
             self.free_bus_ramp(key)
+        for bus in self.return_buses.values():
+            self.free_audio_buses.extend((bus, bus + 1))
+        self.return_buses.clear()
+        self.return_nodes.clear()
+        self.sleeping_returns.clear()
+        self.send_nodes.clear()
+        self.return_group = None
+        self.part_groups.clear()
+        self.part_outputs.clear()
+        if self.part_scratch is not None:
+            self.free_audio_buses.extend((self.part_scratch, self.part_scratch + 1))
+            self.part_scratch = None
         self.live.clear()
 
     def panic(self):
@@ -689,6 +829,8 @@ class Transport:
         return beat_seconds(beat, self.spb, getattr(self.server, "server_rate", None))
 
     def start(self, count_in=0):
+        if self.server and self.engine.effects:
+            self.server.prepare_halls()
         self.count_length = count_in
         self.count_number = 1 if count_in else 0
         self.next_click = 0
@@ -702,7 +844,7 @@ class Transport:
         self.origin = self.count_start - self.score_seconds(self.start_beat - count_in)
         self.wall = time.time() - time.monotonic()
         self.playing = True
-        self.restore_pending = bool((self.server or self.osc_output) and (self.engine.voices or self.engine.ramps))
+        self.restore_pending = bool((self.server or self.osc_output) and (self.engine.voices or self.engine.ramps or self.engine.effect_values or any(h.gain or h.sends for h in self.engine.heads.values())))
         if self.restore_pending and not count_in:
             self.restore_voices()
 
@@ -713,7 +855,11 @@ class Transport:
         members = None
         if e.song and e.song.starts[e.song_index:e.song_index + 1] == [beat]:
             members = e.song.parts(e.song_index) if e.song_index < len(e.song.names) else set()
-        active = []
+        active = [PartGain(beat, max(beat, h.gain.end), h.gain.at(beat), h.gain.target, h.id)
+                  for h in e.heads.values() if h.gain]
+        active.extend(EffectControl(beat, effect, values) for effect, values in e.effect_values.items())
+        active.extend(EffectSend(beat, max(beat, send.end), send.at(beat), send.target, h.id, send.effect)
+                      for h in e.heads.values() for send in h.sends.values())
         for key, ramp in e.ramps.items():
             if ramp.start <= beat < ramp.end and (members is None or key[0] in members):
                 active.append(RampStart(beat, *key, ramp.value(beat), ramp.target, ramp.end))

@@ -50,7 +50,7 @@ def main():
                 print(json.dumps(asdict(event), default=str))
     else:
         s = Server(
-            e.bindings, a.project.parent, a.connect or 57110, not a.connect, a.scsynth, block_size=block_size
+            e.bindings, a.project.parent, a.connect or 57110, not a.connect, a.scsynth, block_size=block_size, effects=e.effects
         )
         try:
             t = Transport(e, s)

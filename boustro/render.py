@@ -12,12 +12,13 @@ from fractions import Fraction as F
 
 from .core import Engine, require
 from .server import (message, server_binary, VoiceCommands, CONTROL_BUSES, AUDIO_BUSES,
-                     DEFAULT_BLOCK_SIZE, synth_resources)
+                     DEFAULT_BLOCK_SIZE, hall_memory_kib, synth_resources)
 
 
 class Score(VoiceCommands):
     def __init__(self, engine):
         self.prepare_ramps()
+        self.effects = engine.effects
         self.bindings = engine.bindings
         self.seconds_per_beat = 60 / engine.tempo
         self.group = 1
@@ -53,8 +54,8 @@ def export_wav(project, directory, path, start, end, tail=1, rate=48000, cancel=
         "Choose a positive beat range and nonnegative release tail",
     )
     require(rate in (44100, 48000, 96000), "Unsupported sample rate")
-    resources = synth_resources(block_size)
     engine = Engine(project)
+    resources = synth_resources(block_size, memory_kib=65536 + hall_memory_kib(engine.effects))
     score = Score(engine)
     score.render_rate = rate
     score.single_sample = block_size == 1

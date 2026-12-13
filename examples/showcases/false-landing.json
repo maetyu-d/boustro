@@ -1721,95 +1721,110 @@
     {
       "x": 0,
       "y": 12,
-      "source": "dynamics = coil[0]"
+      "source": "send(\\body, 0)"
     },
     {
       "x": 1,
       "y": 12,
-      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
+      "source": "dynamics = coil[0]"
     },
     {
       "x": 2,
       "y": 12,
-      "source": "level = dynamics[0] * phraseGain"
+      "source": "phraseGain = dynamics[2][((((t >> 4) - (beat - sectionBeat) / 4) >> 2) % 4)]"
     },
     {
       "x": 3,
       "y": 12,
-      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
+      "source": "level = dynamics[0] * phraseGain"
     },
     {
       "x": 4,
       "y": 12,
-      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][coil[1]][(t >> 6) % 4]"
+      "source": "rise = (dynamics[1] - dynamics[0]) * phraseGain"
     },
     {
       "x": 5,
       "y": 12,
-      "source": "set(contact: 0, hardness: 0.74, gamma: 1.48, resonance: 48, attack: 0.001, release: 0.045, pan: 0.37)"
+      "source": "key = [[0,0,0,0],[0,-4,-2,0],[0,3,-4,-2],[0,-5,-4,0]][coil[1]][(t >> 6) % 4]"
     },
     {
       "x": 6,
       "y": 12,
-      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
+      "source": "set(contact: 0, hardness: 0.74, gamma: 1.48, resonance: 48, attack: 0.001, release: 0.045, pan: 0.37)"
     },
     {
       "x": 7,
       "y": 12,
-      "source": "span = [3/4,1/4,1/4][pickup]"
+      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
     },
     {
       "x": 8,
       "y": 12,
-      "source": "rest(25/4)"
+      "source": "span = [3/4,1/4,1/4][pickup]"
     },
     {
       "x": 9,
       "y": 12,
-      "source": "note(72 + key, step: 1/2, hold: 1/8, amp: (level + rise * sectionProgress))"
+      "source": "rest(25/4)"
     },
     {
       "x": 10,
       "y": 12,
-      "source": "note(73 + key, step: 5/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.78)"
+      "source": "note(72 + key, step: 1/2, hold: 1/8, amp: (level + rise * sectionProgress))"
     },
     {
       "x": 11,
       "y": 12,
-      "source": "stroke = (level + rise * sectionProgress)"
+      "source": "note(73 + key, step: 5/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.78)"
     },
     {
       "x": 12,
       "y": 12,
-      "source": "note(68 + key, step: span, hits: [3,2,3][pickup], hold: [1/10,1/16,1/20][pickup], amp: [[stroke * 1,stroke * 0.55,stroke * 0.72],[stroke * 0.8,stroke * 0.47],[stroke * 0.83,stroke * 0.57,stroke * 0.39]][pickup])"
+      "source": "stroke = (level + rise * sectionProgress)"
     },
     {
       "x": 13,
       "y": 12,
-      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
+      "source": "note(68 + key, step: span, hits: [3,2,3][pickup], hold: [1/10,1/16,1/20][pickup], amp: [[stroke * 1,stroke * 0.55,stroke * 0.72],[stroke * 0.8,stroke * 0.47],[stroke * 0.83,stroke * 0.57,stroke * 0.39]][pickup])"
     },
     {
       "x": 14,
       "y": 12,
-      "source": "span = [1/2,1/4,1/4][pickup]"
+      "source": "pickup = [[0,0,0,0],[0,0,0,1],[0,1,0,2],[1,0,2,1]][coil[2]][(t >> 5) % 4]"
     },
     {
       "x": 15,
       "y": 12,
-      "source": "rest(25/4)"
+      "source": "span = [1/2,1/4,1/4][pickup]"
     },
     {
       "x": 16,
       "y": 12,
-      "source": "note(64 + key, step: 7/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.82)"
+      "source": "rest(25/4)"
     },
     {
       "x": 17,
       "y": 12,
-      "source": "stroke = (level + rise * sectionProgress)"
+      "source": "note(64 + key, step: 7/4 - span, hold: 1/8, amp: (level + rise * sectionProgress) * 0.82)"
     },
     {
       "x": 18,
+      "y": 12,
+      "source": "stroke = (level + rise * sectionProgress)"
+    },
+    {
+      "x": 19,
+      "y": 12,
+      "source": "fx(\\body, note: 65 + key)"
+    },
+    {
+      "x": 20,
+      "y": 12,
+      "source": "send(\\body, [0,0,0.85][pickup])"
+    },
+    {
+      "x": 21,
       "y": 12,
       "source": "note(65 + key, step: span, hits: [2,2,3][pickup], hold: [1/10,1/16,1/20][pickup], amp: [[stroke * 1,stroke * 0.63],[stroke * 0.91,stroke * 0.57],[stroke * 0.87,stroke * 0.61,stroke * 0.43]][pickup])"
     },
@@ -2079,20 +2094,20 @@
         "1": "warp = [6,4,[0.15544,0.25056,[0.94,1.07,0.94,1.07]],2,0,1]",
         "3": "flooring = [[0.1575,0.2475,[1,0.89,1,0.89]],2,0,0]",
         "5": "glass = [[0.2332,0.154,[1,0.82,1,0.82]],2,0]",
-        "7": "pedal = [0.15939,0.25047,[1,0.89,1,0.89]]",
-        "8": "skin = [[0.11655,0.18315,[1,0.89,1,0.89]],2]",
-        "9": "wire = [[0.03843,0.06039,[1,0.89,1,0.89]],0]",
-        "11": "coil = [[0.1908,0.126,[1,0.82,1,0.82]],2,2]"
+        "7": "pedal = [0.15939,0.25047,[1,0.89,1,0.89]]; send(\\smash, 0.3)",
+        "8": "skin = [[0.11655,0.18315,[1,0.89,1,0.89]],2]; fx(\\smash, crush:14.6, crunch:12, attack:0.002, release:0.083, tone:7000, trim:-6); send(\\smash, 0.9)",
+        "9": "wire = [[0.03843,0.06039,[1,0.89,1,0.89]],0]; send(\\smash, 0.11)",
+        "11": "coil = [[0.1908,0.126,[1,0.82,1,0.82]],2,2]; send(\\smash, 0.84)"
       },
       "Wrong foot": {
         "2": "warp = [5,5,[0.1548,0.23865,[1,0.96,1,0.96]],0,-12,1,1,0]",
         "4": "song = [[0.1666,0.11172,[1,1,1,1]],0,-12]",
         "5": "glass = [[0.17,0.114,[1,1,1,1]],0,0]",
-        "7": "pedal = [0.16445,0.2783,[0.9,1,0.9,1]]",
-        "8": "skin = [[0.12025,0.2035,[0.9,1,0.9,1]],2]",
-        "9": "wire = [[0.03965,0.0671,[0.9,1,0.9,1]],1]",
+        "7": "pedal = [0.16445,0.2783,[0.9,1,0.9,1]]; send(\\smash, 0)",
+        "8": "skin = [[0.12025,0.2035,[0.9,1,0.9,1]],2]; send(\\smash, 0)",
+        "9": "wire = [[0.03965,0.0671,[0.9,1,0.9,1]],1]; send(\\smash, 0)",
         "10": "palm = [0.0312,0.0528,[0.9,1,0.9,1]]",
-        "11": "coil = [[0.1615,0.1083,[1,1,1,1]],0,2]"
+        "11": "coil = [[0.1615,0.1083,[1,1,1,1]],0,2]; send(\\smash, 0)"
       },
       "False landing": {
         "0": "warp = [[3,2,1,10,3,2,1,6],[1,1,1,2,2,2,2,1],[0.3707,0.31678,[1,0.88,1.07,1]],1,0,0,1]",
@@ -2282,5 +2297,75 @@
         "beats": 8
       }
     ]
-  }
+  },
+  "effects": [
+    {
+      "id": "body",
+      "synthDef": "boustroTunedBody",
+      "file": "../synthdefs/effects/boustroTunedBody.scsyndef",
+      "controls": {
+        "note": {
+          "min": 12,
+          "max": 108
+        },
+        "structure": {
+          "min": 0,
+          "max": 1
+        },
+        "brightness": {
+          "min": 0,
+          "max": 1
+        },
+        "damping": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "level": {
+          "min": 0,
+          "max": 4
+        }
+      },
+      "defaults": {
+        "structure": 0.24,
+        "brightness": 0.67,
+        "damping": 0.78,
+        "pan": -0.16
+      }
+    },
+    {
+      "id": "smash",
+      "synthDef": "boustroBreakSmash",
+      "file": "../synthdefs/effects/boustroBreakSmash.scsyndef",
+      "controls": {
+        "crush": {
+          "min": 0,
+          "max": 36
+        },
+        "crunch": {
+          "min": 0,
+          "max": 24
+        },
+        "attack": {
+          "min": 0.0002,
+          "max": 0.05
+        },
+        "release": {
+          "min": 0.015,
+          "max": 1
+        },
+        "tone": {
+          "min": 500,
+          "max": 18000
+        },
+        "trim": {
+          "min": -36,
+          "max": 6
+        }
+      }
+    }
+  ]
 }

@@ -27,7 +27,7 @@ def node(op, *args):
 ops = ["||", "&&", "|", "^", "&", "== !=", "< > <= >=", "<< >>", "+ -", "* / %"]
 rank = {op: i + 1 for i, group in enumerate(ops) for op in group.split()}
 token = re.compile(
-    r'\s+|"(?:\\.|[^"\\])*"|\\?[A-Za-z_]\w*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|<<|>>|<=|>=|==|!=|&&|\|\||[(){}\[\],.:=+*/%<>!~&^|\-]',
+    r'\s+|"(?:\\.|[^"\\])*"|\\?[A-Za-z_]\w*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|<<|>>|<=|>=|==|!=|&&|\|\||[(){}\[\],;.:=+*/%<>!~&^|\-]',
     re.ASCII,
 )
 ident = re.compile(r"[A-Za-z_]\w*\Z", re.ASCII)
@@ -35,7 +35,7 @@ directions = (">", "<", "^", "v")
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
-effects = set("note emit wait rest use set ramp turn branch flow stop place play replace transpose mask".split())
+effects = set("note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
 methods = set(
     "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow".split()
 )
@@ -96,7 +96,7 @@ class Parser:
     def cell(self):
         if self.peek() in ("", "}"):
             return node("empty")
-        if self.peek() in directions and self.peek(1) in ("", "}"):
+        if self.peek() in directions and self.peek(1) in ("", "}", ";"):
             return node("dir", self.take())
         if ident.fullmatch(self.peek()) and self.peek(1) == "=":
             k = self.take()
@@ -168,12 +168,20 @@ class Parser:
                 return n
 
 
-def parse(s):
+def parse(s, *, entry=False):
     try:
         p = Parser(s)
         n = p.cell()
-        require(not p.peek(), "trailing input")
         validate(n, True)
+        if entry and p.peek() == ";":
+            actions = [n]
+            while p.eat(";"):
+                action = p.cell()
+                require(action.op != "empty", "expected section entry instruction")
+                validate(action, True)
+                actions.append(action)
+            n = node("entry_list", *actions)
+        require(not p.peek(), "trailing input")
         return n
     except (RecursionError, IndexError) as e:
         raise Error("invalid or deeply nested syntax") from e
@@ -206,6 +214,12 @@ def validate(n, outer=False):
 
 
 schemas = {
+    "rampCounter": "counter to beats stepped",
+    "resetCounter": "counter every chance",
+    "cancelReset": "counter",
+    "gain": "to beats",
+    "send": "effect to beats",
+    "fx": "effect",
     "ramp": "control to beats from",
     "mask": "pattern instruction rotate",
     "transpose": "semitones instruction",
@@ -252,12 +266,18 @@ def bind(name, args, method=False):
         k = k or fields[i]
         require(k not in out, "duplicate " + k)
         require(
-            k in fields
+            k in fields or (not method and name == "fx")
             or (not method and name in ("note", "emit", "set") and k != "step"),
             "unknown argument " + k,
         )
         out[k] = v
     mandatory = {
+        "rampCounter": "counter to beats",
+        "resetCounter": "counter",
+        "cancelReset": "counter",
+        "gain": "to",
+        "send": "effect to",
+        "fx": "effect",
         "ramp": "control to beats",
         "mask": "pattern instruction",
         "transpose": " ".join(fields),
@@ -297,6 +317,8 @@ def base_instruction(n):
 
 def source(n):
     op, a = n
+    if op == "entry_list":
+        return "; ".join(map(source, a))
     if op == "empty":
         return ""
     if op == "number" and F(a[0]).denominator != 1:

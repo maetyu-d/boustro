@@ -6,20 +6,20 @@ import tkinter as tk
 from tkinter import ttk, simpledialog
 
 from .song import Song, entry_instruction
-from .syntax import bind, parse, require, source
+from .syntax import bind, require, source
 from .notation import ARROWS, SELECTION, ink, notation, part_colour, short
 
 
 def entry_caption(text):
     if not text:
         return ""
-    instr = parse(text)
+    instr = entry_instruction(text)
     if instr.op == "call" and instr.args[0] == "set":
         fields = bind(*instr.args)
         label = " · ".join(f"{k[:1].upper()}{k[1:]} {short(v)}" for k, v in fields.items())
-    elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp")):
+    elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp", "gain")):
         title, detail = notation(instr)[:2]
-        label = f"{title} · {detail}"
+        label = f"{title} · {detail}" if detail else title
     else:
         label = notation(instr)[0] if instr.op == "dir" else source(instr)
     return label

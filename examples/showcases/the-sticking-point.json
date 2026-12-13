@@ -578,12 +578,12 @@
       "Teeth engage": {
         "0": "pressure = 0.76",
         "1": "set(amp: 0.29, hardness: 0.2, gamma: 1.55, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
-        "2": "teeth = 1"
+        "2": "teeth = 1; send(\\smallHall, 0.27)"
       },
       "Catch": {
         "0": "pressure = 1.35",
         "1": "set(amp: 0.32, hardness: 0.2, gamma: 1.8, damping: 0.46, resonance: 22, spread: 0.01, attack: 0.003, release: 0.09)",
-        "2": "teeth = 2",
+        "2": "teeth = 2; send(\\smallHall, 0)",
         "3": "set(amp: 0.24, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.035, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)",
         "4": "set(amp: 0.19, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 31, attack: 0.006, release: 0.35, pan: 0.54)"
       },
@@ -613,7 +613,7 @@
         "7": "stride = 1"
       },
       "Runout": {
-        "0": "pressure = 0.68",
+        "0": "pressure = 0.68; send(\\concertHall, 0.31)",
         "4": "set(amp: 0.18, focus: 0.72, contact: 0.58, hardness: 0.72, gamma: 1.5, damping: 0.24, spread: 0.076, resonance: 35, attack: 0.006, release: 0.35, pan: 0.54)",
         "3": "set(amp: 0.19, contact: 0.12, hardness: 0.52, gamma: 1.7, damping: 0.28, spread: 0.016, resonance: 51, attack: 0.002, release: 0.24, pan: -0.47)"
       },
@@ -689,5 +689,120 @@
         "beats": 16
       }
     ]
-  }
+  },
+  "effects": [
+    {
+      "id": "smallHall",
+      "synthDef": "boustroDiffuseHall",
+      "file": "../synthdefs/effects/boustroDiffuseHall.scsyndef",
+      "controls": {
+        "midDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "bassDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "trebleRatio": {
+          "min": 0.05,
+          "max": 1
+        },
+        "lowFreq": {
+          "min": 50,
+          "max": 1000
+        },
+        "hiFreq": {
+          "min": 1500,
+          "max": 12000
+        },
+        "early": {
+          "min": 0,
+          "max": 0.95
+        },
+        "late": {
+          "min": 0,
+          "max": 0.95
+        },
+        "width": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 1
+        },
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "predelay": {
+          "min": 0,
+          "max": 0.2
+        }
+      },
+      "defaults": {
+        "midDecay": 1.2,
+        "bassDecay": 1.35,
+        "trebleRatio": 0.5,
+        "early": 0.78,
+        "late": 0.82,
+        "width": 0.56,
+        "rate": 0.16,
+        "depth": 0.06,
+        "predelay": 0.008
+      }
+    },
+    {
+      "id": "concertHall",
+      "synthDef": "boustroDiffuseHall",
+      "file": "../synthdefs/effects/boustroDiffuseHall.scsyndef",
+      "controls": {
+        "midDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "bassDecay": {
+          "min": 0.1,
+          "max": 30
+        },
+        "trebleRatio": {
+          "min": 0.05,
+          "max": 1
+        },
+        "lowFreq": {
+          "min": 50,
+          "max": 1000
+        },
+        "hiFreq": {
+          "min": 1500,
+          "max": 12000
+        },
+        "early": {
+          "min": 0,
+          "max": 0.95
+        },
+        "late": {
+          "min": 0,
+          "max": 0.95
+        },
+        "width": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 1
+        },
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "predelay": {
+          "min": 0,
+          "max": 0.2
+        }
+      }
+    }
+  ]
 }

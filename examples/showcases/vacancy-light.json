@@ -1,0 +1,1872 @@
+{
+  "version": 1,
+  "tempo": 120,
+  "tick": "1/4",
+  "seed": 811,
+  "grid": {
+    "width": 22,
+    "height": 17
+  },
+  "bindings": [
+    {
+      "id": "gutterBody",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0,
+        "contact": 0,
+        "focus": 0,
+        "attack": 0.001
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "accent303",
+      "synthDef": "boustroAccent303",
+      "file": "../synthdefs/acid/boustroAccent303.scsyndef",
+      "policy": "persistent",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.1,
+        "hit": 1,
+        "accent": 0,
+        "slide": 0,
+        "open": 1,
+        "cutoff": 420,
+        "decay": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "hit": {
+          "min": 0,
+          "max": 1,
+          "control": "t_hit"
+        },
+        "accent": {
+          "min": 0,
+          "max": 1,
+          "control": "t_accent"
+        },
+        "slide": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "sweep": {
+          "min": 0,
+          "max": 10000
+        },
+        "rq": {
+          "min": 0.08,
+          "max": 1
+        },
+        "decay": {
+          "min": 0.01,
+          "max": 1
+        },
+        "shape": {
+          "min": 0,
+          "max": 1
+        },
+        "open": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        }
+      },
+      "stop": {
+        "control": "gate",
+        "value": 0
+      }
+    },
+    {
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterHarmonic"
+      },
+      "defaults": {
+        "amp": 0.3
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.15
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
+      "pitch": {
+        "mode": "raw",
+        "control": "filterFreq"
+      },
+      "defaults": {
+        "amp": 0.16
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
+      }
+    },
+    {
+      "id": "galdrFuneralOrgan",
+      "synthDef": "galdrFuneralOrgan",
+      "file": "../synthdefs/collections/galdr/galdrFuneralOrgan.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrFrozenChoir",
+      "synthDef": "galdrFrozenChoir",
+      "file": "../synthdefs/collections/galdr/galdrFrozenChoir.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.1,
+        "pan": 0
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    }
+  ],
+  "effects": [
+    {
+      "id": "body",
+      "synthDef": "boustroTunedBody",
+      "file": "../synthdefs/effects/boustroTunedBody.scsyndef",
+      "controls": {
+        "note": {
+          "min": 12,
+          "max": 108
+        },
+        "structure": {
+          "min": 0,
+          "max": 1
+        },
+        "brightness": {
+          "min": 0,
+          "max": 1
+        },
+        "damping": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "level": {
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    {
+      "id": "tape",
+      "synthDef": "boustroTapeDamage",
+      "file": "../synthdefs/effects/boustroTapeDamage.scsyndef",
+      "controls": {
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 1
+        },
+        "variance": {
+          "min": 0,
+          "max": 1
+        },
+        "speed": {
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "level": {
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    {
+      "id": "metal",
+      "synthDef": "boustroMetalShift",
+      "file": "../synthdefs/effects/boustroMetalShift.scsyndef",
+      "controls": {
+        "hz": {
+          "min": -12000,
+          "max": 12000
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "level": {
+          "min": 0,
+          "max": 4
+        }
+      }
+    },
+    {
+      "id": "room",
+      "synthDef": "boustroSharedRoom",
+      "file": "../synthdefs/effects/boustroSharedRoom.scsyndef",
+      "controls": {
+        "room": {
+          "min": 0,
+          "max": 1
+        },
+        "damp": {
+          "min": 0,
+          "max": 1
+        },
+        "lowcut": {
+          "min": 20,
+          "max": 8000
+        },
+        "predelay": {
+          "min": 0,
+          "max": 0.25
+        }
+      }
+    },
+    {
+      "id": "crush",
+      "synthDef": "boustroDrumCrush",
+      "file": "../synthdefs/effects/boustroDrumCrush.scsyndef",
+      "controls": {
+        "threshold": {
+          "min": -80,
+          "max": 0
+        },
+        "ratio": {
+          "min": 1,
+          "max": 40
+        },
+        "attack": {
+          "min": 0.0001,
+          "max": 0.2
+        },
+        "release": {
+          "min": 0.001,
+          "max": 2
+        },
+        "makeup": {
+          "min": -24,
+          "max": 24
+        }
+      }
+    },
+    {
+      "id": "spread",
+      "synthDef": "boustroPitchSpread",
+      "file": "../synthdefs/effects/boustroPitchSpread.scsyndef",
+      "controls": {
+        "left": {
+          "min": -2400,
+          "max": 2400
+        },
+        "right": {
+          "min": -2400,
+          "max": 2400
+        },
+        "dispersion": {
+          "min": 0,
+          "max": 0.2
+        },
+        "timeDispersion": {
+          "min": 0,
+          "max": 0.1
+        }
+      }
+    },
+    {
+      "id": "hall",
+      "synthDef": "boustroLongHall",
+      "file": "../synthdefs/effects/boustroLongHall.scsyndef",
+      "controls": {
+        "decay": {
+          "min": 0.1,
+          "max": 60
+        },
+        "damp": {
+          "min": 0,
+          "max": 0.999
+        },
+        "size": {
+          "min": 0.5,
+          "max": 3
+        },
+        "diffusion": {
+          "min": 0,
+          "max": 0.99
+        },
+        "depth": {
+          "min": 0,
+          "max": 1
+        },
+        "rate": {
+          "min": 0,
+          "max": 10
+        },
+        "low": {
+          "min": 0,
+          "max": 1
+        },
+        "mid": {
+          "min": 0,
+          "max": 1
+        },
+        "high": {
+          "min": 0,
+          "max": 1
+        },
+        "lowcut": {
+          "min": 100,
+          "max": 6000
+        },
+        "highcut": {
+          "min": 1000,
+          "max": 10000
+        }
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "Filament",
+      "x": 0,
+      "y": 0,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Velvet_keys",
+      "x": 0,
+      "y": 1,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Desk_bell",
+      "x": 0,
+      "y": 2,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Window_choir",
+      "x": 0,
+      "y": 3,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Night_line",
+      "x": 0,
+      "y": 4,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Heel",
+      "x": 0,
+      "y": 5,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Backbeat",
+      "x": 0,
+      "y": 6,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Chrome",
+      "x": 0,
+      "y": 7,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Stair_break",
+      "x": 0,
+      "y": 8,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "Pilot_lamp",
+      "x": 0,
+      "y": 9,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_body",
+      "x": 0,
+      "y": 10,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_tape",
+      "x": 0,
+      "y": 11,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_metal",
+      "x": 0,
+      "y": 12,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_room",
+      "x": 0,
+      "y": 13,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_crush",
+      "x": 0,
+      "y": 14,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_spread",
+      "x": 0,
+      "y": 15,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "FX_hall",
+      "x": 0,
+      "y": 16,
+      "width": 22,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "Filament",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": true
+    },
+    {
+      "id": 1,
+      "sequence": "Velvet_keys",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan",
+      "audible": true
+    },
+    {
+      "id": 2,
+      "sequence": "Desk_bell",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": true
+    },
+    {
+      "id": 3,
+      "sequence": "Window_choir",
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "instrument": "galdrFrozenChoir",
+      "audible": true
+    },
+    {
+      "id": 4,
+      "sequence": "Night_line",
+      "x": 0,
+      "y": 4,
+      "direction": "right",
+      "instrument": "accent303",
+      "audible": true
+    },
+    {
+      "id": 5,
+      "sequence": "Heel",
+      "x": 0,
+      "y": 5,
+      "direction": "right",
+      "instrument": "kick309",
+      "audible": true
+    },
+    {
+      "id": 6,
+      "sequence": "Backbeat",
+      "x": 0,
+      "y": 6,
+      "direction": "right",
+      "instrument": "snare309",
+      "audible": true
+    },
+    {
+      "id": 7,
+      "sequence": "Chrome",
+      "x": 0,
+      "y": 7,
+      "direction": "right",
+      "instrument": "hat",
+      "audible": true
+    },
+    {
+      "id": 8,
+      "sequence": "Stair_break",
+      "x": 0,
+      "y": 8,
+      "direction": "right",
+      "instrument": "snare309",
+      "audible": true
+    },
+    {
+      "id": 9,
+      "sequence": "Pilot_lamp",
+      "x": 0,
+      "y": 9,
+      "direction": "right",
+      "instrument": "galdrFuneralOrgan",
+      "audible": true
+    },
+    {
+      "id": 10,
+      "sequence": "FX_body",
+      "x": 0,
+      "y": 10,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 11,
+      "sequence": "FX_tape",
+      "x": 0,
+      "y": 11,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 12,
+      "sequence": "FX_metal",
+      "x": 0,
+      "y": 12,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 13,
+      "sequence": "FX_room",
+      "x": 0,
+      "y": 13,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 14,
+      "sequence": "FX_crush",
+      "x": 0,
+      "y": 14,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 15,
+      "sequence": "FX_spread",
+      "x": 0,
+      "y": 15,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    },
+    {
+      "id": 16,
+      "sequence": "FX_hall",
+      "x": 0,
+      "y": 16,
+      "direction": "right",
+      "instrument": "gutterBody",
+      "audible": false
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "change = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "root = [49,45,52,47][change]"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "third = [3,4,4,4][change]"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "set(contact:0, focus:0.68, hardness:0.65, gamma:1.46, resonance:56, attack:0.002, release:0.12, pan:-0.18)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "top = root + 12"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "lift = [0,0,0,12][(t >> 7) % 4]"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "note(top+7, step:3/4, hold:2/5, amp:0.14)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "note(top+7, step:1/4, hold:1/8, amp:0.086)"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "note(top+third, step:1/2, hold:1/4, amp:0.14)"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "note(top+2, step:3/2, hold:3/4, amp:0.12)"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "source": "note(top+third, step:1/2, hold:1/4, amp:0.097)"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "source": "note(top+7, step:3/4, hold:1/2, amp:0.15)"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "source": "note(top+12+lift, step:3/4, hold:1/2, amp:0.12)"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "source": "note(top+[11,11,9,10][change], step:1/2, hold:1/4, amp:0.092)"
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "source": "note(top+7, step:5/4, hold:3/4, amp:0.125)"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "change = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "root = [49,45,52,47][change]"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "third = [3,4,4,4][change]"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "set(attack:0.03, release:0.21, subLvl:0, pan:0.21, revMix:0, chorusMix:0.03, cutoff:1550)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "a = [root+7,root+12,root+12+third]"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "source": "b = [root+7,root+14,root+12+third]"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "source": "note(a, step:5/4, hold:5/8, amp:0.066)"
+    },
+    {
+      "x": 8,
+      "y": 1,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "source": "note(b, step:1/2, hold:1/3, amp:0.048)"
+    },
+    {
+      "x": 10,
+      "y": 1,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "source": "note(a, step:7/4, hold:7/8, amp:0.068)"
+    },
+    {
+      "x": 12,
+      "y": 1,
+      "source": "note(b, step:3/2, hold:1/2, amp:0.05)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "change = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "root = [49,45,52,47][change]"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "third = [3,4,4,4][change]"
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "source": "set(contact:0, focus:0.77, hardness:0.72, gamma:1.4, resonance:80, attack:0.002, release:0.23, pan:0.27)"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "rest(5/2)"
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "source": "note(root+19, step:3/4, hold:2/5, amp:0.095)"
+    },
+    {
+      "x": 6,
+      "y": 2,
+      "source": "note(root+14, step:3/4, hold:1/3, amp:0.07)"
+    },
+    {
+      "x": 7,
+      "y": 2,
+      "source": "rest(3/2)"
+    },
+    {
+      "x": 8,
+      "y": 2,
+      "source": "note(root+12+third, step:1, hold:1/2, amp:0.106)"
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "source": "note(root+12, step:3/2, hold:3/4, amp:0.084)"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "change = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "root = [49,45,52,47][change]"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "third = [3,4,4,4][change]"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "set(attack:0.23, release:0.55, pan:-0.08, revMix:0, chorusMix:0.08, subLvl:0, cutoff:1780)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "note([root+third,root+14], step:4, hold:3, amp:0.073)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "note([root+7,root+12+third], step:4, hold:5/2, amp:0.069)"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "change = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "source": "root = [49,45,52,47][change]"
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "source": "third = [3,4,4,4][change]"
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "source": "bass = root - 12"
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "source": "edge = [380,570,890,690][(t >> 6) % 4]"
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "source": "set(amp:0.106, cutoff:edge, sweep:1180, rq:0.25, decay:0.175, shape:0.74)"
+    },
+    {
+      "x": 6,
+      "y": 4,
+      "source": "note(bass, step:3/4, hit:1, open:1, accent:0.8, slide:0)"
+    },
+    {
+      "x": 7,
+      "y": 4,
+      "source": "note(bass, step:1/4, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 8,
+      "y": 4,
+      "source": "note(bass+12, step:1/4, hit:1, open:1, accent:0.3, slide:0)"
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "source": "note(bass+7, step:1/2, hit:0, open:1, accent:0.35, slide:0.08)"
+    },
+    {
+      "x": 10,
+      "y": 4,
+      "source": "note(bass, step:1/4, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "source": "note(bass, step:1/2, hit:1, open:1, accent:0.65, slide:0)"
+    },
+    {
+      "x": 12,
+      "y": 4,
+      "source": "note(bass, step:1/2, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 13,
+      "y": 4,
+      "source": "note(bass+third, step:3/4, hit:1, open:1, accent:0.5, slide:0)"
+    },
+    {
+      "x": 14,
+      "y": 4,
+      "source": "note(bass, step:1/4, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 15,
+      "y": 4,
+      "source": "note(bass, step:1, hit:1, open:1, accent:0.85, slide:0)"
+    },
+    {
+      "x": 16,
+      "y": 4,
+      "source": "note(bass+7, step:1/2, hit:1, open:1, accent:0.45, slide:0)"
+    },
+    {
+      "x": 17,
+      "y": 4,
+      "source": "note(bass, step:1/2, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 18,
+      "y": 4,
+      "source": "note(bass+12, step:1/2, hit:1, open:1, accent:0.75, slide:0)"
+    },
+    {
+      "x": 19,
+      "y": 4,
+      "source": "note(bass+[14,10,7,10][change], step:1/2, hit:0, open:1, accent:0.4, slide:0.12)"
+    },
+    {
+      "x": 20,
+      "y": 4,
+      "source": "note(bass+7, step:1/2, hit:1, open:1, accent:0.55, slide:0)"
+    },
+    {
+      "x": 21,
+      "y": 4,
+      "source": "note(bass, step:1/2, hit:0, open:0, accent:0, slide:0)"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "note(43, step:1, amp:0.138, rel:0.21)"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "note(43, step:3/2, amp:0.105, rel:0.14)"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "note(46, step:1/2, amp:0.089, rel:0.11)"
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "source": "note(43, step:1, amp:0.128, rel:0.18)"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "rest(1)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "note(49, step:2, amp:0.082, rel:0.105, noiseAmp:0.9)"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "note(51, step:1, amp:0.094, rel:0.115, noiseAmp:0.98)"
+    },
+    {
+      "x": 0,
+      "y": 7,
+      "source": "set(rel:0.03)"
+    },
+    {
+      "x": 1,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 2,
+      "y": 7,
+      "source": "note(6600, step:3/4, amp:0.056)"
+    },
+    {
+      "x": 3,
+      "y": 7,
+      "source": "note(8200, step:1/4, amp:0.025)"
+    },
+    {
+      "x": 4,
+      "y": 7,
+      "source": "note(7200, step:1/2, amp:0.05)"
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 6,
+      "y": 7,
+      "source": "note(6900, step:3/4, amp:0.06)"
+    },
+    {
+      "x": 7,
+      "y": 7,
+      "source": "note(9200, step:1/4, amp:0.027)"
+    },
+    {
+      "x": 8,
+      "y": 7,
+      "source": "note(7900, step:1/2, amp:[0.044,0.023], hits:2)"
+    },
+    {
+      "x": 0,
+      "y": 8,
+      "source": "turnaround = (t >> 5) % 4"
+    },
+    {
+      "x": 1,
+      "y": 8,
+      "source": "rest(3/4)"
+    },
+    {
+      "x": 2,
+      "y": 8,
+      "source": "note(47, step:1/4, amp:0.037, rel:0.045)"
+    },
+    {
+      "x": 3,
+      "y": 8,
+      "source": "note(50, step:3/4, amp:0.075, rel:0.076)"
+    },
+    {
+      "x": 4,
+      "y": 8,
+      "source": "note(43, step:3/4, amp:0.084, instrument:\\kick309, rel:0.11)"
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "source": "note(52, step:1/2, amp:0.047, rel:0.049)"
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "source": "note(51, step:1/2, amp:[0.027,0.05], hits:2, rel:0.037)"
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "source": "note(43, step:3/4, amp:0.108, instrument:\\kick309, rel:0.15)"
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 10,
+      "y": 8,
+      "source": "note(50, step:3/4, amp:0.08, rel:0.083)"
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "source": "note(48, step:1/4, amp:0.039, rel:0.043)"
+    },
+    {
+      "x": 12,
+      "y": 8,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 13,
+      "y": 8,
+      "source": "note(44, step:3/4, amp:0.095, instrument:\\kick309, rel:0.12)"
+    },
+    {
+      "x": 14,
+      "y": 8,
+      "source": "rest(1/2)"
+    },
+    {
+      "x": 15,
+      "y": 8,
+      "source": "note(53, step:1/2, amp:[[0.043],[0.025,0.054],[0.024,0.035,0.059],[0.035,0.066]][turnaround], hits:[1,2,3,2][turnaround], rel:0.034)"
+    },
+    {
+      "x": 0,
+      "y": 9,
+      "source": "set(attack:0.12, release:1.3, cutoff:1150, revMix:0, chorusMix:0.02)"
+    },
+    {
+      "x": 1,
+      "y": 9,
+      "source": "note([49,56,63,64], step:6, hold:4, amp:0.068)"
+    },
+    {
+      "x": 2,
+      "y": 9,
+      "source": "note(68, step:2, hold:1, amp:0.071)"
+    },
+    {
+      "x": 3,
+      "y": 9,
+      "source": "note(64, step:2, hold:1, amp:0.063)"
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "source": "note(63, step:2, hold:1, amp:0.06)"
+    },
+    {
+      "x": 5,
+      "y": 9,
+      "source": "note([49,56,61], step:4, hold:2, amp:0.062)"
+    },
+    {
+      "x": 0,
+      "y": 10,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 11,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 12,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 13,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 14,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 15,
+      "source": "rest(sectionLength)"
+    },
+    {
+      "x": 0,
+      "y": 16,
+      "source": "rest(sectionLength)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Door glass": [
+        0,
+        2,
+        10,
+        16
+      ],
+      "Sodium": [
+        0,
+        1,
+        2,
+        5,
+        10,
+        11
+      ],
+      "Side door": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7,
+        13,
+        12
+      ],
+      "Night clerk": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        14,
+        12,
+        16
+      ],
+      "Vacancy light": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        15,
+        11,
+        13
+      ],
+      "Empty pool": [
+        1,
+        2,
+        3,
+        16,
+        15,
+        11
+      ],
+      "Under glass": [
+        0,
+        2,
+        3,
+        6,
+        13,
+        10
+      ],
+      "Service stairs": [
+        0,
+        4,
+        7,
+        8,
+        14,
+        12,
+        10
+      ],
+      "Static key": [
+        0,
+        1,
+        4,
+        5,
+        7,
+        8,
+        11,
+        12
+      ],
+      "Double booking": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        13,
+        15,
+        16
+      ],
+      "Wake-up call": [
+        0,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        12,
+        14
+      ],
+      "All windows lit": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        10,
+        11,
+        15,
+        16
+      ],
+      "First bus": [
+        0,
+        1,
+        4,
+        5,
+        6,
+        7,
+        13,
+        12
+      ],
+      "Sign goes dark": [
+        0,
+        1,
+        2,
+        11,
+        16
+      ],
+      "Pilot lamp": [
+        9,
+        16
+      ]
+    },
+    "entryCells": {
+      "Door glass": {
+        "0": "send(\\body, 0.035)",
+        "2": "send(\\hall, to:0.43, beats:12)",
+        "10": "fx(\\body, note:61, damping:0.56, brightness:0.38, pan:-0.3)",
+        "16": "fx(\\hall, decay:3.8, damp:0.38, high:0.6, low:0.55)"
+      },
+      "Sodium": {
+        "0": "send(\\body, to:0.16, beats:8)",
+        "1": "send(\\tape, to:0.4, beats:12)",
+        "2": "send(\\hall, to:0.2, beats:6)",
+        "10": "fx(\\body, note:68, structure:0.21)",
+        "11": "fx(\\tape, depth:0.48, rate:0.33, speed:0.64, pan:0.34)"
+      },
+      "Side door": {
+        "1": "send(\\tape, 0.26)",
+        "6": "send(\\room, 0.23)",
+        "7": "send(\\metal, 0.32)",
+        "13": "fx(\\room, room:0.32, damp:0.55, predelay:0.012)",
+        "12": "fx(\\metal, hz:12, pan:-0.36)"
+      },
+      "Night clerk": {
+        "2": "send(\\hall, 0.23)",
+        "7": "send(\\metal, to:0.51, beats:8)",
+        "8": "send(\\crush, to:0.35, beats:4)",
+        "14": "fx(\\crush, threshold:-25, ratio:6, attack:0.008, release:0.085, makeup:6)",
+        "12": "fx(\\metal, hz:67, pan:0.35)",
+        "16": "fx(\\hall, decay:2.3, diffusion:0.64)"
+      },
+      "Vacancy light": {
+        "0": "send(\\body, 0.24)",
+        "1": "send(\\tape, 0.32)",
+        "2": "send(\\hall, 0.2)",
+        "3": "send(\\spread, to:0.54, beats:12)",
+        "6": "send(\\room, 0.28)",
+        "7": "send(\\metal, 0.37)",
+        "8": "send(\\crush, 0.42)",
+        "10": "fx(\\body, note:73, brightness:0.67, damping:0.72)",
+        "15": "fx(\\spread, left:-9, right:11, timeDispersion:0.011)",
+        "11": "fx(\\tape, depth:0.32, speed:0.78)",
+        "13": "fx(\\room, room:0.55, predelay:0.025)"
+      },
+      "Empty pool": {
+        "1": "send(\\tape, to:0.55, beats:8)",
+        "2": "send(\\hall, to:0.52, beats:8)",
+        "3": "send(\\spread, 0.44)",
+        "16": "fx(\\hall, decay:5.2, damp:0.27, low:0.52, high:0.82)",
+        "15": "fx(\\spread, left:0, right:1200, dispersion:0.012)",
+        "11": "fx(\\tape, depth:0.71, variance:0.62, pan:-0.35)"
+      },
+      "Under glass": {
+        "0": "send(\\body, 0.27)",
+        "2": "send(\\hall, 0.4)",
+        "3": "send(\\spread, to:0.28, beats:8)",
+        "6": "send(\\room, 0.58)",
+        "13": "fx(\\room, room:0.8, damp:0.31, lowcut:240, predelay:0.065)",
+        "10": "fx(\\body, note:56, structure:0.46, damping:0.8)"
+      },
+      "Service stairs": {
+        "0": "send(\\body, 0.08)",
+        "7": "send(\\metal, 0.47)",
+        "8": "send(\\crush, 0.55)",
+        "14": "fx(\\crush, threshold:-30, ratio:8, attack:0.004, release:0.064, makeup:8)",
+        "12": "fx(\\metal, hz:-97, pan:-0.28)",
+        "10": "fx(\\body, note:61, damping:0.46)"
+      },
+      "Static key": {
+        "0": "send(\\body, to:0.26, beats:8)",
+        "1": "send(\\tape, 0.47)",
+        "7": "send(\\metal, to:0.21, beats:8)",
+        "8": "send(\\crush, 0.4)",
+        "11": "fx(\\tape, depth:0.83, rate:0.67, pan:0.42)",
+        "12": "fx(\\metal, hz:143, pan:0.42)"
+      },
+      "Double booking": {
+        "2": "send(\\hall, 0.16)",
+        "3": "send(\\spread, 0.39)",
+        "6": "send(\\room, 0.23)",
+        "7": "send(\\metal, 0.43)",
+        "8": "send(\\crush, 0.52)",
+        "13": "fx(\\room, room:0.36, predelay:0.014)",
+        "15": "fx(\\spread, left:-17, right:14, timeDispersion:0.018)",
+        "16": "fx(\\hall, decay:2.4, size:0.8, high:0.65)"
+      },
+      "Wake-up call": {
+        "0": "send(\\body, 0.36)",
+        "2": "send(\\hall, to:0.4, beats:12)",
+        "6": "send(\\room, to:0.38, beats:8)",
+        "8": "send(\\crush, 0.48)",
+        "10": "fx(\\body, note:68, brightness:0.82, damping:0.67)",
+        "12": "fx(\\metal, hz:32, pan:-0.1)",
+        "14": "fx(\\crush, threshold:-22, ratio:4, attack:0.011, release:0.105, makeup:5)"
+      },
+      "All windows lit": {
+        "0": "send(\\body, 0.28)",
+        "1": "send(\\tape, 0.37)",
+        "2": "send(\\hall, 0.24)",
+        "3": "send(\\spread, to:0.59, beats:8)",
+        "6": "send(\\room, 0.27)",
+        "7": "send(\\metal, 0.35)",
+        "8": "send(\\crush, 0.49)",
+        "10": "fx(\\body, note:73, structure:0.3)",
+        "11": "fx(\\tape, depth:0.4, rate:0.51, pan:0.28)",
+        "15": "fx(\\spread, left:-10, right:12, dispersion:0.006)",
+        "16": "fx(\\hall, decay:3.6, size:1.2, diffusion:0.75)"
+      },
+      "First bus": {
+        "0": "send(\\body, to:0.09, beats:12)",
+        "1": "send(\\tape, to:0.19, beats:12)",
+        "6": "send(\\room, to:0.48, beats:12)",
+        "7": "send(\\metal, to:0, beats:16)",
+        "13": "fx(\\room, room:0.73, lowcut:190, predelay:0.041)",
+        "12": "fx(\\metal, hz:8, pan:0)"
+      },
+      "Sign goes dark": {
+        "0": "send(\\body, to:0, beats:8)",
+        "1": "send(\\tape, to:0.52, beats:8)",
+        "2": "send(\\hall, 0.42)",
+        "11": "fx(\\tape, depth:0.68, speed:0.38, pan:-0.33)",
+        "16": "fx(\\hall, decay:4.2, size:1.15, damp:0.41)"
+      },
+      "Pilot lamp": {
+        "9": "send(\\hall, 0.4)",
+        "16": "fx(\\hall, decay:3.5, low:0.55, high:0.74, depth:0.17)"
+      }
+    },
+    "timeline": [
+      {
+        "scene": "Door glass",
+        "beats": 32
+      },
+      {
+        "scene": "Sodium",
+        "beats": 32
+      },
+      {
+        "scene": "Side door",
+        "beats": 32
+      },
+      {
+        "scene": "Night clerk",
+        "beats": 32
+      },
+      {
+        "scene": "Vacancy light",
+        "beats": 64
+      },
+      {
+        "scene": "Empty pool",
+        "beats": 32
+      },
+      {
+        "scene": "Under glass",
+        "beats": 32
+      },
+      {
+        "scene": "Service stairs",
+        "beats": 32
+      },
+      {
+        "scene": "Static key",
+        "beats": 32
+      },
+      {
+        "scene": "Double booking",
+        "beats": 32
+      },
+      {
+        "scene": "Wake-up call",
+        "beats": 32
+      },
+      {
+        "scene": "All windows lit",
+        "beats": 64
+      },
+      {
+        "scene": "First bus",
+        "beats": 32
+      },
+      {
+        "scene": "Sign goes dark",
+        "beats": 16
+      },
+      {
+        "scene": "Pilot lamp",
+        "beats": 16
+      }
+    ]
+  }
+}

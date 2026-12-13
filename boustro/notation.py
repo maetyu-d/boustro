@@ -108,6 +108,9 @@ def notation(n):
         return source(n), "", (), None, False
     name, arguments = n.args
     fields = bind(name, arguments)
+    if name == "gain":
+        detail = f"{short(fields['beats'])} beats" if "beats" in fields else ""
+        return f"Gain {short(fields['to'])} dB", detail, (), None, False
     if name == "ramp":
         control = fields["control"]
         label = control.args[0] if control.op == "symbol" else short(control)
@@ -160,7 +163,7 @@ def overview_label(instruction, label, arrow):
     if name == "flow":
         direction = bind(name, instruction.args[1])["direction"]
         return ARROWS.get(direction.args[0], "ƒ") if direction.op in ("symbol", "string") else "ƒ"
-    return {"rest": "–", "wait": "W", "set": "=", "ramp": "↗", "stop": "■"}.get(name, "·")
+    return {"rest": "–", "wait": "W", "set": "=", "ramp": "↗", "gain": "dB", "stop": "■"}.get(name, "·")
 
 
 def pitch_colours(degrees, binding, semitones=0):

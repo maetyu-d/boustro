@@ -20,7 +20,7 @@ from .files import (
     load,
     new_project,
     save_project_folder,
-    SHOWCASES,
+    FLOW_STUDIES, EFFECT_STUDIES, FULL_PIECES,
     write,
     snapshot,
     restart,
@@ -107,16 +107,12 @@ class Editor:
         lessons = submenu(examples_menu, "Guided demos")
         for number, (title, filename) in enumerate(DEMOS, start=1):
             command(lessons, f"{number:02d}  {title}", lambda path=EXAMPLES / filename: self.open_path(path))
-        studies = submenu(examples_menu, "Flow studies")
-        pieces = submenu(examples_menu, "Full pieces")
-        flow_studies = {"timed-flows.json", "compass-rose.json", "borrowed-seconds.json"}
-        for title, filename in SHOWCASES:
-            if filename in flow_studies:
-                command(studies, title, lambda name=filename: self.open_path(
+        for label, scores in (("Effect studies", EFFECT_STUDIES), ("Flow studies", FLOW_STUDIES),
+                              ("Full pieces", FULL_PIECES)):
+            group = submenu(examples_menu, label)
+            for title, filename in scores:
+                command(group, title, lambda name=filename: self.open_path(
                     EXAMPLES / "showcases" / name, view=self.flows if name == "compass-rose.json" else None))
-        for title, filename in sorted(SHOWCASES):
-            if filename not in flow_studies:
-                command(pieces, title, lambda name=filename: self.open_path(EXAMPLES / "showcases" / name))
         file_menu.add_separator()
         command(file_menu, "Save", self.save)
         command(file_menu, "Save As…", self.save_as)
@@ -195,6 +191,20 @@ class Editor:
         instruments = submenu(menu, "Instruments")
         command(instruments, "Browse and Audition…", self.audition_instrument)
         command(instruments, "Import SynthDefs…", self.import_instrument)
+        effects = submenu(menu, "Effects")
+        from .effects import STOCK_RETURNS
+        for preset, (title, _, _) in STOCK_RETURNS.items():
+            command(effects, f"Add {title}…", lambda key=preset: self.import_effect(key))
+        command(effects, "Import Effect SynthDef…", lambda: self.import_effect(None))
+        returns = submenu(effects, "Insert Send in Cell Editor")
+        def list_returns():
+            returns.delete(0, "end")
+            for alias in self.e.effects:
+                command(returns, alias, lambda name=alias: self.use_template(f"send(\\{name}, 0.3)"))
+            if not self.e.effects:
+                returns.add_command(label="No returns in this project", state="disabled")
+        returns.configure(postcommand=list_returns)
+
         instruments.add_separator()
         for family, bank in standard_banks(EXAMPLES).items():
             presets = submenu(instruments, f"{family} presets")
@@ -325,6 +335,8 @@ class Editor:
         group = submenu(templates, "Control and state")
         for title, instruction in (
             ("Set defaults", "set(step: 1/4, hold: 1/8)"),
+            ("Set part gain", "gain(-6)"),
+            ("Fade part gain", "gain(to: 0, beats: 8)"),
             ("Ramp a control", r"ramp(\cutoff, to: 3200, beats: 8)"),
             ("Local variable", "pitch = (t * 3) % 7"),
         ):
@@ -1258,6 +1270,8 @@ class Editor:
         for binding, saved in zip(self.e.project["bindings"], document["bindings"]):
             binding["file"] = saved["file"]
             self.e.bindings[binding["id"]]["file"] = saved["file"]
+        for binding, saved in zip(self.e.effects.values(), document.get("effects", [])):
+            binding["file"] = saved["file"]
         self.saved_project = document
         self.path = folder / "project.json"
         self.asset_dir = folder
@@ -1315,7 +1329,7 @@ class Editor:
 
             with self.t.state_lock:
                 data = copy.deepcopy(snapshot(self.e))
-            for binding in data["project"]["bindings"]:
+            for binding in data["project"]["bindings"] + data["project"].get("effects", []):
                 binding["file"] = os.path.relpath(
                     (self.asset_dir / binding["file"]).resolve(), Path(name).parent
                 )
@@ -1520,6 +1534,47 @@ class Editor:
             "Auditioning mirrored phrase" if mirror else "Auditioning captured phrase"
         )
 
+    def import_effect(self, stock):
+        from .instruments import definition_controls
+        from .effects import effect_bindings, stock_return
+        from .files import store_instrument
+        preset = stock_return(stock) if stock else None
+        path = EXAMPLES / preset["file"] if stock else filedialog.askopenfilename(
+            parent=self.root, title="Import stereo effect SynthDef", filetypes=[("SynthDef", "*.scsyndef")])
+        if not path:
+            return
+        path = Path(path).resolve()
+        synth, ports = definition_controls(path.read_bytes())
+        names = {}
+        for role, default in (("input", "inBus"), ("output", "outBus")):
+            port = default if default in ports else simpledialog.askstring(
+                "Effect routing", f"Stereo {role} bus control in {synth}", parent=self.root)
+            if not port:
+                return
+            if port not in ports:
+                raise ValueError(f"{synth} has no {port} control")
+            names[role] = port
+        base = stock if stock else re.sub(r"\W+", "_", synth)
+        suggestion, suffix = base, 2
+        while suggestion in self.e.effects:
+            suggestion = f"{base}{suffix}"
+            suffix += 1
+        alias = simpledialog.askstring("Add effect return", "Name used in send and fx cells",
+                                       initialvalue=suggestion, parent=self.root)
+        if not alias:
+            return
+        controls = {k: {} for k, (_, initial) in ports.items() if k not in names.values() and not initial}
+        b = dict(id=alias, synthDef=synth, file=str(path), controls=controls, **names)
+        if stock:
+            b = dict(preset, id=alias, file=str(path))
+        effect_bindings([*self.e.effects.values(), b])
+        self.disconnect()
+        if self.is_project_folder():
+            b["file"] = store_instrument(path, self.asset_dir)
+        self.e.project.setdefault("effects", []).append(b)
+        self.e.effects[alias] = b
+        self.message.set(f"Added {alias} · send(\\{alias}, 0.3)")
+
     def import_instrument(self):
         paths = VoiceBrowser.choose_files(self.root)
         if paths:
@@ -1579,7 +1634,7 @@ class Editor:
         self.silent.set(False)
         self.message.set("Starting audio…" if managed else "Connecting to scsynth…")
         self.root.update_idletasks()
-        self.server = Server(self.e.bindings, self.asset_dir, managed=managed, block_size=self.block_size.get())
+        self.server = Server(self.e.bindings, self.asset_dir, effects=self.e.effects, managed=managed, block_size=self.block_size.get())
         self.server.seconds_per_beat = self.t.spb
         self.t.server = self.server
         self.message.set(f"Ready · scsynth · {self.server.processing_block}-sample blocks")

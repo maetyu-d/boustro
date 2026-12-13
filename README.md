@@ -53,11 +53,33 @@ Open **File → Examples → Full pieces → Bell Siphon** for the refrain versi
 
 From 3:27, **Press** and **Release** exchange two bars at a time. The third reply takes the refrain up an octave into **Confluence** at 4:00. **Silt** stretches it to twice its length, with a final D over the low C♯. In Grid, select the `bell` and `siphon` playheads to follow the accelerating mallet and slowing 303 through the same eight pitches from world cell (0, 1). Their first Arrangement `cfg` value sets the handoff. [Editable score](examples/showcases/bell-siphon.json)
 
+**Small Hall** and **Concert Hall** are stereo NHHall send returns. The first gives percussion a quick, dense tail. The second gives sustained notes a slower bloom. Set bass and midrange decay independently in seconds, for example `fx(\concertHall, bassDecay:5, midDecay:3)`. Both use a fully wet bus, with the dry signal retained on the instrument lane.
+
+Hear Small Hall on the pawl in **The Sticking Point → Teeth engage** and Concert Hall on the bow in **Runout**. In **Bell Siphon**, the choir first feeds Concert Hall in **Glass current**, then opens into a longer decay in **Silt**. In **Copper Return**, compare the two **Pressure** occurrences for the change in snare and clap space.
+
+## First Reverb
+
+Open **File → Examples → Effect studies → First Reverb · Dry and wet**. Press Play. The same two snare hits repeat every bar. The first bar is dry. The second feeds Small Hall, and the gap after the second hit exposes its tail. In Grid, edit the send in cell (3, 0) from 0.7 to 0.25 and commit it to hear a subtler room.
+
+To set this up in your own score, choose **Effects → Add Small Hall · NHHall…**, accept the name `smallHall`, and put `send(\smallHall, 0.7)` in a cell before a note on the same playhead. A later `send(\smallHall, 0)` closes the feed and lets the tail decay.
+
+## Vacancy Light
+
+Open **File → Examples → Full pieces → Vacancy Light · Seven effect returns**. A struck Gutter hook, Galdr keys and a sliding 303 move from a sparse opening into a broken drum groove across 128 bars at 120 BPM. In Arrangement, the instrument rows set or fade the sends. The seven **FX_** rows below them change the named return parameters at section boundaries. Double-click a cell to edit it.
+
+The separate **Vacancy Light · Hall comparison** example switches the desk bell to Concert Hall in **Empty pool** and adds Small Hall to the snare break in **Service stairs**. Select the same sections in the seven-return original for comparison.
+
+At **Vacancy light** (1:04) all seven returns carry audio together. At **Empty pool** (1:36) the drums fall away, the choir's right channel shifts up an octave and the desk bell feeds a longer hall. **Service stairs** (2:08) brings the compressed break forward with a downward frequency shift on the hats. The last four bars give the organ and hall the final cadence. [Editable score](examples/showcases/vacancy-light.json)
+
 ## False Landing
 
 Open **File → Examples → Full pieces → False Landing**. The struck Gutter plays a two-bar hook from the first downbeat. Tap F twice, climb through A♭ to a long C, then answer C–A♭–G–F in the same rhythm. The first two statements have just the mallet and drums. At 1:57 the Galdr organ doubles the mallet and the 303 answers an octave below. Each mallet strike shares a kick, snare or hi-hat with the 180 BPM breakbeat. The transport stays at 90 BPM.
 
 At 2:29 the bowed Gutter moves forward and the organ takes a chromatic detour in **Suspended span**. The second refrain compresses the hook and leaves room for the `aftertone` organ’s descending answer at 3:49. At 4:16 the 303 picks up the opening rhythm on the offbeat. **Full throw** hands it back to the organ over pitched Gutter rolls and snare triplets. In the last two bars the opening hook returns once more, holding back the final F until it lands with the kick at 5:40.
+
+In **Inside rail**, the snare and struck Gutter feed **Break Smash** hardest. The kick feeds it lightly and the hats just brush the detector. The snare’s arrangement cell sets an 83 ms release for the pickup. Change `release:0.083` to `release:0.167` to hear a longer swell. **Wrong foot** closes all four sends. For other scores, choose **Effects → Add Break Smash…** and use the suggested name `smash`.
+
+In **Inside rail**, listen just before the barline at beat 128. The final three-stroke Gutter pickup excites **Tuned Body** on the riff's current root. Its return rings across the downbeat. The send and tuning cells are on the **spring** row.
 
 In Arrangement, the first two lists in `striker`’s `warp` cell give the eight step lengths for its outward and return passes. Each unit is a sixteenth note at the transport tempo. The last value in the mallet’s entry sets its output gain. In **Chalk mark**, it lowers the riff by 6 dB. For the organ and 303, the first two values are total pass durations in beats. The next value sets the starting level, ending level and four gain multipliers, one per four-bar phrase. In Grid, the `skin`, `wire` and `spring` rows contain the snare, hi-hat and mallet ratchets. The last value in `spring`’s `coil` entry selects the same pickup pattern as the snare. [Editable score](examples/showcases/false-landing.json)
 
@@ -234,6 +256,15 @@ cell(1, 0).replace({ note(t % 8) })
 ```
 
 `beat` is the executing head’s beat. `t` is its floor-divided tick number. `set` on a cell freezes a calculated argument. A quoted replacement resolves its variables when a head next executes it. Local addresses use the head’s assigned frame, `world.cell` uses world coordinates, and `here.offset` starts at the executing instruction. Only playhead movement wraps.
+
+**Rhythmic counter resets.** Put these two cells in a looping row on a MIDI-pitched playhead with a quarter-beat tick. The five-note pattern gets a 50% chance to restart every two beats, against a steady sixteenth-note pulse.
+
+| Cell | Instruction |
+| --- | --- |
+| 0 | `resetCounter(\t, every: 2, chance: 1/2)` |
+| 1 | `note([36, 43, 39, 46, 41][t % 5], step: 1/4)` |
+
+Leave out `chance` for a guaranteed reset. A reset applies before the note on the boundary. Revisiting the setup cell keeps the existing pulse. Use `cancelReset(\t)` to stop further resets. For your own counters, initialise a numeric local once (for example `visits = 0`) and use its name, as in `resetCounter(\visits, every: 3/2)`. See [counter reset timing](LANGUAGE.md#counter-resets) for how the flow and section clocks behave.
 
 In an arrangement, **`sectionBeat`** counts beats from the start of the current occurrence, **`sectionLength`** gives its duration in beats, and **`sectionProgress`** is their ratio. Entry cells see zero elapsed beats and zero progress. A grid note samples these values when its cell runs, so put a filter rise on the note itself to hear it change across a section. These read-only names require an active section.
 

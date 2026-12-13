@@ -40,11 +40,11 @@ class OSCDialog(simpledialog.Dialog):
                 entry.grid(row=i,column=col,padx=3,pady=2,sticky="ew")
                 entry.bind("<FocusIn>", lambda _, k=kind:self.show_fields(k))
         self.show_fields("note")
-        ttk.Label(frame,textvariable=self.help,wraplength=560).grid(row=7,columnspan=3,sticky="w",pady=6)
-        ttk.Button(frame,text="Restore standard routes",command=self.defaults).grid(row=8,columnspan=2,sticky="w")
+        ttk.Label(frame,textvariable=self.help,wraplength=560).grid(row=len(self.rows)+2,columnspan=3,sticky="w",pady=6)
+        ttk.Button(frame,text="Restore standard routes",command=self.defaults).grid(row=len(self.rows)+3,columnspan=2,sticky="w")
         if self.output:
-            ttk.Label(frame,text=f"Dropped messages: {self.output.dropped}").grid(row=8,column=2,sticky="e")
-        ttk.Label(frame,textvariable=self.error,foreground="#a52828").grid(row=9,columnspan=3,sticky="w")
+            ttk.Label(frame,text=f"Dropped messages: {self.output.dropped}").grid(row=len(self.rows)+3,column=2,sticky="e")
+        ttk.Label(frame,textvariable=self.error,foreground="#a52828").grid(row=len(self.rows)+4,columnspan=3,sticky="w")
         return first
 
     def show_fields(self,kind):
