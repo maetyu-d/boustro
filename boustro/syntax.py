@@ -35,7 +35,7 @@ directions = (">", "<", "^", "v")
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
-effects = set("note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
+effects = set("harmony followHarmony scale chord recordAudio replayAudio note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
 methods = set(
     "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow".split()
 )
@@ -195,7 +195,7 @@ def validate(n, outer=False):
             validate(n.args[1], True)
             if n.op == "mask":
                 body = base_instruction(n.args[1])
-                require(body.op == "call" and body.args[0] in ("note", "play"),
+                require(body.op == "call" and body.args[0] in ("note", "chord", "play", "replayAudio"),
                         "mask expects a quoted note or phrase playback")
                 validate(n.args[2])
             return
@@ -214,6 +214,12 @@ def validate(n, outer=False):
 
 
 schemas = {
+    "harmony": "name root mode",
+    "followHarmony": "name",
+    "scale": "mode root",
+    "chord": "degree voices step hold instrument params hits inversion spread drop voiceLead",
+    "recordAudio": "name beats",
+    "replayAudio": "name duration beats speed",
     "rampCounter": "counter to beats stepped",
     "resetCounter": "counter every chance",
     "cancelReset": "counter",
@@ -267,11 +273,19 @@ def bind(name, args, method=False):
         require(k not in out, "duplicate " + k)
         require(
             k in fields or (not method and name == "fx")
-            or (not method and name in ("note", "emit", "set") and k != "step"),
+            or (not method and name in ("note", "chord", "emit", "set") and k != "step"),
             "unknown argument " + k,
         )
         out[k] = v
+    if name == "replayAudio":
+        require(len({"duration", "beats", "speed"} & out.keys()) <= 1, "choose speed, duration or beats for audio replay")
     mandatory = {
+        "harmony": "name root mode",
+        "followHarmony": "name",
+        "scale": "mode",
+        "chord": "degree",
+        "recordAudio": "name beats",
+        "replayAudio": "name",
         "rampCounter": "counter to beats",
         "resetCounter": "counter",
         "cancelReset": "counter",

@@ -28,6 +28,12 @@ class Score(VoiceCommands):
         self.live = None  # NRT has no notification channel; IDs are never recycled.
 
 
+    def prepare_sample_buffer(self, msgs):
+        from .sampling import CAPACITY_MS
+        self.sample_buffer = 0
+        msgs.append(message("/b_alloc", self.sample_buffer, self.render_rate * CAPACITY_MS // 1000 + 2, 2))
+
+
 def packet(stream, seconds, messages):
     write_packet(stream, int(seconds * (1 << 32)), messages)
 

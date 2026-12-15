@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from .core import ControlChange, EffectSend, EffectControl, PartGain, RampStart, mapped_pitch, Error, require
 from .instruments import bound_definitions
+from .sampling import AudioTake, AudioReplay, CAPACITY_MS
 
 
 BLOCK_SIZES = (1, 32)
@@ -175,6 +176,12 @@ class VoiceCommands:
         self.send_nodes = {}
         self.part_groups = {}
         self.part_outputs = {}
+        self.sample_buffer = None
+        self.sample_group = None
+        self.sample_prior = None
+        self.sample_clocks = []
+        self.recorded = {}
+        self.sample_players = {}
         self.part_scratch = None
         self.synth_names = {}
         self.timed_gates = set()
@@ -189,6 +196,10 @@ class VoiceCommands:
         self.audio_line_synth = timing_definition(definitions, "boustroAudioLine")
         self.part_input_synth = timing_definition(definitions, "boustroPartInput")
         self.part_output_synth = timing_definition(definitions, "boustroPartOutput")
+        self.sample_input_synth = timing_definition(definitions, "boustroSampleInput")
+        self.sample_clock_synth = timing_definition(definitions, "boustroSampleClock")
+        self.record_synth = timing_definition(definitions, "boustroSampleRecord")
+        self.replay_synth = timing_definition(definitions, "boustroSampleReplay")
         if self.effects:
             from .effects import load_effect_definitions
             self.send_synth = timing_definition(definitions, "boustroSend")
@@ -335,7 +346,8 @@ class VoiceCommands:
     def part_group(self, head, msgs):
         if head not in self.part_groups:
             group = self.allocate()
-            msgs.append(message("/g_new", group, 2 if self.return_group else 1, self.return_group or self.group))
+            after_parts = self.return_group or self.sample_group
+            msgs.append(message("/g_new", group, 2 if after_parts else 1, after_parts or self.group))
             self.part_groups[head] = group
         return self.part_groups[head]
 
@@ -385,7 +397,7 @@ class VoiceCommands:
         bus = self.stereo_bus()
         if self.return_group is None:
             self.return_group = self.allocate()
-            msgs.append(message("/g_new", self.return_group, 1, self.group))
+            msgs.append(message("/g_new", self.return_group, 2 if self.sample_group else 1, self.sample_group or self.group))
         b = self.effects[effect]
         node = self.allocate()
         msgs.append(message("/s_new", self.effect_names[effect], node, 1, self.return_group,
@@ -408,9 +420,63 @@ class VoiceCommands:
                             "target", float(event.target), "seconds", self.segment_seconds(event.start, event.end)))
         self.send_nodes[key] = node
 
+    def sample_frames(self, start, beats):
+        rate = self.render_rate or self.server_rate
+        return max(1, round((start + beats) * self.seconds_per_beat * rate)
+                   - round(start * self.seconds_per_beat * rate))
+
+    def sample_messages(self, event, msgs):
+        rate = self.render_rate or self.server_rate
+        recording = isinstance(event, AudioTake)
+        take = event if recording else event.take
+        if recording:
+            if self.sample_buffer is None:
+                self.prepare_sample_buffer(msgs)
+            if self.sample_group is None:
+                prior = self.stereo_bus()
+                self.sample_prior = prior
+                self.sample_group = self.allocate()
+                msgs.append(message("/s_new", self.sample_input_synth, self.allocate(), 0, self.group, "prior", prior))
+                msgs.append(message("/g_new", self.sample_group, 1, self.group))
+            # Overlapping storage is recycled only after the last reader finishes.
+            left, right = take.offset_ms, take.offset_ms + take.extent_ms
+            self.recorded = {t: deadline for t, deadline in self.recorded.items()
+                             if t.offset_ms >= right or t.offset_ms + t.extent_ms <= left}
+            self.recorded[take] = None
+        else:
+            require(take in self.recorded,
+                    f"{take.name}: audio unavailable; play from its recording cell")
+        first = 1 + round(Fraction(take.offset_ms, 1000) * rate)
+        fields = ("buf", self.sample_buffer, "first", first, "frames", self.sample_frames(take.start, take.beats))
+        nid = self.allocate()
+        if recording:
+            while self.sample_clocks and self.sample_clocks[0][0] <= take.start:
+                self.free_audio_buses.append(heapq.heappop(self.sample_clocks)[1])
+            require(self.free_audio_buses, "no audio bus for recording clock")
+            clock = self.free_audio_buses.pop()
+            # Keep the trigger bus private until the recorder has finished its final block.
+            hold = Fraction(4 * getattr(self, "processing_block", 64), rate) / self.seconds_per_beat
+            heapq.heappush(self.sample_clocks, (take.start + take.beats + hold, clock))
+            msgs.append(message("/s_new", self.sample_clock_synth, self.allocate(), 1, self.sample_group,
+                                "clockBus", clock))
+            prior = self.sample_prior
+            msgs.append(message("/s_new", self.record_synth, nid, 1, self.sample_group,
+                                *fields, "prior", prior, "clockBus", clock))
+        else:
+            group = self.part_group(event.head, msgs)
+            output = self.part_outputs.get(event.head)
+            msgs.append(message("/s_new", self.replay_synth, nid, 2 if output else 1, output or group,
+                                *fields, "playFrames", self.sample_frames(event.start, event.beats)))
+            self.sample_players[nid] = (event.head, event.start + event.beats)
+
     def commands(self, beat, events, stopped=()):
         self.last_beat = beat
         msgs = []
+        for nid, (owner, end) in list(self.sample_players.items()):
+            if end <= beat or owner in stopped:
+                if end > beat:
+                    msgs.append(message("/n_free", nid))
+                del self.sample_players[nid]
         if stopped:
             pending = []
             for entry in sorted(self.releases):
@@ -442,6 +508,9 @@ class VoiceCommands:
             elif fields := self.freeze_bus_fields(head, binding):
                 msgs.append(message("/n_set", nid, *fields))
         for e in events:
+            if isinstance(e, (AudioTake, AudioReplay)):
+                self.sample_messages(e, msgs)
+                continue
             if isinstance(e, EffectSend):
                 self.effect_send(e, msgs)
                 continue
@@ -534,6 +603,10 @@ class Server(VoiceCommands):
         self.prepare_ramps()
         self.effects = effects or {}
         definitions = self.instrument_definitions(bindings, self.directory)
+        # Projects without a sampler never load its graphs or allocate PCM memory.
+        self.sample_definitions = [definitions.pop(name)[1] for name in
+                                   (self.sample_input_synth, self.sample_clock_synth,
+                                    self.record_synth, self.replay_synth)]
         info_synth = timing_definition(definitions, "boustroTimingInfo")
         self.port = port
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -631,11 +704,38 @@ class Server(VoiceCommands):
                 self.assign_ramp_buses(int(info[3]), int(info[5]), int(info[6]), client, reply[2])
             elif managed:
                 self.assign_ramp_buses(int(info[3]), int(info[5]), int(info[6]))
+            clients = reply[2] if len(reply) >= 3 else (1 if managed else None)
+            count = int(info[7]) // clients if clients else 0
+            self.sample_candidates = range((client + 1) * count - 1, client * count - 1, -1)
             self.prepare_halls()
             self.ready = True
         except BaseException:
             self.close()
             raise
+
+    def prepare_sample_buffer(self, msgs=None):
+        if self.sample_buffer is not None:
+            return
+        # Use a free buffer from this client's negotiated partition on shared servers.
+        for buf in self.sample_candidates:
+            self.send(message("/b_query", buf))
+            info = self.await_reply("/b_info", buf)
+            if info[1] == 0:
+                for definition in self.sample_definitions:
+                    self.send(message("/d_recv", definition))
+                    self.await_reply("/done", "/d_recv")
+                self.send(message("/b_alloc", buf, self.server_rate * CAPACITY_MS // 1000 + 2, 2))
+                self.await_reply("/done", "/b_alloc")
+                self.sample_buffer = buf
+                return
+        raise Error("no private scsynth buffer available for audio sampling")
+
+    def release_sample_buffer(self):
+        if self.sample_buffer is not None:
+            self.send(message("/b_free", self.sample_buffer))
+            self.await_reply("/done", "/b_free")
+            self.sample_buffer = None
+            self.recorded.clear()
 
     def send(self, data):
         self.sock.sendto(data, ("127.0.0.1", self.port))
@@ -700,6 +800,9 @@ class Server(VoiceCommands):
 
     def dispatch(self, beat, events, stamp, stopped=(), *, finish=False):
         msgs = self.commands(beat, events, stopped)
+        for event in events:
+            if isinstance(event, AudioTake) and event in self.recorded:
+                self.recorded[event] = stamp + float(event.beats * self.seconds_per_beat)
         if finish:
             msgs.extend(self.finish_range())
         if msgs:
@@ -742,6 +845,7 @@ class Server(VoiceCommands):
         if releases:
             self.send(bundle(end, releases))
             end += 0.1
+        self.recorded = {t: done for t, done in self.recorded.items() if done is not None and done <= end}
         self.send(bundle(end, [message("/g_freeAll", self.group)]))
         time.sleep(max(0, end - time.time()) + 0.02)
         self.sync()
@@ -762,6 +866,12 @@ class Server(VoiceCommands):
         if self.part_scratch is not None:
             self.free_audio_buses.extend((self.part_scratch, self.part_scratch + 1))
             self.part_scratch = None
+        if self.sample_prior is not None:
+            self.free_audio_buses.extend((self.sample_prior, self.sample_prior + 1))
+        self.free_audio_buses.extend(bus for _, bus in self.sample_clocks)
+        self.sample_clocks.clear()
+        self.sample_prior = self.sample_group = None
+        self.sample_players.clear()
         self.live.clear()
 
     def panic(self):
@@ -775,6 +885,7 @@ class Server(VoiceCommands):
                     self.send(message("/n_free", self.group))
                     # Keep this client ID reserved until stale bundles have passed.
                     time.sleep(max(0, self.horizon - time.time()) + 0.02)
+                self.release_sample_buffer()
                 if self.registered:
                     self.send(message("/notify", 0))
         finally:
@@ -790,6 +901,7 @@ class Server(VoiceCommands):
                 self.silence()
                 self.send(message("/n_free", self.group))
                 self.sync()
+            self.release_sample_buffer()
             if self.registered:
                 self.send(message("/notify", 0))
         finally:
@@ -831,6 +943,14 @@ class Transport:
     def start(self, count_in=0):
         if self.server and self.engine.effects:
             self.server.prepare_halls()
+        if self.server and any("recordAudio" in cell["source"] for cell in self.engine.project["cells"]):
+            self.server.prepare_sample_buffer()
+        if self.server and self.engine.samples.named:
+            # Silent seeking, a backend change or a pause mid-take can leave
+            # logical recordings without complete PCM on this server.
+            bank = self.engine.samples
+            bank.named = {k: t for k, t in bank.named.items() if t in self.server.recorded}
+            bank.busy_until.clear()
         self.count_length = count_in
         self.count_number = 1 if count_in else 0
         self.next_click = 0

@@ -161,7 +161,7 @@ class Audio(unittest.TestCase):
                 ("/done", ["/notify", 2, 32]),
                 *[("/done", ["/d_recv"])] * 6,
                 ("/synced", [123]),
-                ("/boustro/timing", [(2 << 26) + 1002, -1, 1, 16384, 48000, 1024, 8]),
+                ("/boustro/timing", [(2 << 26) + 1002, -1, 1, 16384, 48000, 1024, 8, 1024]),
             ]
         )
         with (

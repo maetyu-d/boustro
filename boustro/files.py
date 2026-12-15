@@ -109,6 +109,7 @@ def authored(e):
 def snapshot(e):
     keys = "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split()
     state = {k: pack(getattr(e, k)) for k in keys}
+    state["harmonies"] = pack(e.harmonies)
     state["effect_values"] = pack(e.effect_values)
     state["ramps"] = pack(e.ramps)
     state["song_index"] = e.song_index
@@ -134,6 +135,19 @@ def load(path):
     s = data["state"]
     for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
         setattr(e, k, unpack(s[k]))
+    from .harmony import tuning
+    if "harmonies" in s:
+        e.harmonies = unpack(s["harmonies"])
+        require(isinstance(e.harmonies, dict) and len(e.harmonies) <= 128, "invalid harmonies")
+        for key, value in e.harmonies.items():
+            require(isinstance(key, str) and isinstance(value, tuple) and len(value) == 2, "invalid harmony")
+            tuning(*value)
+    for head in e.heads.values():
+        require(isinstance(head.last_chord, tuple) and len(head.last_chord) <= 16
+                and all(type(n) in (int, F) for n in head.last_chord), "invalid previous chord")
+        if head.scale is not None and not isinstance(head.scale, str):
+            require(isinstance(head.scale, tuple) and len(head.scale) == 2, "invalid scale")
+            tuning(*head.scale)
     from .effects import checked_values
     for effect, values in unpack(s.get("effect_values", {})).items():
         require(effect in e.effects, "unknown saved effect")
@@ -277,11 +291,14 @@ FLOW_STUDIES = (
 )
 
 EFFECT_STUDIES = (
+    ("Loose Hinge · Decimal tape speeds", "loose-hinge.json"),
+    ("Three Speeds · Grid sampler", "three-speeds.json"),
     ("First Reverb · Dry and wet", "first-reverb.json"),
     ("Vacancy Light · Hall comparison", "vacancy-light-halls.json"),
 )
 
 FULL_PIECES = (
+    ("Borrowed Light · Shared harmony", "borrowed-light.json"),
     ("Bell Siphon", "bell-siphon.json"),
     ("Black Tie Optional", "black-tie-optional.json"),
     ("Cover Charge", "cover-charge.json"),

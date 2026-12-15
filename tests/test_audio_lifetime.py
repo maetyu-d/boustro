@@ -42,6 +42,7 @@ class AudioLifetime(unittest.TestCase):
 
     def test_external_panic_frees_only_owned_group(self):
         server = object.__new__(Server)
+        server.prepare_ramps()
         server.process = None
         server.group = 1234
         server.registered = True

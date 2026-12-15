@@ -544,3 +544,48 @@ For a tuned response, put these commands in successive cells. Close the send on 
     send(\body, 0)
 
 Each Long Hall owns a reverb delay network. Multiple parts can feed the same hall to share both its space and processing cost. The private server allocates its delay storage before playback; its processor sleeps until the return is first addressed. Offline export runs the same SynthDef.
+
+### Sampling the stereo mix
+
+`recordAudio(\name, beats:4)` starts recording at the current beat and takes no grid time. Put it immediately before the notes to record, or use a separate playhead. The take contains the sounded stereo mix of boustro’s parts, their gain changes, effect returns and any sample replays. Microphone input and other scsynth clients are excluded. The capture window is measured in transport beats, including any silence in that window.
+
+Any playhead can read the completed take by name. `replayAudio(\name)` plays it once at its original speed. `duration:` is a multiplier of the take length. `beats:` is an alternative absolute playback length. Alternatively, replayAudio(\name, speed:1.5) plays at 1.5 times the original speed in two-thirds of the original time. Choose one of speed, duration or beats. Each accepts a positive expression. Replay advances the playhead like a note. An enclosing flow can change when the next cell is visited. The whole take plays at the speed set by the requested duration, even across a flow return. Pitch follows speed.
+
+| Cell (four-beat take) | Playback length | Playback speed | Pitch |
+| --- | --- | --- | --- |
+| `replayAudio(\name)` | 4 beats | 1× | Original |
+| `replayAudio(\name, duration:1/2)` | 2 beats | 2× | Octave up |
+| `replayAudio(\name, duration:2)` | 8 beats | ½× | Octave down |
+| `replayAudio(\name, beats:3)` | 3 beats | 4/3× | Higher |
+
+The playback uses the receiving part’s gain and sends. Recording the same name again replaces it for future readers. A replay that already started finishes its own take. A missing or unfinished take produces a cell error. Takes share approximately 64 seconds of stereo memory per session. Saving the score saves the instructions. Restarting, restoring a snapshot or seeking past the recorder requires performing the recording cell again to regenerate the audio. Offline export performs the score from the beginning, including when exporting a later selection.
+
+### Shared harmony and diatonic chords
+
+Use one cell per line. A conductor can write a named environment on the grid or in a section entry. Subscribe each pitched part once when it enters.
+
+    harmony(\band, root:D3, mode:\dorian)
+    followHarmony(\band)
+    note(-1)
+    chord(0, voices:4, step:2, hold:3/2)
+
+The four chord tones are D3, F3, A3 and C4. A later harmony command changes subsequent notes on every subscriber. In the grid, give the conductor the lowest playhead ID to write before readers on the same beat. Section entries run before grid visits. Each name is independent. Existing holds and already scheduled strokes keep their pitches.
+
+For a private scale use scale(\lydian, root:F3). The default local root is C4. Roots accept MIDI numbers, pitch names like Fs3 and Bb3, or a numeric expression. Use followHarmony(\off) to restore the instrument’s own tuning. Raw and variant controls pass through unchanged.
+
+Degrees are integers starting at zero and wrap in both directions. In seven-note scales, 7 means one octave up. Chords stack alternate degrees from the requested degree, defaulting to three voices (1–16). Use a polyphonic voice for chords. Step, hold, hits, masks and semitone transposition work as for notes.
+
+Scale names are major (ionian), dorian, phrygian, lydian, mixolydian, minor (aeolian or naturalMinor), locrian, harmonicMinor, melodicMinor (ascending form), majorPentatonic, minorPentatonic, wholeTone, octatonic (half step first) and chromatic.
+
+### Chord voicings
+
+In C major, chord(0, inversion:1) gives E4 G4 C5. Each positive step raises the lowest note an octave. Negative steps lower the highest note, so inversion:-1 gives G3 C4 E4. Signed integers from -128 to 128 are supported, including expressions such as inversion:t % 3 or inversion:rand(3).
+
+After inversion, spread:1 distributes one extra octave across the stack, with the bass fixed and the top raised an octave. Use 0 to 8 additional octaves. Then drop:2 lowers the second voice from the top by an octave. For simultaneous drops use drop:[2,4]. Voice numbers start at 1 and refer to the stack before any drops.
+
+    scale(\major, root:C4)
+    chord(0, voices:4, step:2)
+    chord(3, voices:4, voiceLead:true, step:2)
+    chord(4, voices:4, drop:2, voiceLead:true, step:2)
+
+voiceLead:true chooses the inversion and octave placement with the least total semitone movement from this playhead’s previous sounding chord. Voices pair from the bass upwards, comparing the common voice count when sizes change. An explicit inversion fixes the inversion and allows octave placement. The first chord uses its written position. Masked rests preserve the previous voicing. Each playhead remembers its own pitches through scale changes and snapshots.

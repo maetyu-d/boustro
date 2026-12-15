@@ -108,6 +108,28 @@ def notation(n):
         return source(n), "", (), None, False
     name, arguments = n.args
     fields = bind(name, arguments)
+    if name == "chord":
+        voices = short(fields["voices"]) if "voices" in fields else "3"
+        details = [voices + " voices"]
+        for key in ("inversion", "spread", "drop", "voiceLead"):
+            if key in fields:
+                details.append(key + " " + short(fields[key]))
+        return "Chord " + short(fields["degree"]), " · ".join(details), (), None, False
+    if name in ("scale", "harmony"):
+        root = short(fields["root"]) if "root" in fields else "C4"
+        return root + " " + short(fields["mode"]), short(fields["name"]) if "name" in fields else "Local", (), None, False
+    if name in ("recordAudio", "replayAudio"):
+        target = fields["name"]
+        label = target.args[0] if target.op in ("string", "symbol") else short(target)
+        if "beats" in fields:
+            detail = short(fields["beats"]) + " beats"
+        elif "speed" in fields:
+            detail = short(fields["speed"]) + "× speed"
+        else:
+            scale = short(fields["duration"]) if "duration" in fields else "1"
+            detail = scale + "× duration"
+        action = "Record" if name == "recordAudio" else "Replay"
+        return f"{action} {label}", detail, (), None, False
     if name == "gain":
         detail = f"{short(fields['beats'])} beats" if "beats" in fields else ""
         return f"Gain {short(fields['to'])} dB", detail, (), None, False

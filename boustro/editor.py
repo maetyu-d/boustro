@@ -332,6 +332,20 @@ class Editor:
             ("Emit", "emit(0)"),
         ):
             template(group, title, instruction)
+        group = submenu(templates, "Harmony")
+        template(group, "Set shared harmony", r"harmony(\band, root:D3, mode:\dorian)")
+        template(group, "Follow shared harmony", r"followHarmony(\band)")
+        template(group, "Local scale", r"scale(\major, root:C4)")
+        template(group, "Diatonic seventh", "chord(0, voices:4, step:2, hold:1)")
+        template(group, "Inverted chord", "chord(0, inversion:1)")
+        template(group, "Spread chord", "chord(0, voices:4, spread:1)")
+        template(group, "Drop 2", "chord(0, voices:4, drop:2)")
+        template(group, "Voice-led seventh", "chord(3, voices:4, voiceLead:true)")
+        template(group, "Restore instrument tuning", r"followHarmony(\off)")
+        group = submenu(templates, "Audio sampling")
+        template(group, "Record the mix", r"recordAudio(\take, beats: 4)")
+        template(group, "Replay a sample", r"replayAudio(\take, duration: 1)")
+        template(group, "Replay at a chosen speed", r"replayAudio(\take, speed: 1.5)")
         group = submenu(templates, "Control and state")
         for title, instruction in (
             ("Set defaults", "set(step: 1/4, hold: 1/8)"),

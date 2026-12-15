@@ -10,7 +10,7 @@ import threading
 import time
 from tempfile import NamedTemporaryFile
 
-from .core import ControlChange, EffectControl, EffectSend, PartGain, RampStart, mapped_pitch
+from .core import Event, ControlChange, EffectControl, EffectSend, PartGain, RampStart, mapped_pitch
 from .layout import preference_path
 from .server import message
 
@@ -146,7 +146,7 @@ class OSCOutput:
                 if ramp:
                     values.update(target=event.target, duration=(event.end-event.beat)*spb)
                 return self.packet(kind, values)
-        elif event.audible and "note" in self.routes:
+        elif isinstance(event, Event) and event.audible and "note" in self.routes:
             return self.packet("note", dict(head=event.lane[0], instrument=event.binding,
                                pitch=mapped_pitch(bindings[event.binding],event.degree,event.semitones),
                                hold=event.hold*spb, beat=event.beat, degree=event.degree,

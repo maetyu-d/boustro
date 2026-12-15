@@ -57,6 +57,10 @@ From 3:27, **Press** and **Release** exchange two bars at a time. The third repl
 
 Hear Small Hall on the pawl in **The Sticking Point → Teeth engage** and Concert Hall on the bow in **Runout**. In **Bell Siphon**, the choir first feeds Concert Hall in **Glass current**, then opens into a longer decay in **Silt**. In **Copper Return**, compare the two **Pressure** occurrences for the change in snare and clap space.
 
+## Sample the grid
+
+Open **File → Examples → Effect studies → Three Speeds · Grid sampler**. The top row records a two-beat melody. The bottom row replays the actual stereo capture at its original speed, an octave up in one beat, then an octave down over four beats. In any project, the Cell editor’s **Audio sampling** templates insert the recording and replay instructions.
+
 ## First Reverb
 
 Open **File → Examples → Effect studies → First Reverb · Dry and wet**. Press Play. The same two snare hits repeat every bar. The first bar is dry. The second feeds Small Hall, and the gap after the second hit exposes its tail. In Grid, edit the send in cell (3, 0) from 0.7 to 0.25 and commit it to hear a subtler room.

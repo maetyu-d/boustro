@@ -9,7 +9,9 @@ from collections import deque
 from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
 from .syntax import Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
+from .sampling import AudioReplay, SampleBank
 from .song import Song
+from . import harmony
 from .material import Material, transformed, integer
 
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
@@ -319,6 +321,8 @@ class Head:
     counter_bases: dict = field(default_factory=dict)
     gain: "PartGain | None" = None
     sends: dict = field(default_factory=dict)
+    scale: "tuple | str | None" = None
+    last_chord: tuple = ()
 
     def counter_key(self, name):
         return (name, len(self.flow_returns)) if name in flow_clocks else name
@@ -349,6 +353,8 @@ class Engine:
         self.project = project = copy.deepcopy(project)
         self.grid = {}
         self.grid_revision = 0
+        self.samples = SampleBank()
+        self.harmonies = {}
         self.frames = {}
         self.regions = {}
         self.heads = {}
@@ -598,7 +604,7 @@ class Engine:
 
     def check_authored_instruction(self, instr):
         base = base_instruction(instr)
-        if base.op == "call" and base.args[0] in ("note", "emit", "set", "use", "ramp", "send", "fx"):
+        if base.op == "call" and base.args[0] in ("chord", "note", "emit", "set", "use", "ramp", "send", "fx"):
             # A shared cell may execute under any configured binding.
             failures = []
             for b in self.bindings:
@@ -613,7 +619,7 @@ class Engine:
                         raise
                     failures.append(str(exc))
             raise Error("invalid event instruction: " + ", ".join(failures))
-        if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] == "flow") or (
+        if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] in ("harmony", "scale", "followHarmony", "flow", "recordAudio", "replayAudio")) or (
                 base.op == "method" and base.args[1] == "transpose"):
             self.check_instruction(instr, None)
 
@@ -1298,6 +1304,23 @@ class Engine:
             require(direction in DIR, "invalid direction")
             h.direction = direction
             return
+        if name in ("scale", "harmony", "followHarmony"):
+            key = ev(fields["name"]) if "name" in fields else None
+            if name != "scale":
+                require(isinstance(key, str) and key, "expected a harmony name")
+            if name == "followHarmony":
+                h.scale = None if key == "off" else key
+                return
+            root = fields.get("root")
+            value = self.harmony_root(root, h)
+            tuning = harmony.tuning(value, ev(fields["mode"]))
+            if name == "scale":
+                h.scale = tuning
+            else:
+                require(key != "off" and (key in self.harmonies or len(self.harmonies) < 128),
+                        "reserved harmony name or too many environments")
+                self.harmonies[key] = tuning
+            return
         p = {k: ev(v) for k, v in fields.items()}
         if name in ("cell", "region", "offset"):
             if name == "offset":
@@ -1453,6 +1476,30 @@ class Engine:
             require(p["instrument"] in self.bindings, "missing binding")
             h.binding = p["instrument"]
             return
+        if name in ("recordAudio", "replayAudio"):
+            key = p["name"]
+            require(isinstance(key, str) and key, "expected a sample name")
+            if name == "recordAudio":
+                take = self.samples.record(key, self.now, num(positive(p["beats"])), self.tempo)
+                if self.include_controls:
+                    self.batch.append(take)
+            else:
+                take = self.samples.completed(key, self.now)
+                if "speed" in p:
+                    duration = num(take.beats / positive(p["speed"]))
+                elif "beats" in p:
+                    duration = num(positive(p["beats"]))
+                else:
+                    duration = num(take.beats * positive(p.get("duration", 1)))
+                self.schedule_cell(h, duration)
+                if sounding and h.audible:
+                    # The flow warps grid visits. Explicit tape duration sets
+                    # playback speed independently, even across a flow return.
+                    end = self.now + duration
+                    self.samples.busy_until[take] = max(end, self.samples.busy_until.get(take, end))
+                    if self.include_controls:
+                        self.batch.append(AudioReplay(take, h.id, self.now, duration))
+            return
         if name in ("send", "fx"):
             effect = p.pop("effect")
             require(isinstance(effect, str) and effect in self.effects, "unknown effect return")
@@ -1522,6 +1569,18 @@ class Engine:
                         )
             self.schedule_cell(h, m.w * m.span, pending, semitones=semitones)
             return
+        scale = h.scale
+        voiced = None
+        if name == "chord":
+            require(scale is not None, "chord requires scale or followHarmony")
+            if isinstance(scale, str):
+                require(scale in self.harmonies, f"undefined harmony {scale}")
+                scale = self.harmonies[scale]
+            options = {key: p.pop(key) for key in harmony.VOICING if key in p}
+            shift = semitones + (h.flow_returns[-1].semitones if h.flow_returns else 0)
+            p["degree"] = harmony.voicing(scale, p["degree"], options, h.last_chord, shift)
+            voiced = tuple(num(harmony.pitch(scale, d) + shift) for d in p["degree"])
+            name = "note"
         b = p.get("instrument", h.binding)
         controls = self.bindings[b].get("controls", {}) if b in self.bindings else {}
         # Preserve older instruments with an actual control named hits.
@@ -1541,6 +1600,28 @@ class Engine:
         defaults.update(p)
         degree = p["degree"]
         chord = degree if type(degree) is tuple else (degree,)
+        if isinstance(scale, str):
+            require(scale in self.harmonies, f"undefined harmony {scale}")
+            scale = self.harmonies[scale]
+
+        def sound(d, params):
+            if scale is None:
+                return self.event(h, b, d, params)
+            binding = self.bindings[b]
+            mode = binding["pitch"]["mode"]
+            if mode in ("raw", "variant"):
+                return self.event(h, b, d, params)
+            midi = harmony.pitch(scale, d)
+            if mode == "midi":
+                return self.event(h, b, midi, params)
+            base = 1 if mode in ("ratio", "frequency") else 0
+            hz = mapped_pitch(binding, base)
+            require(hz > 0, "invalid tuning root")
+            shift = F(str(69 + 12 * math.log2(hz / 440)))
+            event = self.event(h, b, base, params).transposed(midi - shift)
+            self.validate_event(event)
+            return event
+
         if ratchet:
             self.charge(count * max(1, len(chord)))
             spacing = num(step / count)
@@ -1548,10 +1629,13 @@ class Engine:
             for index, params in enumerate(stroke_parameters(defaults, controls, count)):
                 onset = num(self.now + index * spacing)
                 for d in chord:
-                    events.append(replace(self.event(h, b, d, params), beat=onset))
+                    events.append(replace(sound(d, params), beat=onset))
         else:
-            events = [self.event(h, b, d, defaults) for d in chord]
+            events = [sound(d, defaults) for d in chord]
         self.schedule_cell(h, step if name == "note" else 0, events if sounding else (), semitones=semitones)
+
+        if voiced and sounding and h.audible and self.bindings[b]["pitch"]["mode"] not in ("raw", "variant"):
+            h.last_chord = voiced
 
     def schedule_cell(self, h, duration, pending=(), *, semitones=0):
         due = self.now + duration
@@ -1596,6 +1680,13 @@ class Engine:
                 self.serial += 1
                 heapq.heappush(self.queue, (e.beat, self.serial, e, origin))
 
+    def harmony_root(self, root, h):
+        if root is None:
+            return 60
+        if root.op == "id" and root.args[0] not in getattr(h, "locals", {}) and root.args[0][:1] in "ABCDEFG":
+            return root.args[0]
+        return self.eval(root, h)
+
     def check_instruction(self, n, h):
         validate(n, True)
         shift = F(0)
@@ -1621,6 +1712,13 @@ class Engine:
         if n.op == "call":
             name, args = n.args
             fields = bind(name, args)
+            if name in ("recordAudio", "replayAudio"):
+                if is_constant(fields["name"]):
+                    key = self.eval(fields["name"], h)
+                    require(isinstance(key, str) and key, "expected a sample name")
+                for field in ("beats", "duration", "speed"):
+                    if field in fields and is_constant(fields[field]):
+                        positive(self.eval(fields[field], h))
             if name in ("send", "fx") and is_constant(fields["effect"]):
                 key = self.eval(fields["effect"], h)
                 require(isinstance(key, str) and key in self.effects, "unknown effect return")
@@ -1646,6 +1744,15 @@ class Engine:
                 for key in ("from", "to"):
                     if key in fields and is_constant(fields[key]):
                         ramp_level(spec, self.eval(fields[key], h))
+            if name in ("scale", "harmony") and is_constant(fields["mode"]):
+                root = fields.get("root")
+                value = self.eval(root, h) if root and is_constant(root) else 60
+                harmony.tuning(value, self.eval(fields["mode"], h))
+            if name == "chord":
+                options = {key: fields.pop(key) for key in harmony.VOICING if key in fields}
+                constants = {k: self.eval(v, h) for k, v in options.items() if is_constant(v)}
+                harmony.validate_voicing(constants, "voices" in options and "voices" not in constants)
+                name = "note"
             if name in ("note", "emit", "set"):
                 binding = fields.get("instrument")
                 target = binding.args[0] if binding and binding.op in ("symbol", "string") else h.binding

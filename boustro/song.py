@@ -16,9 +16,9 @@ def entry_instruction(text):
 def validate_entry_action(action):
     base = base_instruction(action)
     require(base.op in ("empty", "assign", "dir") or
-            (base.op == "call" and base.args[0] in ("set", "ramp", "gain", "fx", "send", "use", "branch", "turn", "flow", "resetCounter", "cancelReset", "rampCounter")) or
+            (base.op == "call" and base.args[0] in ("harmony", "followHarmony", "scale", "set", "ramp", "gain", "fx", "send", "use", "branch", "turn", "flow", "resetCounter", "cancelReset", "rampCounter")) or
             (base.op == "method" and base.args[1] == "transpose"),
-            "Use an assignment, arrow, set, ramp, gain, send, fx, use, turn, branch, flow, counter ramp/reset or cell transposition at section entry")
+            "Use an assignment, arrow, harmony, followHarmony, scale, set, ramp, gain, send, fx, use, turn, branch, flow, counter ramp/reset or cell transposition at section entry")
 
 
 class Song:
