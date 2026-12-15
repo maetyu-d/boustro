@@ -39,7 +39,7 @@ Rectangle {
     function updateViewport() {
         if(sparse && field.cellW>0 && field.cellH>0) {
             host.visibleTiles(field.contentX/field.cellW, field.contentY/field.cellH,
-                              (field.contentX+width)/field.cellW,(field.contentY+height)/field.cellH,field.cellW,field.cellH)
+                              (field.contentX+width)/field.cellW,(field.contentY+field.height)/field.cellH,field.cellW,field.cellH)
             divisions.requestPaint()
         }
     }
@@ -56,12 +56,12 @@ Rectangle {
         if(zoom===1) return
         if(x*field.cellW<field.contentX || (x+1)*field.cellW>field.contentX+width)
             field.contentX=Math.max(0,Math.min(field.contentWidth-width,(x+.5)*field.cellW-width/2))
-        if(y*field.cellH<field.contentY || (y+1)*field.cellH>field.contentY+height)
-            field.contentY=Math.max(0,Math.min(field.contentHeight-height,(y+.5)*field.cellH-height/2))
+        if(y*field.cellH<field.contentY || (y+1)*field.cellH>field.contentY+field.height)
+            field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,(y+.5)*field.cellH-field.height/2))
     }
     function scroll(dx,dy) {
         field.contentX=Math.max(0,Math.min(field.contentWidth-width,field.contentX+dx*field.cellW))
-        field.contentY=Math.max(0,Math.min(field.contentHeight-height,field.contentY+dy*field.cellH))
+        field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,field.contentY+dy*field.cellH))
     }
     function clock(beat,bpm,active) {
         anchorBeat=beat; anchorTime=Date.now(); tempo=bpm; clockBeat=beat; running=active
@@ -86,7 +86,7 @@ Rectangle {
         return [a[1]+(f ? (b[1]-a[1])*f : 0),a[2]+(f ? (b[2]-a[2])*f : 0),a[3],a[4]]
     }
     Canvas {
-        id:divisions;anchors.fill:parent;visible:win.sparse
+        id:divisions;anchors.fill:field;visible:win.sparse
         onPaint:{
             const ctx=getContext("2d");ctx.clearRect(0,0,width,height)
             ctx.strokeStyle="#30393b";ctx.lineWidth=1;ctx.beginPath()
@@ -96,7 +96,11 @@ Rectangle {
         }
     }
     Flickable {
-        id: field; anchors.fill: parent; clip:true
+        id: field
+        width: parent.width
+        height: Math.min(parent.height, win.rows * 128)
+        anchors.verticalCenter: parent.verticalCenter
+        clip: true
         interactive:false
         onContentXChanged:if(win.sparse)Qt.callLater(win.updateViewport)
         onContentYChanged:if(win.sparse)Qt.callLater(win.updateViewport)
@@ -118,29 +122,38 @@ Rectangle {
                 required property int hits
                 required property bool slide
                 required property bool filled
+                readonly property bool roomy: width>=64 && height>=82
                 readonly property bool wide: width>=70 && height>=35
                 readonly property bool selected: win.selectedCol===idx%win.cols && win.selectedRow===Math.floor(idx/win.cols)
                 x:(idx%win.cols)*field.cellW;y:Math.floor(idx/win.cols)*field.cellH
                 width:Math.max(1,field.cellW-1);height:Math.max(1,field.cellH-1)
-                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.22)) : kind==="flow" ? "#25403d" : filled ? "#293134" : "#1a2022"
+                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.32)) : kind==="flow" ? "#25403d" : filled ? "#293134" : "#1a2022"
+                radius: roomy ? 6 : 0
+                Mono {
+                    visible: tile.roomy
+                    anchors.right: parent.right; anchors.rightMargin: 8; y: 7
+                    text: (tile.idx % win.cols) + " · " + Math.floor(tile.idx / win.cols)
+                    color: tile.selected ? win.accent : "#c4cecc"
+                    font.pixelSize: 10
+                }
                 border.width:selected ? 2 : 0;border.color:win.accent;clip:true
-                Rectangle {visible:!!tile.hue;x:3;y:parent.height-4;width:parent.width-6;height:2;color:tile.hue || "transparent"}
+                Rectangle {visible:!!tile.hue;x:3;y:parent.height-(tile.roomy?7:4);width:Math.max(0,parent.width-6);height:tile.roomy?4:2;radius:2;color:tile.hue || "transparent"}
                 Label {
                     anchors.left:parent.left;anchors.right:parent.right;anchors.margins:tile.wide?9:2
                     anchors.verticalCenter:parent.verticalCenter
                     anchors.verticalCenterOffset:tile.wide && tile.detail ? -7 : 1
-                    horizontalAlignment:tile.wide ? Text.AlignLeft : Text.AlignHCenter
+                    horizontalAlignment:tile.wide && !tile.roomy ? Text.AlignLeft : Text.AlignHCenter
                     text:tile.filled ? (tile.wide ? tile.caption : tile.mark) : ""
                     color:tile.hue ? Qt.tint("#ffffff",Qt.alpha(tile.hue,.38)) : win.paper
-                    font.pixelSize:Math.max(8,Math.min(tile.wide?18:12,heightLimit));property real heightLimit:tile.height*.48
+                    font.pixelSize:Math.max(8,Math.min(tile.roomy?21:tile.wide?17:12,heightLimit));property real heightLimit:tile.height*.48
                     font.weight:Font.DemiBold
                 }
-                Mono {visible:tile.wide && !!tile.detail;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:win.quiet}
+                Mono {visible:tile.wide && !!tile.detail;horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:win.quiet}
                 Row {
                     x:4;y:3;visible:tile.hits>1;width:parent.width-8
                     Repeater {model:tile.hits;Rectangle {width:Math.max(1,(tile.width-8)/Math.max(1,tile.hits)-1);height:2;color:tile.hue||win.accent}}
                 }
-                Mono {visible:tile.slide && tile.height>23;anchors.right:parent.right;anchors.top:parent.top;anchors.rightMargin:4;text:"↝";color:win.accent}
+                Mono {visible:tile.slide && tile.height>23;anchors.right:parent.right;anchors.top:parent.top;anchors.rightMargin:4;anchors.topMargin:tile.roomy?22:0;text:"↝";color:win.accent}
 
             }
         }
@@ -206,7 +219,7 @@ Rectangle {
         }
     }
     MouseArea {
-        anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.MiddleButton|Qt.RightButton
+        anchors.fill:field;acceptedButtons:Qt.LeftButton|Qt.MiddleButton|Qt.RightButton
         property real px:0; property real py:0
         function select(x,y,extend) {
             host.cell(Math.floor((field.contentX+x)/field.cellW),Math.floor((field.contentY+y)/field.cellH),extend)
@@ -222,6 +235,6 @@ Rectangle {
     PinchHandler {
         target:null;property real previous:1
         onActiveChanged:previous=1
-        onActiveScaleChanged:if(active){win.zoomAt(activeScale/previous,centroid.position.x,centroid.position.y);previous=activeScale}
+        onActiveScaleChanged:if(active){win.zoomAt(activeScale/previous,centroid.position.x,centroid.position.y-field.y);previous=activeScale}
     }
 }

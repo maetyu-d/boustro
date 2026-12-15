@@ -30,7 +30,7 @@ Rectangle {
         font.family:"Helvetica Neue"; font.pixelSize:13; color:"#eef1e8"
         elide:Text.ElideRight; verticalAlignment:Text.AlignVCenter
     }
-    component Code: Caption {font.family:"Menlo";font.pixelSize:10;color:"#b6c2bd"}
+    component Code: Caption {font.family:"Menlo";font.pixelSize:10;color:"#cad5d0"}
     Rectangle {
         width:timeline.gutter; height:parent.height; color:"#202729"; clip:true
         Item {
@@ -48,7 +48,7 @@ Rectangle {
                 }
             }
         }
-        Code {x:11;y:0;height:timeline.ruler;text:"PLAYHEAD / PART";font.letterSpacing:.7}
+        Code {x:11;y:0;height:timeline.ruler;text:"PLAYHEAD / PART";font.bold:true;font.letterSpacing:.7}
     }
     Item {
         id: chart; x:timeline.gutter+1; width:Math.max(0,parent.width-x);height:parent.height;clip:true
@@ -64,9 +64,9 @@ Rectangle {
                 height:chart.height;clip:true
                 Rectangle {
                     width:Math.max(0,parent.width-1);height:timeline.ruler-1
-                    color:section.selected?"#36433b":"#262e30"
-                    Code {x:6;y:6;width:Math.max(0,parent.width-12);text:"BAR "+section.modelData.bar;color:section.selected?"#dcf69b":"#a9b3b1"}
-                    Caption {x:6;y:25;width:Math.max(0,parent.width-10);text:section.modelData.name;font.weight:Font.DemiBold}
+                    color:section.selected?"#394b3d":"#262e30"
+                    Code {x:6;y:6;width:Math.max(0,parent.width-12);text:(section.width>=62?"BAR ":"")+section.modelData.bar;color:section.selected?"#dcf69b":"#a9b3b1"}
+                    Caption {x:6;y:25;width:Math.max(0,parent.width-10);text:section.modelData.name;font.pixelSize:section.width<92?11:13;font.weight:Font.DemiBold}
                     Rectangle {anchors.bottom:parent.bottom;width:parent.width;height:2;color:section.selected?"#dcf69b":"#404c4c"}
                     TapHandler {onTapped:host.section(section.index,-1,false);onDoubleTapped:host.editSection(section.index,-1)}
                 }
@@ -82,18 +82,20 @@ Rectangle {
                             readonly property bool chosen:section.selected && timeline.partId===part.id
                             y:index*timeline.lane-timeline.panY
                             width:Math.max(0,parent.width-1);height:timeline.lane-1
-                            color:chosen?"#38443c":section.selected?"#242d29":(index%2?"#191f21":"#1d2426")
+                            color:chosen?"#485c49":section.selected?"#28322c":timeline.partId===part.id?"#293437":(index%2?"#191f21":"#1d2426")
                             Rectangle {
                                 x:2;y:4;width:Math.max(0,parent.width-4);height:parent.height-8;radius:3
-                                visible:entry.modelData.on;color:Qt.tint("#263031",Qt.alpha(entry.part.colour,.36))
+                                visible:entry.modelData.on;color:Qt.tint("#263031",Qt.alpha(entry.part.colour,.44))
                                 Rectangle {width:Math.min(3,parent.width);height:parent.height;color:entry.part.colour}
                             }
                             Code {
                                 x:8;width:Math.max(0,parent.width-13);height:parent.height
-                                text:entry.modelData.label || (entry.modelData.on?"●":"")
+                                font.pixelSize:entry.width>100?11:10
+                                text:entry.width<44 ? (entry.modelData.label ? "ƒ" : "") : entry.modelData.label || ""
                                 color:entry.modelData.on?"#f2f5ec":"#a6b0ae"
                             }
-                            Rectangle {visible:entry.modelData.override;x:parent.width-6;y:1;width:5;height:5;color:"#ffd279"}
+                            Rectangle {visible:entry.chosen; anchors.fill:parent; color:"transparent"; border.color:"#dcf69b"; border.width:2;radius:4}
+                            Rectangle {visible:entry.modelData.override;x:parent.width-9;y:2;width:7;height:7;radius:2;color:"#ffd279"}
                             Rectangle {anchors.fill:parent;color:"transparent";border.width:entry.chosen?2:0;border.color:"#dcf69b"}
                             MouseArea {
                                 anchors.fill:parent
@@ -112,9 +114,9 @@ Rectangle {
             visible:timeline.sections.length>0
             x:Math.max(-2,Math.min(timeline.limit*timeline.beatScale-2,timeline.clockBeat*timeline.beatScale)-timeline.panX)
             width:2;height:parent.height;color:"#ffb99b"
-            Rectangle {x:-3;width:8;height:5;color:parent.color}
+            Rectangle {x:-4;width:10;height:7;radius:2;color:parent.color}
         }
-        Caption {visible:timeline.sections.length===0;anchors.centerIn:parent;text:"Add a section to start arranging this score.";color:"#bac4bf"}
+        Caption {visible:timeline.sections.length===0;anchors.centerIn:parent;text:"Choose Add Section… to arrange this grid.";font.pixelSize:15;color:"#bac4bf"}
     }
     WheelHandler {
         target:null;acceptedDevices:PointerDevice.Mouse|PointerDevice.TouchPad

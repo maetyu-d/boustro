@@ -30,7 +30,18 @@ def check_fit(ui, context):
                 yield from children(child)
         tiles=[item for item in children(root) if item.metaObject().indexOfProperty("filled")>=0]
         expected={x+y*ui.e.w for (x,y),node in ui.e.grid.items() if node.op!="empty"}
-        assert {t.property("idx") for t in tiles if t.property("filled")}==expected, context
+        actual = {t.property("idx") for t in tiles if t.property("filled")}
+        if root.property("sparse"):
+            # The overview draws one real cell per occupied screen bucket.
+            _, bounds, dx, dy = ui.graphics.viewport
+            assert bounds == (0, 0, ui.e.w, ui.e.h), context
+            def buckets(indices):
+                return {(i % ui.e.w // dx, i // ui.e.w // dy) for i in indices}
+            assert actual <= expected, context
+            assert buckets(actual) == buckets(expected), context
+            assert len(actual) == len(buckets(actual)), context
+        else:
+            assert actual == expected, context
         for tile in tiles:
             if tile.property("filled"):
                 assert tile.property("caption") and tile.property("mark"), (context,tile.property("idx"))

@@ -41,34 +41,159 @@
       }
     },
     {
-      "id": "sdPianoRhodeySC",
-      "synthDef": "sdPianoRhodeySC",
-      "file": "../synthdefs/collections/synthdefaults/sdPianoRhodeySC.scsyndef",
+      "id": "galdr",
+      "synthDef": "galdr",
+      "file": "../synthdefs/collections/galdr/galdr.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
       },
       "policy": "gated",
       "defaults": {
-        "pan": -0.18,
-        "amp": 0.095,
-        "vel": 0.7,
-        "modIndex": 0.32
+        "amp": 0.1,
+        "pan": 0,
+        "osc1Wave": 4,
+        "osc2Wave": 4,
+        "osc2Semi": 12,
+        "osc2Lvl": 0.19,
+        "subLvl": 0,
+        "attack": 0.009,
+        "decay": 0.38,
+        "sustain": 0.36,
+        "release": 0.29,
+        "cutoff": 2900,
+        "fmAmt": 0.065,
+        "velocity": 0.7,
+        "chorusMix": 0.16,
+        "revMix": 0.1
       },
       "controls": {
-        "pan": {},
         "amp": {},
-        "vel": {},
-        "modIndex": {},
-        "mix": {},
-        "lfoSpeed": {},
-        "lfoDepth": {}
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
       },
       "gate": {
         "control": "gate",
         "start": 1,
         "release": 0
-      }
+      },
+      "tempoControl": "bpm"
     },
     {
       "id": "gutterBodyRub",
@@ -397,7 +522,7 @@
     {
       "id": 1,
       "sequence": "window",
-      "instrument": "sdPianoRhodeySC",
+      "instrument": "galdr",
       "x": 0,
       "y": 1,
       "direction": "right"
@@ -485,7 +610,7 @@
     {
       "id": 12,
       "sequence": "threshold",
-      "instrument": "sdPianoRhodeySC",
+      "instrument": "galdr",
       "x": 0,
       "y": 12,
       "direction": "right"
@@ -504,7 +629,7 @@
       "y": 14,
       "direction": "right",
       "sequence": "reflections",
-      "instrument": "sdPianoRhodeySC"
+      "instrument": "galdr"
     },
     {
       "id": 15,
@@ -693,47 +818,47 @@
     {
       "x": 0,
       "y": 1,
-      "source": "set(amp: 0.085, modIndex: 0.19, lfoDepth: 0.035, pan: 0.12)"
+      "source": "set(amp: 0.085, fmAmt:0.0475, lfo1Depth:0.035, pan: 0.12)"
     },
     {
       "x": 1,
       "y": 1,
-      "source": "note([60, 63, 67, 70], step: 4, vel: 0.58, hold: 7/2)"
+      "source": "note([60, 63, 67, 70], step: 4, velocity:0.58, hold: 7/2)"
     },
     {
       "x": 2,
       "y": 1,
-      "source": "note([58, 63, 67], step: 4, vel: 0.53, hold: 3)"
+      "source": "note([58, 63, 67], step: 4, velocity:0.53, hold: 3)"
     },
     {
       "x": 3,
       "y": 1,
-      "source": "note([60, 63, 67, 68], step: 4, vel: 0.59, hold: 15/4)"
+      "source": "note([60, 63, 67, 68], step: 4, velocity:0.59, hold: 15/4)"
     },
     {
       "x": 4,
       "y": 1,
-      "source": "note([58, 63, 65, 68], step: 4, vel: 0.46, hold: 7/2)"
+      "source": "note([58, 63, 65, 68], step: 4, velocity:0.46, hold: 7/2)"
     },
     {
       "x": 5,
       "y": 1,
-      "source": "note([58, 62, 63, 67], step: 4, vel: 0.62, hold: 3)"
+      "source": "note([58, 62, 63, 67], step: 4, velocity:0.62, hold: 3)"
     },
     {
       "x": 6,
       "y": 1,
-      "source": "note([58, 63, 67, 70], step: 4, vel: 0.51, hold: 7/2)"
+      "source": "note([58, 63, 67, 70], step: 4, velocity:0.51, hold: 7/2)"
     },
     {
       "x": 7,
       "y": 1,
-      "source": "note([60, 63, 65, 70], step: 4, vel: 0.56, hold: 15/4)"
+      "source": "note([60, 63, 65, 70], step: 4, velocity:0.56, hold: 15/4)"
     },
     {
       "x": 8,
       "y": 1,
-      "source": "note([57, 62, 65, 68], step: 4, vel: 0.48, hold: 3)"
+      "source": "note([57, 62, 65, 68], step: 4, velocity:0.48, hold: 3)"
     },
     {
       "x": 0,
@@ -1298,7 +1423,7 @@
     {
       "x": 0,
       "y": 12,
-      "source": "set(amp: 0.095, vel: 0.53, modIndex: 0.14)"
+      "source": "set(amp: 0.095, velocity:0.53, fmAmt:0.035)"
     },
     {
       "x": 1,
@@ -1378,7 +1503,7 @@
     {
       "x": 0,
       "y": 14,
-      "source": "set(amp: 0.105, modIndex: 0.10, vel: 0.48, lfoDepth: 0.065, pan: 0.23)"
+      "source": "set(amp: 0.105, fmAmt:0.025, velocity:0.48, lfo1Depth:0.065, pan: 0.23)"
     },
     {
       "x": 1,

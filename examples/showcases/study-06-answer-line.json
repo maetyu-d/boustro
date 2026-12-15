@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "tempo": 118,
+  "seed": 196,
+  "defaultStep": "1/4",
+  "grid": {
+    "width": 5,
+    "height": 3
+  },
+  "bindings": [
+    {
+      "id": "glass",
+      "synthDef": "boustroHotrod309",
+      "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "scaleDegree",
+        "control": "freq",
+        "rootHz": 261.625565,
+        "ratios": [
+          1,
+          1.122462,
+          1.259921,
+          1.33484,
+          1.498307,
+          1.681793,
+          1.887749
+        ],
+        "period": 2
+      },
+      "defaults": {
+        "amp": 0.21,
+        "hold": "1/4",
+        "wander": 0,
+        "drive": 1.3,
+        "cutoff": 1800,
+        "resonance": 1.2,
+        "release": 0.105
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "attack": {
+          "min": 0.001,
+          "max": 8
+        },
+        "release": {
+          "min": 0.005,
+          "max": 12
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "lead",
+      "x": 0,
+      "y": 0,
+      "width": 5,
+      "height": 1
+    },
+    {
+      "id": "answer",
+      "x": 0,
+      "y": 1,
+      "width": 5,
+      "height": 2
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "lead",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 1,
+      "sequence": "answer",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(0,hold:1/4,step:1/2,amp:0.22,pan:-0.55)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "note(2,step:1/2,hold:1/4,amp:0.18,pan:-0.55)"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "note(4,hits:3,step:1,hold:1/6,amp:0.19,pan:-0.55)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "rest(1)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "note(3,step:1,hold:1/2,amp:0.26,pan:-0.55)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "wait(8)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": ">"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "playWhenSilent(\\lead,{note(6,step:1/4,hold:1/8,pan:0.55)})"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "playWhenSilent(\\lead,{note(4,step:1/4,hold:1/8,pan:0.55)})"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "v"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "^"
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "source": "<"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Solo": [
+        0
+      ],
+      "Double": [
+        0,
+        1
+      ],
+      "Fill the gaps": [
+        0,
+        1
+      ]
+    },
+    "timeline": [
+      {
+        "scene": "Solo",
+        "beats": 4
+      },
+      {
+        "scene": "Double",
+        "beats": 8
+      },
+      {
+        "scene": "Fill the gaps",
+        "beats": 4
+      }
+    ],
+    "entryCells": {
+      "Double": {
+        "1": "gain(5); when(\\lead,\\onset,{note(triggerDegree+7,hold:triggerHold,amp:triggerAmp,pan:0.55)})"
+      },
+      "Fill the gaps": {
+        "1": "follow(\\off)"
+      },
+      "Solo": {
+        "0": "gain(5)"
+      }
+    }
+  }
+}

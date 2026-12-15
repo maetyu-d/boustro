@@ -9,178 +9,326 @@
   },
   "bindings": [
     {
-      "id": "dxkBd1",
-      "synthDef": "dxkBd1",
-      "file": "../synthdefs/collections/dxk/dxkBd1.scsyndef",
+      "id": "kick309",
+      "synthDef": "kick_oto309",
+      "file": "../synthdefs/acid/kick_oto309.scsyndef",
+      "policy": "oneShot",
       "pitch": {
         "mode": "raw",
-        "control": "basefreq"
+        "control": "filterHarmonic"
       },
-      "policy": "oneShot",
       "defaults": {
         "amp": 0.17,
-        "pan": 0,
-        "overdrive": 2.1,
-        "len": 0.19,
-        "lop": 1000
+        "rel": 0.19
       },
       "controls": {
-        "t_trig": {},
-        "overdrive": {},
-        "len": {},
-        "att": {},
-        "fgprop": {},
-        "fgdprop": {},
-        "noisiness": {},
-        "lop": {},
-        "amp": {},
-        "pan": {}
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "preamp": {
+          "min": 0.1,
+          "max": 3
+        },
+        "rel": {
+          "min": 0.03,
+          "max": 1
+        }
       }
     },
     {
-      "id": "dxkSd3",
-      "synthDef": "dxkSd3",
-      "file": "../synthdefs/collections/dxk/dxkSd3.scsyndef",
-      "pitch": {
-        "mode": "raw",
-        "control": "basefreq"
-      },
+      "id": "snare309",
+      "synthDef": "snareOto309",
+      "file": "../synthdefs/acid/snareOto309.scsyndef",
       "policy": "oneShot",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
       "defaults": {
         "amp": 0.059,
-        "pan": 0.09,
-        "len": 0.14
+        "rel": 0.14
       },
       "controls": {
-        "t_trig": {},
-        "att": {},
-        "len": {},
-        "lopfreq": {},
-        "rq": {},
-        "tone": {},
-        "snare": {},
-        "amp": {},
-        "pan": {}
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "noiseAmp": {
+          "min": 0,
+          "max": 2
+        },
+        "rel": {
+          "min": 0.02,
+          "max": 1
+        }
       }
     },
     {
-      "id": "dxkHh2",
-      "synthDef": "dxkHh2",
-      "file": "../synthdefs/collections/dxk/dxkHh2.scsyndef",
+      "id": "hat",
+      "synthDef": "hihatElectro",
+      "file": "../synthdefs/acid/hihatElectro.scsyndef",
+      "policy": "oneShot",
       "pitch": {
         "mode": "raw",
-        "control": "lp"
+        "control": "filterFreq"
       },
-      "policy": "oneShot",
       "defaults": {
         "amp": 0.1,
-        "pan": -0.23,
-        "len": 0.055
+        "rel": 0.055
       },
       "controls": {
-        "t_trig": {},
-        "len": {},
-        "att": {},
-        "rq": {},
-        "bplow": {},
-        "bphigh": {},
-        "amp": {},
-        "pan": {}
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "rel": {
+          "min": 0.01,
+          "max": 1
+        },
+        "rq": {
+          "min": 0.1,
+          "max": 1
+        }
       }
     },
     {
-      "id": "ppVarSaw",
-      "synthDef": "ppVarSaw",
-      "file": "../synthdefs/collections/ported/ppVarSaw.scsyndef",
+      "id": "hotrod309",
+      "synthDef": "boustroHotrod309",
+      "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "defaults": {
+        "amp": 0.14,
+        "cutoff": 940,
+        "resonance": 1.14
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "attack": {
+          "min": 0.001,
+          "max": 8
+        },
+        "release": {
+          "min": 0.005,
+          "max": 12
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    },
+    {
+      "id": "galdrAshHarpsichord",
+      "synthDef": "galdrAshHarpsichord",
+      "file": "../synthdefs/collections/galdr/galdrAshHarpsichord.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
       },
       "policy": "gated",
       "defaults": {
-        "amp": 0.14,
+        "amp": 0.155,
         "pan": 0,
-        "width": 0.32,
-        "shape": 0.27
+        "velocity": 0.71,
+        "attack": 0.008,
+        "release": 0.26,
+        "cutoff": 2400
       },
       "controls": {
         "amp": {},
         "pan": {},
-        "width": {},
-        "shape": {}
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
       },
       "gate": {
         "control": "gate",
         "start": 1,
         "release": 0
-      }
+      },
+      "tempoControl": "bpm"
     },
     {
-      "id": "sdPianoMDA",
-      "synthDef": "sdPianoMDA",
-      "file": "../synthdefs/collections/synthdefaults/sdPianoMDA.scsyndef",
+      "id": "gutterBody",
+      "synthDef": "gutterBody",
+      "file": "../synthdefs/collections/gutter/gutterBody.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
       },
       "policy": "gated",
-      "defaults": {
-        "amp": 0.31,
-        "vel": 71,
-        "muffle": 0.72,
-        "stereo": 0.58
-      },
-      "controls": {
-        "vel": {},
-        "decay": {},
-        "release": {},
-        "hard": {},
-        "velhard": {},
-        "muffle": {},
-        "velmuff": {},
-        "velcurve": {},
-        "stereo": {},
-        "tune": {},
-        "random": {},
-        "stretch": {},
-        "sustain": {},
-        "mul": {},
-        "add": {},
-        "amp": {}
-      },
-      "gate": {
-        "control": "gate",
-        "start": 1,
-        "release": 0
-      }
-    },
-    {
-      "id": "ppString",
-      "synthDef": "ppString",
-      "file": "../synthdefs/collections/ported/ppString.scsyndef",
-      "pitch": {
-        "mode": "midi",
-        "control": "freq"
-      },
-      "policy": "oneShot",
       "defaults": {
         "amp": 0.091,
         "pan": 0.32,
-        "structure": 0.28,
-        "damping": 0.45
+        "damping": 0.45,
+        "hardness": 0.42
       },
       "controls": {
         "amp": {},
         "pan": {},
-        "structure": {},
-        "brightness": {},
-        "damping": {}
+        "contact": {},
+        "gamma": {},
+        "hardness": {},
+        "damping": {},
+        "resonance": {},
+        "spread": {},
+        "attack": {},
+        "release": {},
+        "focus": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
       }
     },
     {
-      "id": "ppTapeChew",
-      "synthDef": "ppTapeChew",
-      "file": "../synthdefs/collections/ported/ppTapeChew.scsyndef",
+      "id": "galdrAuroraVeil",
+      "synthDef": "galdrAuroraVeil",
+      "file": "../synthdefs/collections/galdr/galdrAuroraVeil.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
@@ -189,94 +337,574 @@
       "defaults": {
         "amp": 0.088,
         "pan": -0.31,
-        "depth": 0.54
+        "attack": 0.12,
+        "release": 0.4
       },
       "controls": {
         "amp": {},
         "pan": {},
-        "mix": {},
-        "bufnum": {},
-        "externalBuffer": {},
-        "depth": {},
-        "rate": {},
-        "variance": {}
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
       },
       "gate": {
         "control": "gate",
         "start": 1,
         "release": 0
-      }
+      },
+      "tempoControl": "bpm"
     },
     {
-      "id": "sdMarimba",
-      "synthDef": "sdMarimba",
-      "file": "../synthdefs/collections/synthdefaults/sdMarimba.scsyndef",
-      "pitch": {
-        "mode": "midi",
-        "control": "freq"
-      },
-      "policy": "oneShot",
-      "defaults": {
-        "amp": 0.028,
-        "pan": 0.45,
-        "t60": 0.35
-      },
-      "controls": {
-        "t60": {},
-        "pitchy": {},
-        "amp": {},
-        "pan": {}
-      }
-    },
-    {
-      "id": "sdPianoRhodeySC",
-      "synthDef": "sdPianoRhodeySC",
-      "file": "../synthdefs/collections/synthdefaults/sdPianoRhodeySC.scsyndef",
+      "id": "galdrBoneChimes",
+      "synthDef": "galdrBoneChimes",
+      "file": "../synthdefs/collections/galdr/galdrBoneChimes.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
       },
       "policy": "gated",
       "defaults": {
-        "pan": -0.18,
-        "amp": 0.095,
-        "vel": 0.7,
-        "modIndex": 0.32
+        "amp": 0.06,
+        "pan": 0.45,
+        "release": 0.35
       },
       "controls": {
-        "pan": {},
         "amp": {},
-        "vel": {},
-        "modIndex": {},
-        "mix": {},
-        "lfoSpeed": {},
-        "lfoDepth": {}
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
       },
       "gate": {
         "control": "gate",
         "start": 1,
         "release": 0
-      }
+      },
+      "tempoControl": "bpm"
     },
     {
-      "id": "dxkGong1",
-      "synthDef": "dxkGong1",
-      "file": "../synthdefs/collections/dxk/dxkGong1.scsyndef",
+      "id": "galdr",
+      "synthDef": "galdr",
+      "file": "../synthdefs/collections/galdr/galdr.scsyndef",
       "pitch": {
         "mode": "midi",
         "control": "freq"
       },
-      "policy": "oneShot",
+      "policy": "gated",
+      "defaults": {
+        "amp": 0.095,
+        "pan": -0.18,
+        "osc1Wave": 4,
+        "osc2Wave": 4,
+        "osc2Semi": 12,
+        "osc2Lvl": 0.19,
+        "subLvl": 0,
+        "attack": 0.009,
+        "decay": 0.38,
+        "sustain": 0.36,
+        "release": 0.29,
+        "cutoff": 2900,
+        "fmAmt": 0.065,
+        "velocity": 0.7,
+        "chorusMix": 0.16,
+        "revMix": 0.1
+      },
+      "controls": {
+        "amp": {},
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
+    },
+    {
+      "id": "galdrIronBell",
+      "synthDef": "galdrIronBell",
+      "file": "../synthdefs/collections/galdr/galdrIronBell.scsyndef",
+      "pitch": {
+        "mode": "midi",
+        "control": "freq"
+      },
+      "policy": "gated",
       "defaults": {
         "amp": 0.1,
         "pan": 0.22
       },
       "controls": {
-        "t_trig": {},
         "amp": {},
-        "dr": {},
-        "pan": {}
-      }
+        "pan": {},
+        "bpm": {},
+        "attack": {},
+        "decay": {},
+        "sustain": {},
+        "release": {},
+        "fAttack": {},
+        "fDecay": {},
+        "fSustain": {},
+        "fRelease": {},
+        "env3A": {},
+        "env3D": {},
+        "env3S": {},
+        "env3R": {},
+        "lfo1Sync": {},
+        "lfo1Rate": {},
+        "lfo1Shape": {},
+        "lfo2Sync": {},
+        "lfo2Rate": {},
+        "lfo2Shape": {},
+        "velocity": {},
+        "pressure": {},
+        "wheel": {},
+        "modSrc1": {},
+        "modAmt1": {},
+        "modDst1": {},
+        "modSrc2": {},
+        "modAmt2": {},
+        "modDst2": {},
+        "modSrc3": {},
+        "modAmt3": {},
+        "modDst3": {},
+        "modSrc4": {},
+        "modAmt4": {},
+        "modDst4": {},
+        "modSrc5": {},
+        "modAmt5": {},
+        "modDst5": {},
+        "modSrc6": {},
+        "modAmt6": {},
+        "modDst6": {},
+        "modSrc7": {},
+        "modAmt7": {},
+        "modDst7": {},
+        "modSrc8": {},
+        "modAmt8": {},
+        "modDst8": {},
+        "glide": {},
+        "driftAmt": {},
+        "bend": {},
+        "lfo1Depth": {},
+        "osc1Oct": {},
+        "osc1Wave": {},
+        "osc1Uni": {},
+        "osc1Det": {},
+        "osc1Spread": {},
+        "osc1PW": {},
+        "osc1Morph": {},
+        "osc1Lvl": {},
+        "osc2Semi": {},
+        "osc2Oct": {},
+        "osc2Wave": {},
+        "osc2Uni": {},
+        "osc2Det": {},
+        "osc2Spread": {},
+        "osc2PW": {},
+        "osc2Morph": {},
+        "osc2Lvl": {},
+        "fmAmt": {},
+        "oscSync": {},
+        "subOct": {},
+        "subWave": {},
+        "subLvl": {},
+        "noiseType": {},
+        "noiseLvl": {},
+        "resonance": {},
+        "keytrack": {},
+        "fEnvAmt": {},
+        "lfo2Depth": {},
+        "cutoff": {},
+        "filterType": {},
+        "vowel": {},
+        "distType": {},
+        "distDrive": {},
+        "distTone": {},
+        "distMix": {},
+        "crushBits": {},
+        "crushRate": {},
+        "rmFreq": {},
+        "tremSync": {},
+        "tremRate": {},
+        "tremShape": {},
+        "delayMix": {},
+        "revMix": {},
+        "delaySync": {},
+        "delayTime": {},
+        "revSize": {},
+        "revPre": {},
+        "revWidth": {},
+        "revShimmer": {},
+        "filterDrive": {},
+        "bzDensity": {},
+        "bzSize": {},
+        "bzPitch": {},
+        "bzSpread": {},
+        "bzLvl": {},
+        "crushMix": {},
+        "rmMix": {},
+        "chorusRate": {},
+        "chorusDepth": {},
+        "chorusMix": {},
+        "tremDepth": {},
+        "delayFb": {},
+        "delayMax": {
+          "rate": "initial"
+        },
+        "revDamp": {},
+        "gain": {}
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      },
+      "tempoControl": "bpm"
     }
   ],
   "sequences": [
@@ -365,7 +993,7 @@
       "x": 0,
       "y": 0,
       "direction": "right",
-      "instrument": "dxkBd1"
+      "instrument": "kick309"
     },
     {
       "id": 1,
@@ -373,7 +1001,7 @@
       "x": 0,
       "y": 1,
       "direction": "right",
-      "instrument": "dxkSd3"
+      "instrument": "snare309"
     },
     {
       "id": 2,
@@ -381,7 +1009,7 @@
       "x": 0,
       "y": 2,
       "direction": "right",
-      "instrument": "dxkHh2"
+      "instrument": "hat"
     },
     {
       "id": 3,
@@ -389,7 +1017,7 @@
       "x": 0,
       "y": 3,
       "direction": "right",
-      "instrument": "ppVarSaw"
+      "instrument": "hotrod309"
     },
     {
       "id": 4,
@@ -397,7 +1025,7 @@
       "x": 0,
       "y": 4,
       "direction": "right",
-      "instrument": "sdPianoMDA"
+      "instrument": "galdrAshHarpsichord"
     },
     {
       "id": 5,
@@ -405,7 +1033,7 @@
       "x": 0,
       "y": 5,
       "direction": "right",
-      "instrument": "ppString"
+      "instrument": "gutterBody"
     },
     {
       "id": 6,
@@ -413,7 +1041,7 @@
       "x": 0,
       "y": 6,
       "direction": "right",
-      "instrument": "ppTapeChew"
+      "instrument": "galdrAuroraVeil"
     },
     {
       "id": 7,
@@ -421,7 +1049,7 @@
       "x": 0,
       "y": 7,
       "direction": "right",
-      "instrument": "sdMarimba"
+      "instrument": "galdrBoneChimes"
     },
     {
       "id": 8,
@@ -429,7 +1057,7 @@
       "x": 0,
       "y": 8,
       "direction": "right",
-      "instrument": "sdPianoRhodeySC"
+      "instrument": "galdr"
     },
     {
       "id": 9,
@@ -437,7 +1065,7 @@
       "x": 0,
       "y": 9,
       "direction": "right",
-      "instrument": "dxkGong1"
+      "instrument": "galdrIronBell"
     },
     {
       "id": 10,
@@ -445,24 +1073,24 @@
       "x": 0,
       "y": 10,
       "direction": "right",
-      "instrument": "sdPianoMDA"
+      "instrument": "galdrAshHarpsichord"
     }
   ],
   "cells": [
     {
       "x": 0,
       "y": 0,
-      "source": "note(49, step:3/2)"
+      "source": "note(1, step:3/2)"
     },
     {
       "x": 1,
       "y": 0,
-      "source": "note(46, step:1/2, amp:0.092)"
+      "source": "note(0.9, step:1/2, amp:0.092)"
     },
     {
       "x": 2,
       "y": 0,
-      "source": "note(49, step:3/4)"
+      "source": "note(1, step:3/4)"
     },
     {
       "x": 3,
@@ -472,7 +1100,7 @@
     {
       "x": 4,
       "y": 0,
-      "source": "note(54, step:1/2, amp:0.068)"
+      "source": "note(1.15, step:1/2, amp:0.068)"
     },
     {
       "x": 0,
@@ -482,7 +1110,7 @@
     {
       "x": 1,
       "y": 1,
-      "source": "note(166, step:3/4)"
+      "source": "note(52, step:3/4)"
     },
     {
       "x": 2,
@@ -492,12 +1120,12 @@
     {
       "x": 3,
       "y": 1,
-      "source": "note(181, step:3/4)"
+      "source": "note(54, step:3/4)"
     },
     {
       "x": 4,
       "y": 1,
-      "source": "note(146, step:1/4, hits:strokes, amp:0.016)"
+      "source": "note(50, step:1/4, hits:strokes, amp:0.016)"
     },
     {
       "x": 0,
@@ -737,7 +1365,7 @@
     {
       "x": 0,
       "y": 9,
-      "source": "note([41,37,44,39][(t >> 5) % 4] + 12, step:5, dr:1.7)"
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 12, step:5, release:1.7)"
     },
     {
       "x": 1,
@@ -752,12 +1380,12 @@
     {
       "x": 3,
       "y": 9,
-      "source": "note([41,37,44,39][(t >> 5) % 4] + 19, step:2, dr:0.85)"
+      "source": "note([41,37,44,39][(t >> 5) % 4] + 19, step:2, release:0.85)"
     },
     {
       "x": 0,
       "y": 10,
-      "source": "note([53,60,63,68], step:4, hold:7/2, vel:64)"
+      "source": "note([53,60,63,68], step:4, hold:7/2, velocity:0.64)"
     },
     {
       "x": 1,
@@ -767,12 +1395,12 @@
     {
       "x": 2,
       "y": 10,
-      "source": "note(72, step:2, hold:3/2, vel:61)"
+      "source": "note(72, step:2, hold:3/2, velocity:0.61)"
     },
     {
       "x": 3,
       "y": 10,
-      "source": "note(67, step:3, hold:2, vel:57)"
+      "source": "note(67, step:3, hold:2, velocity:0.57)"
     },
     {
       "x": 4,
@@ -782,7 +1410,7 @@
     {
       "x": 5,
       "y": 10,
-      "source": "note([53,60,65], step:2, hold:7/4, vel:64)"
+      "source": "note([53,60,65], step:2, hold:7/4, velocity:0.64)"
     },
     {
       "x": 6,
@@ -858,62 +1486,62 @@
     },
     "entryCells": {
       "Imprint": {
-        "4": "set(vel:76, amp:0.32)",
-        "5": "set(brightness:0.33)",
+        "4": "set(velocity:0.76, amp:0.16)",
+        "5": "set(hardness:0.33)",
         "9": "set(amp:0.07)"
       },
       "Wheel": {
         "2": "set(amp:0.066)",
-        "3": "set(shape:0.18)",
-        "4": "set(vel:74, amp:0.27)",
-        "5": "set(brightness:0.48)"
+        "3": "set(cutoff:760)",
+        "4": "set(velocity:0.74, amp:0.135)",
+        "5": "set(hardness:0.48)"
       },
       "Slipstream": {
         "1": "strokes = 1",
         "2": "set(amp:0.11)",
-        "3": "set(shape:0.51)",
-        "4": "set(vel:81, amp:0.27)",
-        "5": "set(brightness:0.68)",
-        "7": "set(t60:0.27)"
+        "3": "set(cutoff:1420)",
+        "4": "set(velocity:0.81, amp:0.135)",
+        "5": "set(hardness:0.68)",
+        "7": "set(release:0.27)"
       },
       "Blind seam": {
         "1": "strokes = 3",
         "2": "set(amp:0.074)",
-        "6": "set(depth:0.74, mix:0.85)",
-        "7": "set(t60:0.42)",
+        "6": "set(lfo1Depth:0.0888, chorusMix:0.85)",
+        "7": "set(release:0.42)",
         "9": "set(amp:0.1)"
       },
       "Still water": {
-        "4": "set(vel:70, amp:0.29)",
-        "8": "set(lfoDepth:0.16)",
-        "6": "set(mix:0.38)",
+        "4": "set(velocity:0.7, amp:0.145)",
+        "8": "set(lfo1Depth:0.16)",
+        "6": "set(chorusMix:0.38)",
         "9": "set(amp:0.08)"
       },
       "Refire": {
         "1": "strokes = 2",
-        "3": "set(width:0.19, shape:0.38)",
-        "8": "set(vel:0.82)",
-        "6": "set(depth:0.65)",
+        "3": "set(resonance:0.88, cutoff:1160)",
+        "8": "set(velocity:0.82)",
+        "6": "set(lfo1Depth:0.078)",
         "5": "set(damping:0.23)"
       },
       "White heat": {
         "1": "strokes = 3",
         "2": "set(amp:0.12)",
-        "3": "set(width:0.55, shape:0.76)",
-        "4": "set(vel:89)",
-        "5": "set(brightness:0.85)",
-        "7": "set(t60:0.34)",
+        "3": "set(resonance:1.6, cutoff:1920)",
+        "4": "set(velocity:0.89)",
+        "5": "set(hardness:0.85)",
+        "7": "set(release:0.34)",
         "9": "set(amp:0.09)"
       },
       "Cooling": {
-        "3": "set(amp:0.095, shape:0.14)",
-        "8": "set(modIndex:0.17)",
-        "6": "set(depth:0.32)",
-        "5": "set(brightness:0.3)"
+        "3": "set(amp:0.095, cutoff:680)",
+        "8": "set(fmAmt:0.0425)",
+        "6": "set(lfo1Depth:0.0384)",
+        "5": "set(hardness:0.3)"
       },
       "Thumbprint": {
         "9": "set(amp:0.046)",
-        "10": "set(amp:0.34)"
+        "10": "set(amp:0.17)"
       }
     },
     "timeline": [
@@ -951,7 +1579,7 @@
           },
           "8": {
             "enabled": true,
-            "source": "set(vel:0.84, modIndex:0.52)"
+            "source": "set(velocity:0.84, fmAmt:0.13)"
           },
           "1": {
             "enabled": true,
@@ -959,7 +1587,7 @@
           },
           "6": {
             "enabled": true,
-            "source": "set(depth:0.78)"
+            "source": "set(lfo1Depth:0.0936)"
           }
         }
       },
@@ -981,7 +1609,7 @@
           },
           "4": {
             "enabled": true,
-            "source": "set(vel:68, amp:0.30, muffle:0.83)"
+            "source": "set(velocity:0.68, amp:0.15, cutoff:2095)"
           }
         }
       },

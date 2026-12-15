@@ -21,7 +21,7 @@ class FlowMonitor(ttk.Frame):
         self.heading = chart.heading
         ttk.Label(chart.body, text="◆  Entry       ━  Travelled path       ▶  Current cell",
                   padding=(8, 4)).pack(side="bottom", fill="x")
-        self.canvas = tk.Canvas(chart.body, width=200, height=140, background="#edf2ef",
+        self.canvas = tk.Canvas(chart.body, width=200, height=140, background="#121719",
                                 highlightthickness=0, takefocus=True)
         self.canvas.pack(fill="both", expand=True)
         self.canvas.bind("<Button-1>", self.pick_call)
@@ -34,7 +34,7 @@ class FlowMonitor(ttk.Frame):
         self.picker = ttk.Combobox(preview.body, state="readonly", width=23)
         self.picker.pack(fill="x")
         self.picker.bind("<<ComboboxSelected>>", lambda _: self.draw())
-        self.code = ttk.Label(preview.body, wraplength=224, justify="left", padding=(0, 6))
+        self.code = ttk.Label(preview.body, wraplength=218, justify="left", font=("Menlo", -12), padding=(0, 6))
         self.code.pack(anchor="w")
 
         live = Panel(side, "Active flows", inspector=True)
@@ -70,18 +70,18 @@ class FlowMonitor(ttk.Frame):
         c = self.canvas
         c.delete("all")
         self.cw = max(1, width-42) / e.w
-        self.ch = max(1, height-40) / e.h
-        self.ox, self.oy = 32, 26
+        self.ch = min(128, max(1, height-40) / e.h)
+        self.ox, self.oy = 32, 26 + (max(1, height-40) - self.ch * e.h) / 2
         right, bottom = self.box((e.w-1, e.h-1))[2:]
-        c.create_rectangle(self.ox, self.oy, right, bottom, fill="#fbfcfa", outline="#b4c5bf", tags="map")
+        c.create_rectangle(self.ox, self.oy, right, bottom, fill="#1c2426", outline="#465457", tags="map")
         for x in range(0, e.w, max(1, math.ceil(24/self.cw))):
             l = self.ox + x*self.cw
-            c.create_line(l, self.oy, l, bottom, fill="#dbe5e0", tags="map")
-            c.create_text(l+self.cw/2, self.oy-12, text=x, fill="#47605b", tags="map")
+            c.create_line(l, self.oy, l, bottom, fill="#313d40", tags="map")
+            c.create_text(l+self.cw/2, self.oy-12, text=x, fill="#afbfbb", tags="map")
         for y in range(0, e.h, max(1, math.ceil(18/self.ch))):
             t = self.oy + y*self.ch
-            c.create_line(self.ox, t, right, t, fill="#dbe5e0", tags="map")
-            c.create_text(self.ox-6, t+self.ch/2, text=y, anchor="e", fill="#47605b", tags="map")
+            c.create_line(self.ox, t, right, t, fill="#313d40", tags="map")
+            c.create_text(self.ox-6, t+self.ch/2, text=y, anchor="e", fill="#afbfbb", tags="map")
 
         calls = {}
         for pos, scheduled in e.grid.copy().items():
@@ -94,14 +94,14 @@ class FlowMonitor(ttk.Frame):
                 label = notation(instr)[0]
                 calls[pos] = f"({pos[0]}, {pos[1]})   {label}"
                 c.create_rectangle(l+1, t+1, max(l+2,r-1), max(t+2,b-1),
-                                   fill="#d6e9e4", outline="", tags="map")
+                                   fill="#244640", outline="", tags="map")
                 if self.cw >= 30 and self.ch >= 16:
                     arrow = next((a for a in ARROWS.values() if a in label), "◆")
-                    c.create_text((l+r)/2, (t+b)/2, text=arrow, fill="#14665f",
+                    c.create_text((l+r)/2, (t+b)/2, text=arrow, fill="#9ce7d0",
                                   font=("Helvetica", -16, "bold"), tags="map")
             elif min(self.cw, self.ch) >= 12:
                 x, y = (l+r)/2, (t+b)/2
-                c.create_oval(x-2, y-2, x+2, y+2, fill="#a4b4b0", outline="", tags="map")
+                c.create_oval(x-2, y-2, x+2, y+2, fill="#788d8b", outline="", tags="map")
 
         self.calls = sorted(calls, key=lambda p: (p[1], p[0]))
         self.picker.configure(values=[calls[p] for p in self.calls],
@@ -110,7 +110,7 @@ class FlowMonitor(ttk.Frame):
             self.picker.current(self.calls.index(selection) if selection in calls else 0)
         else:
             self.picker.set("No grid launches")
-        self.heading.configure(text=f"Flow map   ·   {e.w} × {e.h}")
+        self.heading.configure(text=f"Flow map   ·   {e.w} × {e.h}   ·   {len(calls)} grid launch{'es' if len(calls) != 1 else ''}")
 
     def draw(self):
         ui, c = self.editor, self.canvas
@@ -153,9 +153,9 @@ class FlowMonitor(ttk.Frame):
             program = source(instr)
             self.code.configure(text=program if len(program) <= 144 else program[:143] + "…")
             if not live:
-                c.create_rectangle(*self.box(cell), outline="#176679", width=2)
+                c.create_rectangle(*self.box(cell), outline="#dcf69b", width=2)
         else:
-            self.code.configure(text="")
+            self.code.configure(text="No flow commands on this grid. Try Compass Rose in Examples → Routing and flows.")
         for pos, (part, current) in flow_cells(stacks, trails, focus).items():
             l, t, r, b = self.box(pos)
             c.create_rectangle(l, t, r, b, outline="#c8d7d2", fill=flow_fill("#ffffff", part, current))

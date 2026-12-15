@@ -4,7 +4,7 @@ boustro plays a grid of instructions. Arrows route playheads, notes and waits ad
 
 ## Standalone macOS app
 
-Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, Qt Quick with the Metal renderer, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of ten demos. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
+Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, Qt Quick with the Metal renderer, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of five introductory loops. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
 
 This local build targets Apple Silicon and uses an ad-hoc signature. Public Developer ID signing and notarization require separate release credentials.
 
@@ -22,9 +22,9 @@ The standalone app requires an Apple Silicon Mac running macOS 12 or later. In G
 
 The builder uses the local Codex runtime by default. For another build environment, supply `--python-prefix /path/to/prefix` for an arm64 relocatable CPython 3.12 install-only distribution with Tcl/Tk 9.0, and `--supercollider /path/to/SuperCollider.app` for SuperCollider 3.14.1. These are build-time inputs. The smoke test opens a relocated copy through Launch Services, checks the example trace, and observes actual synth creation and release on the private bundled server.
 
-## Play the ten demos
+## Explore the examples
 
-Open **File → Examples → Guided demos** and work down the numbered list. Demos 01–05 loop in Grid. Demos 06–10 open in Arrangement and finish at the end of the song.
+Open **File → Examples → Start here** and work down the five numbered loops in Grid. Then choose a topic or browse **Full pieces** by title. The ten short studies carry a **4 bars** label. Each score opens in the view most useful for following it.
 
 | Demo | Listen for | Try one edit |
 |---|---|---|
@@ -33,11 +33,11 @@ Open **File → Examples → Guided demos** and work down the numbered list. Dem
 | 03 [Drum Duet](examples/drum-duet.json) | A kick on beats one and three leaves room for a snare reply. Three fading snare strokes fit inside the first sixteenth of beat four. | Replace the roll with `note(49, step:1/4, hits:5, amp:0.09)`. The kick keeps time. |
 | 04 [Writing in Circles](examples/melody.json) | Follow the arrows around six cells. The lower row changes the upper note’s pitch every lap. | Change `t % 8` to `t % 5`. The pitch cycle now drifts against the four accents. |
 | 05 [Acid Circuit](examples/acid-techno.json) | The 303 repeats a low C, slides up to G under an accent, then glides back down. Three drum rows mark the pulse. | Change `hit:0` to `hit:1` on the G to hear a fresh filter attack. |
-| 06 [Acid Song](examples/acid-song.json) | The same bass row slows down in Break and brightens when the kick returns in Drop. | Edit the bass entry cell in Break to change its default step. |
-| 07 [Copper Return · Phrase Answers](examples/copper-return-phrase-answers.json) | Across eight bars, a snare roll gets two answers: one held G, then a melody that borrows every stroke’s timing and strength. | Raise the amplitude of one snare stroke and hear the corresponding note in Afterimage. |
-| 08 [Switchback](examples/switchback.json) | Independent routes run in four directions. A branch sends the bass through a short or a long reply. | Enable Follow for playhead 0 and change the branch at (4, 2). |
-| 09 [Copper Return](examples/copper-return.json) | The bass rewrites itself and the answer mirrors a captured melody. Two Pressure sections open the filter at different speeds. | Start each Pressure from its header and listen for the octave slide and returning lead note. |
-| 10 [Shear Register](examples/shear-register.json) | Eleven playheads change phase across nineteen sections. The dry snare divides its pickup into two strokes in Backlash and three in Ratchet. | Change `teeth` in the Ratchet entry for playhead 10. The hand-pitched pawl triplet keeps its contour. |
+| Arrangement and composition → [Acid Song](examples/acid-song.json) | The same bass row slows down in Break and brightens when the kick returns in Drop. | Edit the bass entry cell in Break to change its default step. |
+| Harmony and interaction → [Copper Return · Phrase Answers](examples/copper-return-phrase-answers.json) | Across eight bars, a snare roll gets two answers: one held G, then a melody that borrows every stroke’s timing and strength. | Raise the amplitude of one snare stroke and hear the corresponding note in Afterimage. |
+| Routing and flows → [Switchback](examples/switchback.json) | Independent routes run in four directions. A branch sends the bass through a short or a long reply. | Enable Follow for playhead 0 and change the branch at (4, 2). |
+| Arrangement and composition → [Copper Return](examples/copper-return.json) | The bass rewrites itself and the answer mirrors a captured melody. Two Pressure sections open the filter at different speeds. | Start each Pressure from its header and listen for the octave slide and returning lead note. |
+| Full pieces → [Shear Register](examples/shear-register.json) | Eleven playheads change phase across nineteen sections. The dry snare divides its pickup into two strokes in Backlash and three in Ratchet. | Change `teeth` in the Ratchet entry for playhead 10. The hand-pitched pawl triplet keeps its contour. |
 
 ## The Sticking Point
 
@@ -49,7 +49,7 @@ To hear what forcing does, start **Back pressure** in Arrangement, then change t
 
 ## Bell Siphon
 
-Open **File → Examples → Full pieces → Bell Siphon** for the refrain version of *Iron Current*. The GutterSynth breath opens with C♯–E–G♯–G♯, then A–G♯–E–C♯ in the same rhythm. Under it the distorted Galdr organ and 303 approach G♯ through G. The transport runs at 88 BPM. At 0:22 the two-step enters at a 176 BPM feel and a solo organ takes up the tune. The sub-bass plays in its gaps. At 2:00, **Glass current** lifts the melody an octave over the choir. This score binds its organ and choir to lean Galdr graphs with the native oscillators, the patch filters and the eight-line reverb. The full factory patches remain available in the instrument browser.
+Open **File → Examples → Full pieces → Bell Siphon** for the refrain version of *Iron Current*. The GutterSynth breath opens with C♯–E–G♯–G♯, then A–G♯–E–C♯ in the same rhythm. Under it the overdriven Hotrod 309 and 303 approach G♯ through G. The transport runs at 88 BPM. At 0:22 the two-step enters at a 176 BPM feel and a brighter 309 takes up the tune. The sub-bass plays in its gaps. At 2:00, **Glass current** lifts the melody an octave over the choir. Galdr’s Funeral Organ and Frozen Choir sustain the harmony. The faster lines use Hotrod 309 with separate filter, drive and envelope settings.
 
 From 3:27, **Press** and **Release** exchange two bars at a time. The third reply takes the refrain up an octave into **Confluence** at 4:00. **Silt** stretches it to twice its length, with a final D over the low C♯. In Grid, select the `bell` and `siphon` playheads to follow the accelerating mallet and slowing 303 through the same eight pitches from world cell (0, 1). Their first Arrangement `cfg` value sets the handoff. [Editable score](examples/showcases/bell-siphon.json)
 
@@ -59,17 +59,17 @@ Hear Small Hall on the pawl in **The Sticking Point → Teeth engage** and Conce
 
 ## Sample the grid
 
-Open **File → Examples → Effect studies → Three Speeds · Grid sampler**. The top row records a two-beat melody. The bottom row replays the actual stereo capture at its original speed, an octave up in one beat, then an octave down over four beats. In any project, the Cell editor’s **Audio sampling** templates insert the recording and replay instructions.
+Open **File → Examples → Sampling → Three Speeds · Grid sampler**. The top row records a two-beat melody. The bottom row replays the actual stereo capture at its original speed, an octave up in one beat, then an octave down over four beats. In any project, the Cell editor’s **Audio sampling** templates insert the recording and replay instructions.
 
 ## First Reverb
 
-Open **File → Examples → Effect studies → First Reverb · Dry and wet**. Press Play. The same two snare hits repeat every bar. The first bar is dry. The second feeds Small Hall, and the gap after the second hit exposes its tail. In Grid, edit the send in cell (3, 0) from 0.7 to 0.25 and commit it to hear a subtler room.
+Open **File → Examples → Modulation and effects → First Reverb · Dry and wet**. Press Play. The same two snare hits repeat every bar. The first bar is dry. The second feeds Small Hall, and the gap after the second hit exposes its tail. In Grid, edit the send in cell (3, 0) from 0.7 to 0.25 and commit it to hear a subtler room.
 
 To set this up in your own score, choose **Effects → Add Small Hall · NHHall…**, accept the name `smallHall`, and put `send(\smallHall, 0.7)` in a cell before a note on the same playhead. A later `send(\smallHall, 0)` closes the feed and lets the tail decay.
 
 ## Vacancy Light
 
-Open **File → Examples → Full pieces → Vacancy Light · Seven effect returns**. A struck Gutter hook, Galdr keys and a sliding 303 move from a sparse opening into a broken drum groove across 128 bars at 120 BPM. In Arrangement, the instrument rows set or fade the sends. The seven **FX_** rows below them change the named return parameters at section boundaries. Double-click a cell to edit it.
+Open **File → Examples → Full pieces → Vacancy Light**. A struck Gutter hook, Galdr keys and a sliding 303 move from a sparse opening into a broken drum groove across 128 bars at 120 BPM. In Arrangement, the instrument rows set or fade the sends. The seven **FX_** rows below them change the named return parameters at section boundaries. Double-click a cell to edit it.
 
 The separate **Vacancy Light · Hall comparison** example switches the desk bell to Concert Hall in **Empty pool** and adds Small Hall to the snare break in **Service stairs**. Select the same sections in the seven-return original for comparison.
 
@@ -103,7 +103,7 @@ Choose demo **05 Acid Circuit** for a 126 BPM 303 quartet. Each row has its own 
 
 For a three-stroke Gutter figure, try `note(48, hits:3, step:1/2, hardness:[0.3,0.6,0.9], amp:[0.10,0.06,0.08])` on a `gutterBody` playhead. To swell a Galdr chord, place `ramp(\amp, from:0, to:0.12, beats:2)` immediately before `note([48,55,63], hold:3, step:4)`. The synth renders the fade between sequencer events.
 
-Older banks and the scores **Slip Casting**, **The Kite String** and **Rooms Left Lit** are available in the source checkout. A portable project carries its own compiled voices. Additional definitions can be opened with **Instruments → Import SynthDefs…**.
+All 40 examples use the standard Acid, GutterSynth and Galdr instruments. **Full pieces** includes **Slip Casting**, **The Kite String** and **Rooms Left Lit** with new parts voiced for these banks. A portable project carries its own compiled voices. Additional definitions can be opened with **Instruments → Import SynthDefs…**.
 
 ## GutterSynth
 
@@ -131,9 +131,9 @@ boustro reuses the mapping for a recognised SynthDef. For new voices it suggests
 
 ## Full demo: Copper Return
 
-Demo **10 Shear Register** opens a 149-bar electronic piece at 146 BPM. Eleven playheads move through nineteen sections. The kick stretches the end of its loop while the hat shifts its gaps and the bass changes pitches against both. Listen for the triplet ratchet in **Proof load**, the exposed low voice in **Below grade**, and the final **Shear** where the bass accelerates against the returning servo. The rhythm comes apart over **Spin down**, leaving a few isolated strikes before **Latch** closes the piece.
+**Full pieces → Shear Register** opens a 149-bar electronic piece at 146 BPM. Eleven playheads move through nineteen sections. The kick stretches the end of its loop while the hat shifts its gaps and the bass changes pitches against both. Listen for the triplet ratchet in **Proof load**, the exposed low voice in **Below grade**, and the final **Shear** where the bass accelerates against the returning servo. The rhythm comes apart over **Spin down**, leaving a few isolated strikes before **Latch** closes the piece.
 
-Choose demo **09 Copper Return** for a 48-bar acid track at 138 BPM. The **coil** bass on row 1 uses **accent303**. Open **View → Arrangement** to see its ten sections.
+Choose **Arrangement and composition → Copper Return** for a 48-bar acid track at 138 BPM. The **coil** bass on row 1 uses **accent303**. Open **View → Arrangement** to see its ten sections.
 
 - In **Contact**, the silent scribe on row 0 rewrites the bass pitch and filter cutoff on row 1 every bar. Listen to the repeated C and the octave rise. In **Contact** each gets a fresh attack. In **Call** the rise becomes a legato slide.
 - In **Call**, row 6 plays a four-beat phrase. At the start of **Negative space**, row 7 captures the preceding bar, reverses its time columns and repeats it four times. The kick drops out beneath the answer, exposing the bass’s slower, accented slides.
@@ -144,17 +144,17 @@ Choose **Save As…** for an editable copy with its SynthDefs. **Export Stereo W
 
 ### Optional Copper Return variation
 
-Open demo **07 Copper Return · Phrase Answers**. Playhead 0 plays six snare strokes per bar. In **Negative space** (bar 3), playhead 1 takes the last bar of snare and plays one gated G from the first stroke through the last release. In **Afterimage** (bar 7), it borrows the six onsets and amplitudes for a four-pitch melodic cycle. Double-click either section’s answer cell in Arrangement to edit the relationship.
+Open **Harmony and interaction → Copper Return · Phrase Answers**. Playhead 0 plays six snare strokes per bar. In **Negative space** (bar 3), playhead 1 takes the last bar of snare and plays one gated G from the first stroke through the last release. In **Afterimage** (bar 7), it borrows the six onsets and amplitudes for a four-pitch melodic cycle. Double-click either section’s answer cell in Arrangement to edit the relationship.
 
 Use **Phrase → Capture Phrase…** after beat 8. Choose playhead 0, beats 4 to 8, then **Phrase → Inspect Captured Events…**. The snare expresses stroke strength through Amp.
 
 ## Four-direction demo: Switchback
 
-Open demo **08 Switchback**. In **Grid**, choose playhead **0** and enable **Follow**. Its bass enters in bar 5. Read across the top edge to the down arrow, then watch the junction at **(4, 2)**: it either turns left through the short answer or continues down to the longer, higher answer before returning up the left edge. Both routes spend time on notes in all four directions. Playhead **1** travels counterclockwise, and playhead **2** sequences kick, hat, snare and clap on a separate clockwise circuit. **Arrangement** shows the seven sections and the final handoff to a two-note cadence.
+Open **Routing and flows → Switchback**. In **Grid**, choose playhead **0** and enable **Follow**. Its bass enters in bar 5. Read across the top edge to the down arrow, then watch the junction at **(4, 2)**: it either turns left through the short answer or continues down to the longer, higher answer before returning up the left edge. Both routes spend time on notes in all four directions. Playhead **1** travels counterclockwise, and playhead **2** sequences kick, hat, snare and clap on a separate clockwise circuit. **Arrangement** shows the seven sections and the final handoff to a two-note cadence.
 
 ## Arrange a song
 
-Open demo **06 Acid Song** for a 40-bar arrangement at 136 BPM. The intro runs eight bars, build eight, break four, drop sixteen and outro four.
+Open **Arrangement and composition → Acid Song** for a 40-bar arrangement at 136 BPM. The intro runs eight bars, build eight, break four, drop sixteen and outro four.
 
 **Grid**, **Arrangement** and **Flows** are tabs in the main window. Songs normally open in Arrangement and pattern projects open in Grid. Choose a tab from the **View** menu or use **⌘1 / ⌘2 / ⌘3** on macOS and **Ctrl+1 / Ctrl+2 / Ctrl+3** elsewhere. All three views share transport and the audible beat. Switching views preserves playback and the current grid draft.
 
@@ -274,15 +274,15 @@ In an arrangement, **`sectionBeat`** counts beats from the start of the current 
 
 ### Timed flows
 
-Open **File → Examples → Flow studies → Timed Flows**. The four calls on the top row play the same melody forwards and backwards, then read a column down and up. To write your own, choose **Use template… → Routing → Timed flow** or **Accelerating flow** in the cell editor, then choose an arrow. You can edit the starting cell, direction and duration before committing.
+Open **File → Examples → Routing and flows → Timed Flows**. The four calls on the top row play the same melody forwards and backwards, then read a column down and up. To write your own, choose **Use template… → Routing → Timed flow** or **Accelerating flow** in the cell editor, then choose an arrow. You can edit the starting cell, direction and duration before committing.
 
-Open **File → Examples → Flow studies → Compass Rose · Four-way flows** to start in the dedicated **Flows** tab. Over eight bars at 120 BPM, the Hotrod 309 plays around a square clockwise, then retraces the notes counterclockwise with alternating speed curves. Select a grid launch to preview its entry and direction. During playback, the map shows the paths being heard and the table shows each active playhead’s current cell and return beat. [Editable score](examples/showcases/compass-rose.json)
+Open **File → Examples → Routing and flows → Compass Rose · Four-way flows** to start in the dedicated **Flows** tab. Over eight bars at 120 BPM, the Hotrod 309 plays around a square clockwise, then retraces the notes counterclockwise with alternating speed curves. Select a grid launch to preview its entry and direction. During playback, the map shows the paths being heard and the table shows each active playhead’s current cell and return beat. [Editable score](examples/showcases/compass-rose.json)
 
 In **Grid**, **Flows** is on by default. Flow instructions have a teal background. Select one to see a dashed link to its starting cell and an arrow for its initial direction. The preview can resolve literal world addresses, offsets from the selected cell and local addresses in the selected playhead’s sequence.
 
 During playback, a diamond marks the entry. Each playhead tints the cells it has visited and connects them with a solid line in its own colour. The stronger outline and directional arrow mark its current cell. The line follows actual turns and breaks at wrapping grid edges. A strip along the calling cell shows elapsed time, with timing marks for speed curves when there is room. Flows launched by an Arrangement cell show the strip at their grid entry. Computed addresses appear as soon as their flow runs. Pause to inspect a route or untick **Flows** to hide the overlay and its key.
 
-Open **File → Examples → Flow studies → Borrowed Seconds · Variable-speed flow**. Listen to the eight-note melody against the steady kick. The first pass gathers speed from its opening D to its final D. At 0:04.29 the answering pass begins quickly and slows down. The Hotrod 309 filter opens according to `flowProgress` on both passes, while `accents[flowStep]` keeps each accent on its written note. The clap keeps beats two and four, with an extra quiet hit that changes position every four bars as its mask rotates. Grid cells (1, 0) and (2, 0) call the same route with opposite curves. In Arrangement, `travel` sets the length of a pass, from eight beats down to two and back. [Editable score](examples/showcases/borrowed-seconds.json)
+Open **File → Examples → Routing and flows → Borrowed Seconds · Variable-speed flow**. Listen to the eight-note melody against the steady kick. The first pass gathers speed from its opening D to its final D. At 0:04.29 the answering pass begins quickly and slows down. The Hotrod 309 filter opens according to `flowProgress` on both passes, while `accents[flowStep]` keeps each accent on its written note. The clap keeps beats two and four, with an extra quiet hit that changes position every four bars as its mask rotates. Grid cells (1, 0) and (2, 0) call the same route with opposite curves. In Arrangement, `travel` sets the length of a pass, from eight beats down to two and back. [Editable score](examples/showcases/borrowed-seconds.json)
 
 ```text
 flow(from: cell(2, 1), direction: \left, beats: 3/2)
@@ -422,3 +422,9 @@ OSCdef(\boustroNotes, { |msg| msg.postln }, '/boustro/note');
 ```
 
 In vanilla Pd, connect `[netreceive -u -b 9000]` → `[oscparse]` → `[list trim]` → `[route boustro]` → `[route note control ramp part stop]`. Set boustro’s destination port to 9000. The first outlet delivers the note arguments in the order above.
+
+## Composition tools
+
+Browse **File → Examples** by topic for ten [four-bar studies](LANGUAGE.md#composition-tools), one for each feature.
+
+Open **File → Examples → Arrangement and composition → Glass Relay** for a 32-beat study in sliced audio, shared swing, patterns, modulation, Roman chords, onset responses, routed melodies, evolving sections, functions and weighted choice. Start at the beginning to capture the tape. See the [composition tools reference](LANGUAGE.md#composition-tools) for individual examples.

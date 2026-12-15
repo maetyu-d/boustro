@@ -589,3 +589,137 @@ After inversion, spread:1 distributes one extra octave across the stack, with th
     chord(4, voices:4, drop:2, voiceLead:true, step:2)
 
 voiceLead:true chooses the inversion and octave placement with the least total semitone movement from this playhead’s previous sounding chord. Voices pair from the bass upwards, comparing the common voice count when sizes change. An explicit inversion fixes the inversion and allows octave placement. The first chord uses its written position. Masked rests preserve the previous voicing. Each playhead remembers its own pitches through scale changes and snapshots.
+
+## Composition tools
+
+Under **File → Examples**, choose the topic listed below. Each study lasts four bars. Start at the beginning and follow the section names in the transport. Open Arrangement to inspect the entry commands.
+
+| Topic | Study | Listen for |
+| --- | --- | --- |
+| Sampling | Splice | A recorded phrase plays backwards, breaks into reordered slices and finishes with a stutter. |
+| Rhythm and patterns | Late Train | The kick stays straight while the hats and bass swing for two bars, then straighten out. |
+| Rhythm and patterns | Turning Five | Five pitches reverse every other cycle against independent rhythm and accent patterns. |
+| Modulation and effects | Slow Glass | A held chord opens and closes through a triangle filter sweep, then two smoother sine sweeps. |
+| Harmony and interaction | Side Street | The major IV turns minor. A secondary dominant leads back to the tonic. |
+| Harmony and interaction | Answer Line | A right-hand voice doubles the lead's strokes, then plays only in the gaps. |
+| Routing and flows | Crossroads | A six-cell loop reverses direction, splits into opposing branches and returns accelerating. |
+| Arrangement and composition | Second Story | An inherited theme rises, doubles its attacks and fades away. |
+| Arrangement and composition | One Bell | Ten calls share one definition. Edit the function in the second row to change them all. |
+| Rhythm and patterns | Loaded Dice | Weighted choices give way to a stepwise walk and a Markov chain. The seeds make each run repeatable. |
+
+Open **File → Examples → Arrangement and composition → Glass Relay** and play from the beginning. The melody travels around six cells, an answer follows its onsets, and a second pair of hands chops the first four beats of the mix. The four sections reuse the same material. The examples below use one instruction per grid cell. Times are in beats unless stated otherwise.
+
+### 1. Tape fragments
+
+~~~supercollider
+recordAudio(\break,4)
+wait(4)
+replayAudio(\break,slice:3,slices:16)
+replayAudio(\break,from:1/4,to:1/2,speed:-0.75)
+replayAudio(\break,slice:7,slices:16,hits:5,step:1/2)
+chop(\break,8,[0,1,2,2,5,4,7,6],1/4)
+~~~
+
+Slice indices start at zero. Use 1–4096 equal slices or a normalized half-open range within 0–1. Negative speed reverses the selected audio. The reverse flag toggles direction, so two reversals cancel. Speed and duration refer to the selection. Choose one of speed, duration, beats or step. Hits divide the total replay time into equal repetitions. For chop, step is the length of **each** ordered slice. A replay or chop can have up to 256 strokes. Sample rates change pitch with speed. PCM remains in the running server. Start from the recording cell after reopening a score or snapshot.
+
+### 2. Shared grooves
+
+~~~supercollider
+groove(\tilt,swing:0.58,division:1/4)
+useGroove(\tilt,amount:0.7)
+groove(\drag,offsets:[0,0.012,-0.004,0.018],division:1/4)
+groove(\borrowed,phrase:p,division:1/4)
+useGroove(\off)
+~~~
+
+Define the groove once before the parts that use it. Swing is the first division's share of a pair, with 0.5 straight. Offsets are in beats. For a captured phrase, the first stroke nearest each division supplies its displacement. Empty divisions start at zero. Negative offsets shift the whole template later until its earliest displacement is zero. Keep the range below one division. Amount runs from 0 to 1. The engine interpolates between positions and displaces note attacks and releases, including ratchets. Tape starts move while tape durations stay fixed. The written grid clock stays in place.
+
+### 3. Patterns
+
+~~~supercollider
+p = pattern([0,2,4,7]).rotate(1).every(4,\reverse)
+r = pattern([1/4,1/4,1/2]).palindrome()
+note(p.next(),step:r.next())
+~~~
+
+Each next call advances the stored cursor. Keep initialisation outside the repeating path. Positive rotation moves values left. Additional transforms include .reverse(), .shuffle(), .stutter(3) and .every(2,\shuffle). Every counts complete cycles starting at one. Palindromes omit repeated endpoints. The maximum length is 1024 values.
+
+### 4. Beat modulation
+
+~~~supercollider
+mod(\glow,sine(period:8))
+mod(\drift,smoothRandom(period:2,seed:21))
+mod(\rise,triangle(4))
+modulate(\cutoff,\glow,min:400,max:3200)
+note(0,pan:drift*2-1,hold:4,step:4)
+unmod(\cutoff)
+~~~
+
+Named waves are shared and return 0–1 at the beat of evaluation. Sine and triangle start at zero. Expressions in a note, send, effect or sample command read the current value once. For a held gated or persistent instrument, modulate sends consecutive linear ramps to SuperCollider. Segments last the longer of 1/32 of the period and 1/16 beat. Use a period of at least 1/4 beat. Unmod finishes the current segment. A new ramp replaces modulation on that control.
+
+### 5. Harmony
+
+~~~supercollider
+scale(\major,root:C4)
+chord(\Imaj7,pedal:36,common:true)
+chord(\ivMinor)
+chord(\bVIImaj7)
+chord(\VofV)
+chord(\V9b9)
+q = p.reharmonise(\vi7,amount:0.8)
+play(q)
+~~~
+
+Use Roman functions with a seven-note scale. Uppercase implies major, lowercase minor. Prefix b or s changes the root by a semitone. Qualities include maj, min, Minor, dim, aug, sus2 and sus4. Extensions 7, 9, 11 and 13 stack above the triad. Alter an existing tone with b5, s5, b9, s9, s11 or b13. The symbol sets the voice count. Pedal adds a fixed MIDI pitch before transposition. Common prioritises shared pitches before minimising motion. Use transpose(1,{note(0)}) for a chromatic passing tone. The expression attract(63,\I,amount:0.5) returns a **MIDI** number halfway towards the nearest chord tone. Use it with MIDI-valued parameters. Reharmonise applies that pull to a captured phrase, leaving raw and variant events unchanged.
+
+### 6. Relationships
+
+~~~supercollider
+when(\drums,\onset,{note(triggerDegree+7,amp:triggerAmp,hold:triggerHold)})
+wait(8)
+follow(\melody,pitch:true,rhythm:false,transpose:7)
+note(0,step:1/2)
+follow(\off)
+playWhenSilent(\bass,{note(0)})
+~~~
+
+Identify a source by sequence name or integer playhead ID. A listener stays active while its playhead runs. A wait keeps it alive. Each source event, including each chord tone, generates one response after all heads have run for that beat. Immediate replies do not trigger a second generation. A new listener replaces the previous one. With rhythm enabled, follow copies the source duration and optionally its degree. With rhythm disabled it borrows the last degree on the follower's own note clock. Transposition is in semitones.
+
+Read last(\bass,\hold), last(\snare,\amp,default:0), density(\drums,beats:4) or silent(\bass) in expressions. Density counts audible onsets per beat in the retained window. Silence uses written holds, excluding release tails. Reads see events already published in playhead order.
+
+### 7. Paths and split flows
+
+~~~supercollider
+flow(world.cell(0,2),path:[\right,\right,\down,\left],cells:4,beats:2,transpose:12)
+splitFlow([\left,\right],beats:4,cells:8,collision:\swap)
+~~~
+
+A path cycles through directions, one outgoing step per cell visit. Without an explicit start it enters the neighbouring cell in the first direction. A cell limit stops further visits until the timed return. Reverse flips the direction and reverses a path's order. The launch address stays fixed. A split launches up to eight branches from a main head, each with a separate copy of its local state and the same audio part. The caller resumes after the specified time. For simultaneous arrivals at a cell, pass keeps both, swap exchanges headings, locals exchanges variables and merge keeps the first branch. These are temporary branches rather than independent instrument channels.
+
+### 8. Section development
+
+~~~supercollider
+section(\Return,inherit:\Open,transpose:2,density:1.3)
+evolve(over:32,brightness:[0,1],complexity:[1,0])
+~~~
+
+Use section in an arrangement entry. It runs the named parent scene's shared entry for this part, then applies a semitone shift and density to the current part. Membership still comes from the arrangement. One inheritance level is supported. Density 0–4 applies to note and phrase onset groups, preserving chords. A fractional part is the probability of one extra onset. Evolution variables are shared linear values, sampled by expressions such as set(cutoff:400+brightness*2000). They hold at the target until the next section. Omit over to use the remaining section duration. Outside an arrangement supply over.
+
+### 9. Project functions
+
+~~~supercollider
+def acid(n,length,strength) { note(n,step:length,amp:strength) }
+acid(36,1/4,0.15)
+~~~
+
+A definition occupies one grid cell and is available throughout the project, even before a playhead visits it. Each body contains one instruction. Arguments can be positional or named. Parameters are local to the invocation. Calls can nest up to 16 levels. Recursive calls are rejected. Use at most 128 unique definitions and 32 parameters per function.
+
+### 10. Structured randomness
+
+~~~supercollider
+note(choose([0,2,4,7],weights:[5,2,3,1],avoidRepeat:true))
+note(walk(min:0,max:7,start:3,step:1,seed:17))
+note(markov(\tune,transitions:[[0,2,4],[2,4,7],[4,0,7],[7,0]]))
+~~~
+
+Choose accepts nonnegative weights and requires at least one eligible positive weight. Walk takes one bounded step on each call. A Markov row starts with its current state followed by possible next states. Repeating a destination increases its weight. Every destination must have a row. The first call transitions from start or the first row's state. A seed creates a reproducible stream. Without it the playhead supplies randomness. Use name to share state across cells on a playhead. Unnamed choose and walk use the cell coordinates.

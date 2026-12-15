@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 
 from scripts.build_macos import copy_examples
 from boustro.effects import STOCK_RETURNS, stock_return
+from boustro.catalogue import BUNDLED
 from boustro.core import Engine
 from boustro.files import DEMOS, EXAMPLES, SHOWCASES, load, new_project
 from boustro.instruments import binding_ramps, binding_timing, standard_banks
@@ -34,27 +35,29 @@ class StandardVoiceTests(unittest.TestCase):
             self.assertEqual(files | performance_graphs | {root / stock_return(k)["file"] for k in STOCK_RETURNS}, set(root.rglob("*.scsyndef")))
             projects = {root / name for _, name in DEMOS}
             projects.update(root / "showcases" / name for _, name in SHOWCASES)
+            paths = [item.path for item in BUNDLED]
+            self.assertEqual(len(paths), len(set(paths)))
+            source = list(EXAMPLES.glob("*.json")) + list((EXAMPLES / "showcases").glob("*.json"))
+            self.assertEqual(set(paths), {p.relative_to(EXAMPLES).as_posix() for p in source})
+            standard = {(root / b["file"], b["synthDef"]) for bank in banks.values() for b in bank.values()}
             for path in projects:
                 for b in load(path).bindings.values():
                     graph = (path.parent / b["file"]).resolve()
-                    allowed = files | performance_graphs if path.name == "bell-siphon.json" else files
-                    self.assertIn(graph, allowed, path.name)
+                    self.assertIn((graph, b["synthDef"]), standard, path.name)
                     binding_ramps(b, graph.read_bytes())
 
-    def test_bell_siphon_binds_its_timed_performance_patches(self):
+    def test_bell_siphon_binds_timed_standard_patches(self):
         path = EXAMPLES / "showcases/bell-siphon.json"
         score = load(path)
-        for part, synth in (("galdrFuneralOrgan", "galdrBellOrgan"), ("galdrFrozenChoir", "galdrBellChoir")):
+        for part in ("galdrFuneralOrgan", "galdrFrozenChoir"):
             with self.subTest(part=part):
                 binding = score.bindings[part]
-                self.assertEqual(binding["synthDef"], synth)
+                self.assertEqual(binding["synthDef"], standard_banks(EXAMPLES)["Galdr"][part]["synthDef"])
                 graph = (path.parent / binding["file"]).read_bytes()
                 ramps, timed = binding_timing(binding, graph)
                 self.assertTrue(timed)
                 self.assertIn("amp", ramps)
                 self.assertIn(b"GaldrOsc", graph)
-                self.assertNotIn(b"GaldrSnow", graph)
-                self.assertNotIn(b"PitchShift", graph)
 
     def test_stock_auditions_and_project_alias(self):
         voices = voice_catalog(new_project(), EXAMPLES)

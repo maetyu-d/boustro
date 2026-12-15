@@ -1,0 +1,497 @@
+{
+  "version": 1,
+  "tempo": 122,
+  "grid": {
+    "width": 22,
+    "height": 7
+  },
+  "bindings": [
+    {
+      "id": "glass",
+      "synthDef": "boustroHotrod309",
+      "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "scaleDegree",
+        "control": "freq",
+        "rootHz": 261.625565,
+        "ratios": [
+          1,
+          1.122462,
+          1.259921,
+          1.33484,
+          1.498307,
+          1.681793,
+          1.887749
+        ],
+        "period": 2
+      },
+      "defaults": {
+        "amp": 0.12,
+        "hold": "1/4",
+        "wander": 0,
+        "drive": 1.3,
+        "cutoff": 650,
+        "resonance": 1.2,
+        "release": 0.08
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "attack": {
+          "min": 0.001,
+          "max": 8
+        },
+        "release": {
+          "min": 0.005,
+          "max": 12
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "pads",
+      "x": 0,
+      "y": 0,
+      "width": 22,
+      "height": 1
+    },
+    {
+      "id": "bells",
+      "x": 0,
+      "y": 1,
+      "width": 8,
+      "height": 1
+    },
+    {
+      "id": "echo",
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 1
+    },
+    {
+      "id": "tape",
+      "x": 0,
+      "y": 3,
+      "width": 17,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "pads",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 1,
+      "sequence": "bells",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 2,
+      "sequence": "echo",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 3,
+      "sequence": "tape",
+      "x": 0,
+      "y": 3,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "groove(\\tilt,swing:0.57)"
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "source": "mod(\\glow,sine(8))"
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "source": "scale(\\major,root:48)"
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "source": "modulate(\\cutoff,\\glow,450,3600)"
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "source": "recordAudio(\\sun,4)"
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "source": "chord(\\Imaj7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "source": "chord(\\vi7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "source": "chord(\\ivMinor,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "source": "chord(\\V9,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "source": "chord(\\Imaj7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "source": "chord(\\VofV,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "source": "chord(\\ii7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 12,
+      "y": 0,
+      "source": "chord(\\V13,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 13,
+      "y": 0,
+      "source": "chord(\\Imaj7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 14,
+      "y": 0,
+      "source": "chord(\\vi7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 15,
+      "y": 0,
+      "source": "chord(\\ivMinor,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 16,
+      "y": 0,
+      "source": "chord(\\V9,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 17,
+      "y": 0,
+      "source": "chord(\\IVmaj7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 18,
+      "y": 0,
+      "source": "chord(\\ii7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 19,
+      "y": 0,
+      "source": "chord(\\V7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 20,
+      "y": 0,
+      "source": "chord(\\Imaj7,step:2,hold:3/2,amp:0.14,common:true)"
+    },
+    {
+      "x": 21,
+      "y": 0,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "useGroove(\\tilt)"
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "source": "p=pattern([0,2,4,7,6,4,2,1]).every(2,\\reverse)"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "source": "scale(\\major,root:60)"
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,transpose:7,curve:\\accelerate)"
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
+    },
+    {
+      "x": 6,
+      "y": 1,
+      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,curve:\\decelerate)"
+    },
+    {
+      "x": 7,
+      "y": 1,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "when(1,\\onset,{note(triggerDegree-7,hold:1/8,amp:0.1,pan:0.6)})"
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "source": "wait(32)"
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "source": "wait(4)"
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "source": "gain(-8)"
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 6,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 7,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 8,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 10,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 12,
+      "y": 3,
+      "source": "chop(\\sun,8,[0,2,3,6,1,4,5,7],1/4)"
+    },
+    {
+      "x": 13,
+      "y": 3,
+      "source": "replayAudio(\\sun,from:1/4,to:3/4,speed:-1)"
+    },
+    {
+      "x": 14,
+      "y": 3,
+      "source": "replayAudio(\\sun,slice:0,slices:2,hits:4,step:2)"
+    },
+    {
+      "x": 15,
+      "y": 3,
+      "source": "replayAudio(\\sun,slice:1,slices:2,reverse:true)"
+    },
+    {
+      "x": 16,
+      "y": 3,
+      "source": "stop()"
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "source": "def bell(n) { note(n,step:1/4,hold:1/5,amp:0.14+0.10*air,pan:-0.4) }"
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "source": "bell(p.next())"
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "source": "bell(p.next())"
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "source": "bell(p.next())"
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "source": "rest(1/4)"
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "source": "bell(choose([2,4,6],weights:[4,2,1],seed:31))"
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "source": "bell(p.next())"
+    }
+  ],
+  "defaultStep": 1,
+  "seed": 42,
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Open": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "Lift": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "Return": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "Close": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "timeline": [
+      {
+        "scene": "Open",
+        "beats": 8
+      },
+      {
+        "scene": "Lift",
+        "beats": 8
+      },
+      {
+        "scene": "Return",
+        "beats": 8
+      },
+      {
+        "scene": "Close",
+        "beats": 8
+      }
+    ],
+    "entryCells": {
+      "Open": {
+        "1": "evolve(air:[0,1])"
+      },
+      "Lift": {
+        "1": "section(\\Lift,inherit:\\Open,density:1.3)"
+      },
+      "Return": {
+        "1": "section(\\Return,transpose:5,density:1.5); evolve(air:[0,1])"
+      },
+      "Close": {
+        "1": "evolve(air:[1,0]); gain(-9,beats:8)"
+      }
+    }
+  }
+}

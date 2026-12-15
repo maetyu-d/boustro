@@ -101,6 +101,10 @@ def notation(n):
             field = bind(method, args, method=True)["field"]
             detail = field.args[0] if field.op == "symbol" else detail
         return method.title(), detail, (), None, False
+    if n.op == "definition":
+        return "def " + n.args[0], ", ".join(n.args[1]), (), None, False
+    if n.op == "invoke":
+        return n.args[0], source(n), (), None, False
     if n.op == "assign":
         name, expr = n.args
         return (expr.args[0].title() if expr.op == "call" else "Assign"), name, (), None, False
@@ -110,7 +114,7 @@ def notation(n):
     fields = bind(name, arguments)
     if name == "chord":
         voices = short(fields["voices"]) if "voices" in fields else "3"
-        details = [voices + " voices"]
+        details = [] if fields["degree"].op in ("symbol","string") else [voices + " voices"]
         for key in ("inversion", "spread", "drop", "voiceLead"):
             if key in fields:
                 details.append(key + " " + short(fields[key]))
@@ -118,6 +122,8 @@ def notation(n):
     if name in ("scale", "harmony"):
         root = short(fields["root"]) if "root" in fields else "C4"
         return root + " " + short(fields["mode"]), short(fields["name"]) if "name" in fields else "Local", (), None, False
+    if name == "chop":
+        return "Chop "+short(fields["name"]), short(fields["order"]), (), None, False
     if name in ("recordAudio", "replayAudio"):
         target = fields["name"]
         label = target.args[0] if target.op in ("string", "symbol") else short(target)
@@ -128,6 +134,10 @@ def notation(n):
         else:
             scale = short(fields["duration"]) if "duration" in fields else "1"
             detail = scale + "× duration"
+        if "slice" in fields:
+            detail = "Slice " + short(fields["slice"]) + "/" + short(fields["slices"])
+        if "hits" in fields:
+            detail += " ×" + short(fields["hits"])
         action = "Record" if name == "recordAudio" else "Replay"
         return f"{action} {label}", detail, (), None, False
     if name == "gain":

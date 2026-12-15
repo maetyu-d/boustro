@@ -15,6 +15,20 @@ def preview_launch(instruction, caller, frame, size):
         return None
     args = bind(*instruction.args)
     address = args["from"]
+    if address == node("id","here"):
+        direction = args["direction"]
+        if direction.op not in ("symbol","string") or direction.args[0] not in DIR:
+            return None
+        heading = direction.args[0]
+        if args.get("reverse")==node("bool",True):
+            path = args.get("path")
+            if path and path.op=="array" and path.args and path.args[-1].op=="symbol":
+                heading = path.args[-1].args[0]
+            heading = dict(left="right",right="left",up="down",down="up").get(heading)
+            if heading is None:
+                return None
+        dx,dy = DIR[heading]
+        return ((caller[0]+dx)%size[0],(caller[1]+dy)%size[1]),heading
     if address.op not in ("call", "method"):
         return None
     name, arguments = address.args[-2:]
@@ -42,6 +56,8 @@ def preview_launch(instruction, caller, frame, size):
         return None
     direction = args["direction"]
     heading = direction.args[0] if direction.op in ("symbol", "string") else None
+    if heading and args.get("reverse")==node("bool",True):
+        heading = dict(left="right",right="left",up="down",down="up").get(heading)
     return target, heading
 
 
@@ -132,7 +148,7 @@ def draw_flows(canvas, box, grid, selected, preview, stacks, trails, beat, focus
                               fill=colour, outline="white", width=2, tags=(tag, "flow_entry"))
 
     if preview:
-        launch(selected, *preview, "#435d6d", 0, "flow_preview")
+        launch(selected, *preview, "#82a99f", 0, "flow_preview")
     active = [i for i in stacks if stacks[i]]
     lanes = {i: (index % 4) * (stroke + 1) for index, i in enumerate(active)}
     for i in sorted(active, key=lambda k: k == focus):

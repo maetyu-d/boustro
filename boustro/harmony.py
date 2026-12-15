@@ -46,7 +46,7 @@ def stack(degree, voices):
     return tuple(integer(degree) + 2*i for i in range(int(voices)))
 
 
-VOICING = ("voices", "inversion", "spread", "drop", "voiceLead")
+VOICING = ("voices", "inversion", "spread", "drop", "voiceLead", "common")
 
 
 def validate_voicing(options, dynamic_count=False):
@@ -55,6 +55,7 @@ def validate_voicing(options, dynamic_count=False):
     require(abs(integer(options.get("inversion", 0))) <= 128, "inversion must be between -128 and 128")
     require(0 <= integer(options.get("spread", 0)) <= 8, "spread must be 0 to 8 octaves")
     require(type(options.get("voiceLead", False)) is bool, "voiceLead expects true or false")
+    require(type(options.get("common",False)) is bool, "common expects true or false")
     drop = options.get("drop", ())
     drops = drop if isinstance(drop, tuple) else (drop,)
     require(len(drops) <= 16 and all(1 <= integer(i) <= (16 if dynamic_count else count) for i in drops),
@@ -63,9 +64,9 @@ def validate_voicing(options, dynamic_count=False):
     return drops
 
 
-def voicing(scale, degree, options, previous, shift):
+def voicing(scale, degree, options, previous, shift, tones=None):
     drops = validate_voicing(options)
-    notes = list(stack(degree, options.get("voices", 3)))
+    notes = tones or list(stack(degree, options.get("voices", 3)))
     octave = len(SCALES[scale[1]])
     inversion = int(options.get("inversion", 0))
     spread = int(options.get("spread", 0))
@@ -85,7 +86,7 @@ def voicing(scale, degree, options, previous, shift):
             result[-int(position)] -= octave
         return tuple(sorted(result))
 
-    if not previous or not options.get("voiceLead"):
+    if not previous or not (options.get("voiceLead") or options.get("common")):
         return shape()
 
     # For a fixed inversion the median distance minimises total absolute motion.
@@ -98,8 +99,48 @@ def voicing(scale, degree, options, previous, shift):
         upper = distances[len(distances)//2] // 12
         for octaves in (lower, lower+1, upper, upper+1, 0):
             moves = [abs(delta - 12*octaves) for delta in distances]
-            rank = (sum(moves), max(moves), abs(octaves), turn)
+            retained = 0
+            if options.get("common"):
+                retained = len(set(previous) & {pitch(scale,d)+shift+12*octaves for d in candidate})
+            rank = (-retained,sum(moves), max(moves), abs(octaves), turn)
             if best is None or rank < best[0]:
                 best = rank, tuple(d + octave*octaves for d in candidate)
         rotate(1)
     return best[1]
+
+
+def functional(scale, label):
+    """Return chromatic offsets relative to the current tonic."""
+    match = re.fullmatch(r"(b|s|#)?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(maj|Minor|min|dim|aug|sus2|sus4)?(7|9|11|13)?(b5|s5|b9|s9|s11|b13)?(?:of([IViv]+))?", label)
+    require(match, "unknown chord function")
+    accidental, roman, quality, extension, alteration, target = match.groups()
+    degrees = ("I","II","III","IV","V","VI","VII")
+    require(len(SCALES[scale[1]]) == 7,"Roman chords need a seven-note scale")
+    root = pitch(scale,degrees.index(roman.upper())) - scale[0]
+    if target:
+        require(target.upper() in degrees, "unknown secondary target")
+        root = (pitch(scale,degrees.index(target.upper())) - scale[0]
+                + SCALES["major"][degrees.index(roman.upper())]) % 12
+    root += {None:0,"b":-1,"s":1,"#":1}[accidental]
+    quality = quality or ("min" if roman.islower() else "major")
+    third,fifth = {"major":(4,7),"maj":(4,7),"Minor":(3,7),"min":(3,7),
+                   "dim":(3,6),"aug":(4,8),"sus2":(2,7),"sus4":(5,7)}[quality]
+    seventh = 11 if quality=="maj" else 9 if quality=="dim" else 10
+    intervals = [0,third,fifth,seventh,14,17,21]
+    intervals = intervals[:(int(extension or 5)+1)//2]
+    if alteration:
+        index = (int(alteration[1:])-1)//2
+        require(index<len(intervals),"alteration needs an existing chord member")
+        intervals[index] += 1 if alteration[0]=="s" else -1
+    return [root+i for i in intervals]
+
+
+def nearest(midi, scale, label):
+    """Nearest chord member, breaking ties downwards."""
+    tones = functional(scale,label)
+    candidates = []
+    for tone in tones:
+        base = scale[0] + tone
+        lower = base + 12*((midi-base)//12)
+        candidates.extend((lower,lower+12))
+    return min(candidates,key=lambda x:(abs(x-midi),x))

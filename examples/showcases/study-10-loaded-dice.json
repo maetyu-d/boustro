@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "tempo": 126,
+  "seed": 200,
+  "defaultStep": "1/4",
+  "grid": {
+    "width": 1,
+    "height": 3
+  },
+  "bindings": [
+    {
+      "id": "glass",
+      "synthDef": "boustroHotrod309",
+      "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+      "policy": "gated",
+      "pitch": {
+        "mode": "scaleDegree",
+        "control": "freq",
+        "rootHz": 261.625565,
+        "ratios": [
+          1,
+          1.122462,
+          1.259921,
+          1.33484,
+          1.498307,
+          1.681793,
+          1.887749
+        ],
+        "period": 2
+      },
+      "defaults": {
+        "amp": 0.21,
+        "hold": "1/4",
+        "wander": 0,
+        "drive": 1.3,
+        "cutoff": 1800,
+        "resonance": 1.2,
+        "release": 0.105
+      },
+      "controls": {
+        "amp": {
+          "min": 0,
+          "max": 1
+        },
+        "cutoff": {
+          "min": 40,
+          "max": 10000
+        },
+        "wander": {
+          "min": 0,
+          "max": 2000
+        },
+        "drive": {
+          "min": 1,
+          "max": 8
+        },
+        "resonance": {
+          "min": 0,
+          "max": 3.9
+        },
+        "pan": {
+          "min": -1,
+          "max": 1
+        },
+        "attack": {
+          "min": 0.001,
+          "max": 8
+        },
+        "release": {
+          "min": 0.005,
+          "max": 12
+        }
+      },
+      "gate": {
+        "control": "gate",
+        "start": 1,
+        "release": 0
+      }
+    }
+  ],
+  "sequences": [
+    {
+      "id": "chance",
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "steps",
+      "x": 0,
+      "y": 1,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "chain",
+      "x": 0,
+      "y": 2,
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "playheads": [
+    {
+      "id": 0,
+      "sequence": "chance",
+      "x": 0,
+      "y": 0,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 1,
+      "sequence": "steps",
+      "x": 0,
+      "y": 1,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    },
+    {
+      "id": 2,
+      "sequence": "chain",
+      "x": 0,
+      "y": 2,
+      "direction": "right",
+      "instrument": "glass",
+      "audible": true
+    }
+  ],
+  "cells": [
+    {
+      "x": 0,
+      "y": 0,
+      "source": "note(choose([0,2,4,7],weights:[6,1,2,1],seed:17),step:1/2)"
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "source": "note(walk(min:0,max:7,start:3,step:1,seed:41),step:1/2)"
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "source": "note(markov(\\line,[[0,4,2],[2,4,7],[4,7,0],[7,0]],seed:52),step:1/2)"
+    }
+  ],
+  "song": {
+    "beatsPerBar": 4,
+    "scenes": {
+      "Weighted": [
+        0
+      ],
+      "Walk": [
+        1
+      ],
+      "Markov": [
+        2
+      ]
+    },
+    "timeline": [
+      {
+        "scene": "Weighted",
+        "beats": 4
+      },
+      {
+        "scene": "Walk",
+        "beats": 4
+      },
+      {
+        "scene": "Markov",
+        "beats": 8
+      }
+    ],
+    "entryCells": {
+      "Weighted": {
+        "0": "gain(7)"
+      },
+      "Walk": {
+        "1": "gain(7)"
+      },
+      "Markov": {
+        "2": "gain(7)"
+      }
+    }
+  }
+}

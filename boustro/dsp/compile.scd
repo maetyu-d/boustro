@@ -43,10 +43,10 @@ SynthDef(\boustroSampleRecord, { |buf, first, frames, prior, clockBus|
     BufWr.ar(mix, buf, (first + index) * active, loop: 0);
     Line.kr(0, 1, (frames + (3 * BlockSize.ir)) * SampleDur.ir, doneAction: 2);
 }).writeDefFile(dir);
-SynthDef(\boustroSampleReplay, { |buf, first, frames, playFrames|
+SynthDef(\boustroSampleReplay, { |buf, first, frames, playFrames, reverse=0|
     var step = frames / playFrames;
     var phase = Phasor.ar(0, step, 0, frames + (BlockSize.ir * step * 4) + 1);
-    var signal = BufRd.ar(2, buf, first + phase.clip(0, frames - 1), 0, 2);
+    var signal = BufRd.ar(2, buf, first + Select.ar(reverse, [phase, frames - 1 - phase]).clip(0, frames - 1), 0, 2);
     OffsetOut.ar(0, signal * (phase < frames));
     Line.kr(0, 1, (playFrames + (3 * BlockSize.ir)) * SampleDur.ir, doneAction: 2);
 }).writeDefFile(dir);

@@ -9,6 +9,7 @@ from collections import deque
 from dataclasses import fields
 from pathlib import Path
 from random import Random
+from .catalogue import DEMOS, SHOWCASES, LANGUAGE_STUDIES
 from .core import (
     Engine,
     F,
@@ -36,7 +37,11 @@ from .core import (
     source,
 )
 
-classes = {c.__name__: c for c in (Rect, Cell, TimedRoute, ControlRamp, EffectSend, PartGain, CounterRamp, CounterReset, Material, Event, TransposedEvent, Head)}
+from .composition import Pattern, Wave, definitions
+from .core import LinearRamp
+from .sampling import AudioReplay
+
+classes = {c.__name__: c for c in (Pattern, Wave, LinearRamp, Rect, Cell, TimedRoute, ControlRamp, EffectSend, PartGain, CounterRamp, CounterReset, Material, Event, TransposedEvent, Head)}
 
 
 def pack(v):
@@ -108,7 +113,12 @@ def authored(e):
 
 def snapshot(e):
     keys = "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split()
-    state = {k: pack(getattr(e, k)) for k in keys}
+    # PCM belongs to the server and is not serialised. Do not save dangling reads.
+    state = {k: pack(getattr(e, k)) for k in keys if k != "queue"}
+    state["queue"] = pack([q for q in e.queue if not isinstance(q[2],AudioReplay)])
+    for key in ("grooves","mods","evolution","automation"):
+        state[key] = pack(getattr(e,key))
+    state["forks"] = pack([(h,h.locals,h.defaults) for h in e.forks])
     state["harmonies"] = pack(e.harmonies)
     state["effect_values"] = pack(e.effect_values)
     state["ramps"] = pack(e.ramps)
@@ -135,6 +145,23 @@ def load(path):
     s = data["state"]
     for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
         setattr(e, k, unpack(s[k]))
+    e.definitions = definitions(e.grid)
+    for key in ("grooves","mods","evolution","automation"):
+        if key in s:
+            saved = unpack(s[key])
+            require(isinstance(saved,dict),"invalid composition state")
+            setattr(e,key,saved)
+    for div,offsets in e.grooves.values():
+        require(div>0 and offsets and all(0<=v<div for v in offsets),"invalid groove")
+    for wave in e.mods.values():
+        require(isinstance(wave,Wave) and wave.period>0,"invalid wave")
+    for ramp in e.evolution.values():
+        require(isinstance(ramp,LinearRamp) and ramp.end>ramp.start,"invalid evolution")
+    for h,local,defaults in unpack(s.get("forks",[])):
+        require(isinstance(h,Head) and h.id in e.heads and h.flow_returns and
+                h.due>=e.now and len(e.forks)<64,"invalid split branch")
+        h.locals,h.defaults = local,defaults
+        e.forks.append(h)
     from .harmony import tuning
     if "harmonies" in s:
         e.harmonies = unpack(s["harmonies"])
@@ -143,7 +170,7 @@ def load(path):
             require(isinstance(key, str) and isinstance(value, tuple) and len(value) == 2, "invalid harmony")
             tuning(*value)
     for head in e.heads.values():
-        require(isinstance(head.last_chord, tuple) and len(head.last_chord) <= 16
+        require(isinstance(head.last_chord, tuple) and len(head.last_chord) <= 17
                 and all(type(n) in (int, F) for n in head.last_chord), "invalid previous chord")
         if head.scale is not None and not isinstance(head.scale, str):
             require(isinstance(head.scale, tuple) and len(head.scale) == 2, "invalid scale")
@@ -177,7 +204,8 @@ def load(path):
     for pos, instr in e.grid.items():
         e.pos(*pos)
         require(isinstance(instr, Node), "invalid saved cell")
-    for h in e.heads.values():
+    for h in [*e.heads.values(),*e.forks]:
+        require(not h.groove or h.groove[0] in e.grooves,"unknown saved groove")
         e.pos(h.x, h.y)
         require(type(h.step_index) is int and h.step_index >= 0, "invalid saved rhythm step")
         require(isinstance(h.flow_returns, list) and len(h.flow_returns) <= MAX_FLOW_DEPTH, "invalid saved flow stack")
@@ -268,47 +296,6 @@ def restart(e):
 
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-
-
-DEMOS = (
-    ("First Steps · Notes and rests", "first-steps.json"),
-    ("Afterglow · Chords and holds", "overlap.json"),
-    ("Drum Duet · Playheads and ratchets", "drum-duet.json"),
-    ("Writing in Circles · A self-editing grid", "melody.json"),
-    ("Acid Circuit · Accents and slides", "acid-techno.json"),
-    ("Acid Song · Arranging sections", "acid-song.json"),
-    ("Copper Return · Phrase Answers", "copper-return-phrase-answers.json"),
-    ("Switchback · Four-direction routing", "switchback.json"),
-    ("Copper Return · Live capture and variation", "copper-return.json"),
-    ("Shear Register · Evolving polyrhythms", "shear-register.json"),
-)
-
-
-FLOW_STUDIES = (
-    ("Timed Flows", "timed-flows.json"),
-    ("Compass Rose · Four-way flows", "compass-rose.json"),
-    ("Borrowed Seconds · Variable-speed flow", "borrowed-seconds.json"),
-)
-
-EFFECT_STUDIES = (
-    ("Loose Hinge · Decimal tape speeds", "loose-hinge.json"),
-    ("Three Speeds · Grid sampler", "three-speeds.json"),
-    ("First Reverb · Dry and wet", "first-reverb.json"),
-    ("Vacancy Light · Hall comparison", "vacancy-light-halls.json"),
-)
-
-FULL_PIECES = (
-    ("Borrowed Light · Shared harmony", "borrowed-light.json"),
-    ("Bell Siphon", "bell-siphon.json"),
-    ("Black Tie Optional", "black-tie-optional.json"),
-    ("Cover Charge", "cover-charge.json"),
-    ("False Landing", "false-landing.json"),
-    ("Soundings Under Glass", "soundings-under-glass.json"),
-    ("The Sticking Point", "the-sticking-point.json"),
-    ("Vacancy Light · Seven effect returns", "vacancy-light.json"),
-)
-
-SHOWCASES = FLOW_STUDIES + EFFECT_STUDIES + FULL_PIECES
 
 
 def new_project():

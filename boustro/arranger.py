@@ -530,7 +530,7 @@ class ArrangementView(ttk.Frame):
             self.heading.set(
                 f"{song.names[self.index]} · {length} bars    /    {bars} bars total"
             )
-            self.cell_info.set("Double-click to edit · Shift-click to toggle · Gold corner = occurrence override · Edits reset playback")
+            self.cell_info.set("Double-click to edit  ·  Shift-click to toggle  ·  Gold marks overrides  ·  Edits reset playback")
             factor = self.zoom_factor()
             self.scale = max(1, c.winfo_width() - 2) * factor / float(song.end)
             self.edges = [float(v) * self.scale for v in song.starts]

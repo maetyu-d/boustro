@@ -11,8 +11,8 @@ import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog, messagebox
 from pathlib import Path
 from .core import DIR, Engine, EMPTY, F, source, parse, positive, ramp_control, ramp_level
+from .catalogue import GROUPS
 from .files import (
-    DEMOS,
     EXAMPLES,
     authored_for_save,
     engine_at_section,
@@ -20,7 +20,6 @@ from .files import (
     load,
     new_project,
     save_project_folder,
-    FLOW_STUDIES, EFFECT_STUDIES, FULL_PIECES,
     write,
     snapshot,
     restart,
@@ -104,15 +103,16 @@ class Editor:
         command(file_menu, "Open…", self.open)
         command(file_menu, "Open Project Folder…", self.open_folder)
         examples_menu = submenu(file_menu, "Examples")
-        lessons = submenu(examples_menu, "Guided demos")
-        for number, (title, filename) in enumerate(DEMOS, start=1):
-            command(lessons, f"{number:02d}  {title}", lambda path=EXAMPLES / filename: self.open_path(path))
-        for label, scores in (("Effect studies", EFFECT_STUDIES), ("Flow studies", FLOW_STUDIES),
-                              ("Full pieces", FULL_PIECES)):
+        def open_example(example):
+            view = {"grid": self.grid_view, "flows": self.flows, "arrangement": self.arrangement}
+            self.open_path(EXAMPLES / example.path, view=view[example.view])
+
+        for label, scores in GROUPS:
+            if label == "Full pieces":
+                examples_menu.add_separator()
             group = submenu(examples_menu, label)
-            for title, filename in scores:
-                command(group, title, lambda name=filename: self.open_path(
-                    EXAMPLES / "showcases" / name, view=self.flows if name == "compass-rose.json" else None))
+            for example in scores:
+                command(group, example.label, lambda item=example: open_example(item))
         file_menu.add_separator()
         command(file_menu, "Save", self.save)
         command(file_menu, "Save As…", self.save_as)
@@ -261,10 +261,10 @@ class Editor:
             ttk.Button(
                 bar,
                 text=label,
-                width=len(label),
+                width=len(label) if label != "All Sound Off" else 10,
                 command=lambda f=fn: self.guard(f),
             ).pack(side="left")
-        ttk.Label(bar, textvariable=self.beat, font="TkHeadingFont", anchor="w", width=45).pack(side="right", padx=8, fill="x", expand=True)
+        ttk.Label(bar, textvariable=self.beat, font=("Helvetica Neue", -13, "bold"), anchor="e", width=1).pack(side="right", padx=8, fill="x", expand=True)
         ttk.Separator(root).pack(fill="x")
         # Reserve the status line before the expanding notebook claims the window.
         ttk.Label(root, padding=(9, 3), textvariable=self.message, anchor="w").pack(side="bottom", fill="x")
@@ -280,15 +280,15 @@ class Editor:
         self.views.add(self.flows, text="Flows")
         self.views.bind("<<NotebookTabChanged>>", self.change_view)
         split = tk.PanedWindow(
-            body, orient="horizontal", sashwidth=8, sashrelief="raised",
-            opaqueresize=True, borderwidth=0, background="#b5c3c6",
+            body, orient="horizontal", sashwidth=7, sashrelief="flat",
+            opaqueresize=True, borderwidth=0, background="#d4dddd",
         )
         split.pack(fill="both", expand=True)
         score = Panel(split, "Score grid")
         workspace = score.body
         split.add(score, minsize=300, stretch="always")
         self.grid_tools = tk.Frame(score.header, background=score.header.cget("background"))
-        self.grid_tools.pack(side="right", padx=4)
+        self.grid_tools.pack(side="right", padx=6, pady=2, before=score.heading)
         self.grid_caption = score.heading
         for label, factor in (("−", 0.8), ("+", 1.25)):
             ttk.Button(
@@ -297,7 +297,7 @@ class Editor:
                 width=2,
                 command=lambda f=factor: self.scale(f),
             ).pack(side="left")
-        ttk.Button(self.grid_tools, text="Fit", width=4, command=self.fit_view).pack(side="left")
+        ttk.Button(self.grid_tools, text="Fit", width=3, command=self.fit_view).pack(side="left")
         ttk.Checkbutton(self.grid_tools, text="Flows", variable=self.show_flows,
                         command=self.draw).pack(side="left")
         ttk.Checkbutton(self.grid_tools, text="Follow", variable=self.follow).pack(
@@ -307,10 +307,10 @@ class Editor:
         self.canvas = tk.Canvas(workspace, bg="#e4eaed", highlightthickness=0, takefocus=True)
         self.canvas.pack(side="left", fill="both", expand=True)
         side = tk.PanedWindow(
-            split, orient="vertical", sashwidth=8, sashrelief="raised",
-            opaqueresize=True, borderwidth=0, background="#b5c3c6",
+            split, orient="vertical", sashwidth=7, sashrelief="flat",
+            opaqueresize=True, borderwidth=0, background="#d4dddd",
         )
-        split.add(side, width=252, minsize=224, stretch="never")
+        split.add(side, width=272, minsize=242, stretch="never")
         cell = Panel(side, "Cell", inspector=True, padding=6)
         side.add(cell, minsize=178, stretch="never")
         self.coord = cell.heading
@@ -346,6 +346,27 @@ class Editor:
         template(group, "Record the mix", r"recordAudio(\take, beats: 4)")
         template(group, "Replay a sample", r"replayAudio(\take, duration: 1)")
         template(group, "Replay at a chosen speed", r"replayAudio(\take, speed: 1.5)")
+        template(group, "Reverse a slice", r"replayAudio(\take, slice:2, slices:8, reverse:true)")
+        template(group, "Reorder slices", r"chop(\take, 8, [0,2,3,6,1,4,5,7], 1/4)")
+        group = submenu(templates, "Composition")
+        for title, instruction in (
+            ("Define swing", r"groove(\tilt, swing:0.57, division:1/4)"),
+            ("Apply groove", r"useGroove(\tilt, amount:0.8)"),
+            ("Define pattern", r"p = pattern([0,2,4,7]).every(2,\reverse)"),
+            ("Next pattern note", "note(p.next())"),
+            ("Define modulator", r"mod(\glow, sine(8))"),
+            ("Modulate cutoff", r"modulate(\cutoff, \glow, 450, 3600)"),
+            ("Roman chord", r"chord(\Imaj7, common:true)"),
+            ("Answer an onset", r"when(0, \onset, { note(triggerDegree+7) })"),
+            ("Path flow", r"flow(path:[\right,\right,\down,\left], cells:4, beats:1)"),
+            ("Split and merge", r"splitFlow([\left,\right], beats:2, collision:\merge)"),
+            ("Evolve a variable", "evolve(over:8, intensity:[0,1])"),
+            ("Define a function", "def bell(n) { note(n, step:1/4, hold:1/5) }"),
+            ("Weighted choice", "note(choose([0,2,4,7], weights:[4,2,2,1]))"),
+            ("Random walk", "note(walk(min:0,max:7,step:1))"),
+            ("Markov chain", r"note(markov(\tune, [[0,2,4],[2,0,4],[4,0]]))"),
+        ):
+            template(group, title, instruction)
         group = submenu(templates, "Control and state")
         for title, instruction in (
             ("Set defaults", "set(step: 1/4, hold: 1/8)"),
@@ -403,20 +424,21 @@ class Editor:
         )
         self.picker.pack(side="left")
         self.head_name = ttk.Label(head_row)
-        self.head_name.pack(side="left", padx=5)
+        self.head_name.pack(side="left", fill="x", expand=True, padx=5)
         control_row = ttk.Frame(playhead.body)
         control_row.pack(fill="x", pady=(4, 0))
         self.control_name = tk.StringVar()
         self.control_picker = ttk.Combobox(control_row, textvariable=self.control_name,
-                                          state="readonly", width=9)
-        self.control_picker.pack(side="left", fill="x", expand=True)
+                                          state="readonly", width=5)
+        self.control_picker.grid(row=0, column=0, sticky="ew", padx=(0, 4))
+        control_row.columnconfigure(0, weight=1)
         self.control_picker.bind("<<ComboboxSelected>>", lambda _: self.update_control_actions())
-        self.control_set = ttk.Button(control_row, text="Set…", width=4,
+        self.control_set = ttk.Button(control_row, text="Set…", width=3,
                                      command=lambda: self.guard(lambda: self.control_draft(False)))
         self.control_ramp = ttk.Button(control_row, text="Ramp…", width=5,
                                       command=lambda: self.guard(lambda: self.control_draft(True)))
-        for button in (self.control_set, self.control_ramp):
-            button.pack(side="left")
+        self.control_set.grid(row=0, column=1)
+        self.control_ramp.grid(row=0, column=2)
         self.control_binding = None
         self.details = ScrolledText(
             playhead.body,
@@ -593,7 +615,7 @@ class Editor:
         status = "No draft changes"
         if dirty:
             try:
-                node = parse(text)
+                node = parse(text,custom=self.e.definitions)
                 status = "Draft · empty cell" if node == EMPTY else "Draft · syntax OK"
             except ValueError as exc:
                 valid = False
@@ -1759,6 +1781,8 @@ class Editor:
         self.pause()
         self.e.end_arrangement()
         self.e.queue.clear()
+        self.e.forks.clear()
+        self.e.automation.clear()
         self.e.voices.clear()
         for h in self.e.heads.values():
             h.status = "stopped"
@@ -1774,6 +1798,8 @@ class Editor:
         server, self.server = self.server, None
         self.t.server = None
         self.e.queue.clear()
+        self.e.forks.clear()
+        self.e.automation.clear()
         self.e.voices.clear()
         for head in self.e.heads.values():
             head.status = "stopped"

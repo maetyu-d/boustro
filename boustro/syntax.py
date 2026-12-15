@@ -35,15 +35,16 @@ directions = (">", "<", "^", "v")
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
-effects = set("harmony followHarmony scale chord recordAudio replayAudio note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
-methods = set(
+effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
+methods = {"reharmonise","next","reverse","rotate","shuffle","palindrome","stutter","every"} | set(
     "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow".split()
 )
-functions = effects - {"replace"} | {"rand", "cell", "region", "capture"}
+functions = effects - {"replace"} | {"last","density","silent","attract","choose","walk","markov","sine","triangle","smoothRandom","pattern", "rand", "cell", "region", "capture"}
 
 
 class Parser:
-    def __init__(self, s):
+    def __init__(self, s, custom=()):
+        self.custom = custom
         require(len(s) <= 8192, "cell too long")
         self.ts = []
         end = 0
@@ -94,6 +95,24 @@ class Parser:
         return tuple(out)
 
     def cell(self):
+        if self.peek()=="def" and ident.fullmatch(self.peek(1)):
+            self.take()
+            name = self.take()
+            require(name not in functions and name not in read_only_names, "reserved function")
+            self.need("(")
+            params = []
+            if not self.eat(")"):
+                while True:
+                    arg = self.take()
+                    require(ident.fullmatch(arg) and arg not in params and arg not in read_only_names and len(params)<32,"invalid parameter")
+                    params.append(arg)
+                    if self.eat(")"):
+                        break
+                    self.need(",")
+            self.need("{")
+            body = self.cell()
+            self.need("}")
+            return node("definition",name,tuple(params),body)
         if self.peek() in ("", "}"):
             return node("empty")
         if self.peek() in directions and self.peek(1) in ("", "}", ";"):
@@ -146,7 +165,10 @@ class Parser:
                 require(k in methods, "unknown method " + k)
                 n = node("method", n, k, self.args(")") if self.eat("(") else ())
             elif self.eat("("):
-                require(n.op == "id" and n.args[0] in functions, "unknown function")
+                require(n.op == "id" and (n.args[0] in functions or n.args[0] in self.custom), "unknown function")
+                if n.args[0] in self.custom:
+                    n = node("invoke",n.args[0],self.args(")"))
+                    continue
                 name, args = n.args[0], self.args(")")
                 if name in ("transpose", "mask"):
                     fields = bind(name, args)
@@ -168,9 +190,19 @@ class Parser:
                 return n
 
 
-def parse(s, *, entry=False):
+def declarations(texts):
+    names = set()
+    for text in texts:
+        if isinstance(text,str):
+            match = re.match(r"\s*def\s+([A-Za-z_]\w*)\s*\(", text)
+            if match:
+                names.add(match[1])
+    return names
+
+
+def parse(s, *, entry=False, custom=()):
     try:
-        p = Parser(s)
+        p = Parser(s,custom)
         n = p.cell()
         validate(n, True)
         if entry and p.peek() == ";":
@@ -189,13 +221,19 @@ def parse(s, *, entry=False):
 
 def validate(n, outer=False):
     if isinstance(n, Node):
+        if n.op == "definition":
+            require(outer and n.args[2].op!="definition","invalid function body")
+            validate(n.args[2],True)
+            return
+        if n.op == "invoke":
+            require(outer,"user functions are cell instructions")
         if n.op in ("transpose", "mask"):
             require(outer, "nested action " + n.op)
             validate(n.args[0])
             validate(n.args[1], True)
             if n.op == "mask":
                 body = base_instruction(n.args[1])
-                require(body.op == "call" and body.args[0] in ("note", "chord", "play", "replayAudio"),
+                require(body.op == "call" and body.args[0] in ("note", "chord", "play", "replayAudio", "chop"),
                         "mask expects a quoted note or phrase playback")
                 validate(n.args[2])
             return
@@ -204,7 +242,7 @@ def validate(n, outer=False):
             return
         if n.op in ("call", "method"):
             name, args = n.args[-2:]
-            require(outer or name not in effects, "nested action " + name)
+            require(outer or name not in effects or (name=="follow" and n.op=="method"), "nested action " + name)
             bind(name, args, n.op == "method")
         for a in n.args:
             validate(a)
@@ -214,12 +252,27 @@ def validate(n, outer=False):
 
 
 schemas = {
+    "attract":"midi chord amount", "reharmonise":"chord amount",
+    "choose":"values weights avoidRepeat seed name",
+    "walk":"min max step start seed name",
+    "markov":"name transitions start seed avoidRepeat",
+    "section":"name inherit transpose density",
+    "evolve":"over",
+    "last":"part field default", "density":"part beats", "silent":"part",
+    "when":"part trigger instruction", "playWhenSilent":"part instruction",
+    "mod":"name wave", "modulate":"control name min max", "unmod":"control",
+    "sine":"period", "triangle":"period", "smoothRandom":"period seed",
+    "pattern":"values", "next":"", "rotate":"n", "reverse":"", "shuffle":"",
+    "palindrome":"", "stutter":"n", "every":"n action",
+    "groove": "name swing division offsets phrase",
+    "useGroove": "name amount",
     "harmony": "name root mode",
     "followHarmony": "name",
     "scale": "mode root",
     "chord": "degree voices step hold instrument params hits inversion spread drop voiceLead",
     "recordAudio": "name beats",
-    "replayAudio": "name duration beats speed",
+    "replayAudio": "name duration beats speed reverse slice slices from to hits step",
+    "chop": "name slices order step reverse",
     "rampCounter": "counter to beats stepped",
     "resetCounter": "counter every chance",
     "cancelReset": "counter",
@@ -240,7 +293,8 @@ schemas = {
     "use": "instrument",
     "turn": "direction",
     "branch": "condition yes no",
-    "flow": "from direction beats curve",
+    "flow": "from direction beats curve path cells transpose reverse",
+    "splitFlow":"directions beats from curve transpose cells collision",
     "stop": "",
     "play": "phrase",
     "place": "patch into clear",
@@ -264,6 +318,8 @@ schemas = {
 
 def bind(name, args, method=False):
     fields = ("field value" if method and name == "set" else schemas[name]).split()
+    if not method and name == "follow":
+        fields = "part pitch rhythm transpose".split()
     if method and name == "transpose":
         fields = ["semitones"]
     out = {}
@@ -272,20 +328,51 @@ def bind(name, args, method=False):
         k = k or fields[i]
         require(k not in out, "duplicate " + k)
         require(
-            k in fields or (not method and name == "fx")
+            k in fields or (not method and name in ("fx","evolve"))
             or (not method and name in ("note", "chord", "emit", "set") and k != "step"),
             "unknown argument " + k,
         )
         out[k] = v
+    if name in ("flow","splitFlow"):
+        def direction(item):
+            if item.op=="id" and item.args[0] in ("left","right","up","down"):
+                return node("symbol",item.args[0])
+            return item
+
+        key = "path" if name=="flow" else "directions"
+        if key in out and out[key].op=="array":
+            out[key] = node("array",*(direction(item) for item in out[key].args))
+        if name=="flow" and "direction" not in out and "from" in out:
+            first = direction(out["from"])
+            if first.op=="symbol" and first.args[0] in ("left","right","up","down"):
+                out["direction"] = first
+                out["from"] = node("id","here")
+    if name == "flow" and "path" in out:
+        path = out["path"]
+        if "direction" not in out:
+            require(path.op=="array" and path.args, "supply direction for dynamic path")
+            out["direction"] = path.args[0]
+        if "from" not in out:
+            out["from"] = node("id","here")
     if name == "replayAudio":
-        require(len({"duration", "beats", "speed"} & out.keys()) <= 1, "choose speed, duration or beats for audio replay")
+        require(("slice" in out) == ("slices" in out) and not ("slice" in out and {"from","to"} & out.keys()), "choose slice with slices or from/to")
+        require(len({"duration", "beats", "speed", "step"} & out.keys()) <= 1, "choose speed, duration, step or beats for audio replay")
     mandatory = {
+        "attract":"midi chord", "reharmonise":"chord",
+        "choose":"values","walk":"min max","markov":"name transitions",
+        "last":"part field","density":"part beats","silent":"part",
+        "when":"part trigger instruction","playWhenSilent":"part instruction",
+        "mod":"name wave", "modulate":"control name min max", "unmod":"control",
+        "sine":"period", "triangle":"period", "smoothRandom":"period",
+        "pattern":"values","rotate":"n","stutter":"n","every":"n action",
+        "groove": "name", "useGroove": "name",
         "harmony": "name root mode",
         "followHarmony": "name",
         "scale": "mode",
         "chord": "degree",
         "recordAudio": "name beats",
         "replayAudio": "name",
+        "chop": "name slices order step",
         "rampCounter": "counter to beats",
         "resetCounter": "counter",
         "cancelReset": "counter",
@@ -306,9 +393,10 @@ def bind(name, args, method=False):
         "use": "instrument",
         "branch": "condition yes no",
         "flow": "from direction beats",
+        "splitFlow":"directions beats",
         "capture": "source start end",
         "sustain": "degree",
-        "follow": "degrees",
+        "follow": "degrees" if method else "part",
         "play": "phrase",
         "place": "patch into",
         "replace": "instruction",
@@ -331,6 +419,8 @@ def base_instruction(n):
 
 def source(n):
     op, a = n
+    if op == "definition":
+        return "def "+a[0]+"("+", ".join(a[1])+") { "+source(a[2])+" }"
     if op == "entry_list":
         return "; ".join(map(source, a))
     if op == "empty":

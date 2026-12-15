@@ -14,6 +14,7 @@ sys.path.insert(0, str(resources))
 def main():
     from boustro.editor import Editor
     from boustro.files import DEMOS, EXAMPLES
+    from boustro.catalogue import GROUPS
 
     root = tk.Tk()
     editor = Editor(root, EXAMPLES / DEMOS[0][1])
@@ -41,10 +42,15 @@ def main():
     menu = root.nametowidget(root["menu"])
     file_menu = root.nametowidget(menu.entrycget("File", "menu"))
     examples = root.nametowidget(file_menu.entrycget("Examples", "menu"))
-    examples = root.nametowidget(examples.entrycget("Guided demos", "menu"))
+
+    def open_example(filename):
+        label, index = next((label, i) for label, items in GROUPS
+                            for i, example in enumerate(items) if example.path == filename)
+        root.nametowidget(examples.entrycget(label, "menu")).invoke(index)
+
     try:
-        for index, (_, filename) in enumerate(DEMOS):
-            examples.invoke(index)
+        for _, filename in DEMOS:
+            open_example(filename)
             root.update()
             assert editor.path == EXAMPLES / filename
             buttons["Play"].invoke()
@@ -52,7 +58,7 @@ def main():
             assert not editor.server.errors
             buttons["Stop"].invoke()
 
-        examples.invoke(8)
+        open_example("copper-return.json")
         editor.arrangement.select(6)  # The second Pressure occurrence in Copper Return.
         editor.arrangement.play_section.invoke()
         assert editor.t.audible == editor.e.song.starts[6]
@@ -61,7 +67,7 @@ def main():
         assert editor.e.song_index == 7 and not editor.server.errors
         buttons["Stop"].invoke()
 
-        examples.invoke(0)
+        open_example("first-steps.json")
         editor.count_in.set(False)
         buttons["Play"].invoke()
         wait_for_note()

@@ -138,6 +138,13 @@ def main():
         assert graphics.grid.property("cols")==1000 and graphics.grid.property("sparse")
         click(v,v.width()*.9995,v.height()*.9995)
         assert editor.sel==(999,999)
+        editor.switch_project(load(EXAMPLES/"first-steps.json"), EXAMPLES/"first-steps.json")
+        settle()
+        click(v, v.width()*5.5/8, v.height()/2)
+        assert editor.sel == (5,0), editor.sel
+        click(v, v.width()/16, 8)
+        assert editor.sel == (5,0), "The margin above the grid selected a cell"
+        assert editor.control_ramp.winfo_x()+editor.control_ramp.winfo_reqwidth() <= editor.control_ramp.master.winfo_width()
         assert not warnings,warnings
         print("Metal views passed mouse, range selection, draft protection, zoom, occurrence overrides, save/reopen and million-cell fit.")
     finally:

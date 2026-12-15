@@ -463,6 +463,10 @@ class VoiceCommands:
             msgs.append(message("/s_new", self.record_synth, nid, 1, self.sample_group,
                                 *fields, "prior", prior, "clockBus", clock))
         else:
+            total = fields[-1]
+            lo = min(total-1, round(event.left*total))
+            hi = max(lo+1, round(event.right*total))
+            fields = ("buf", self.sample_buffer, "first", first+lo, "frames", hi-lo, "reverse", int(event.reverse))
             group = self.part_group(event.head, msgs)
             output = self.part_outputs.get(event.head)
             msgs.append(message("/s_new", self.replay_synth, nid, 2 if output else 1, output or group,

@@ -8,10 +8,10 @@ from types import SimpleNamespace
 from collections import deque
 from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
-from .syntax import Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
+from .syntax import declarations, Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
 from .sampling import AudioReplay, SampleBank
 from .song import Song
-from . import harmony
+from . import harmony, composition
 from .material import Material, transformed, integer
 
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
@@ -146,6 +146,9 @@ class TimedRoute:
     caller: Cell = None
     semitones: F = F(0)
     resume_step: int = 0
+    path: tuple = ()
+    cells: int = 0
+    visits: int = 0
 
     def written_beat(self, performed):
         span = self.end - self.start
@@ -323,6 +326,13 @@ class Head:
     sends: dict = field(default_factory=dict)
     scale: "tuple | str | None" = None
     last_chord: tuple = ()
+    collision: str = "pass"
+    processes: dict = field(default_factory=dict)
+    groove: tuple = ()
+    section_shift: F = F(0)
+    section_density: F = F(1)
+    listener: tuple = ()
+    follow_pitch: tuple = ()
 
     def counter_key(self, name):
         return (name, len(self.flow_returns)) if name in flow_clocks else name
@@ -354,7 +364,13 @@ class Engine:
         self.grid = {}
         self.grid_revision = 0
         self.samples = SampleBank()
+        self.grooves = {}
+        self.forks = []
+        self.branch_count = 0
         self.harmonies = {}
+        self.mods = {}
+        self.evolution = {}
+        self.automation = {}
         self.frames = {}
         self.regions = {}
         self.heads = {}
@@ -477,11 +493,14 @@ class Engine:
                     "duplicate frame or region",
                 )
                 dest[r["id"]] = self.rect(r["x"], r["y"], r["width"], r["height"])
+        custom = declarations(c["source"] for c in project["cells"])
+        self.call_stack = []
         for c in project["cells"]:
             known(c, "x y source")
             p = self.pos(c["x"], c["y"])
             require(p not in self.grid, "duplicate cell")
-            self.grid[p] = parse(c["source"])
+            self.grid[p] = parse(c["source"],custom=custom)
+        self.definitions = composition.definitions(self.grid)
         for h in project["playheads"]:
             known(h, "id sequence x y direction instrument audible")
             require(h["id"] not in self.heads, "duplicate playhead")
@@ -594,8 +613,10 @@ class Engine:
         self.clear_head_playback(head_id)
 
     def clear_head_playback(self, head_id):
+        self.forks = [a for a in self.forks if a.id != head_id]
         self.cancel_queued_onsets(head_id)
         self.voices = {k: e for k, e in self.voices.items() if e.lane[0] != head_id}
+        self.automation = {k:v for k,v in self.automation.items() if k[0]!=head_id}
         self.ramps = {k: r for k, r in self.ramps.items() if k[0] != head_id}
 
     def cancel_queued_onsets(self, head_id):
@@ -619,7 +640,7 @@ class Engine:
                         raise
                     failures.append(str(exc))
             raise Error("invalid event instruction: " + ", ".join(failures))
-        if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] in ("harmony", "scale", "followHarmony", "flow", "recordAudio", "replayAudio")) or (
+        if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] in ("harmony", "scale", "followHarmony", "flow", "recordAudio", "replayAudio", "chop")) or (
                 base.op == "method" and base.args[1] == "transpose"):
             self.check_instruction(instr, None)
 
@@ -672,7 +693,7 @@ class Engine:
             for cell in self.project["cells"]:
                 if cell["source"].strip():
                     check_point(cell["x"], cell["y"], "Authored instruction")
-            for head in self.heads.values():
+            for head in [*self.heads.values(),*self.forks]:
                 check_point(head.x, head.y, f"Playhead {head.id}")
                 for route in head.flow_returns:
                     check_point(route.cell.x, route.cell.y, f"Flow return for playhead {head.id}")
@@ -710,7 +731,9 @@ class Engine:
     def measure(self, value):
         """Count logical references, including nested arrays sharing the same values."""
         self.charge(1)
-        if isinstance(value, Material):
+        if isinstance(value, composition.Pattern):
+            self.measure(value.values)
+        elif isinstance(value, Material):
             self.charge(value.w * value.h)
             if value.span:
                 for row in value.rows:
@@ -765,6 +788,8 @@ class Engine:
 
     def commit(self, changes, owner):
         previous = {p: self.grid.get(p, EMPTY) for p in changes}
+        if any(n.op=="definition" or previous[p].op=="definition" for p,n in changes.items()):
+            self.definitions = composition.definitions({**self.grid,**changes})
         self.grid.update(changes)
         self.grid_revision += 1
         self.trace.append((self.now, owner, "write", previous))
@@ -837,14 +862,18 @@ class Engine:
         self.work = prior_work
         changes = {}
         sources = {}
+        cells = list(cells)
+        custom = self.definitions.keys() | declarations(s for _,_,s in cells)
         for x, y, s in cells:
             self.charge(1)
             pos = self.pos(x, y)
             require(pos not in changes, "duplicate edit coordinate")
-            changes[pos] = parse("" if s is None else s)
+            changes[pos] = parse("" if s is None else s, custom=custom)
             sources[pos] = s
             self.measure(changes[pos])
             self.check_authored_instruction(changes[pos])
+        if custom or self.definitions:
+            composition.definitions({**self.grid,**changes})
         require(len(self.edits) < 256, "pending edit limit")
         due = self.now if beat is None else F(beat)
         require(due >= self.now, "edit behind frontier")
@@ -870,6 +899,8 @@ class Engine:
 
     def end_arrangement(self):
         self.ramps.clear()
+        self.automation.clear()
+        self.forks.clear()
         for head in self.heads.values():
             if head.flow_returns:
                 head.step_index = head.flow_returns[0].resume_step
@@ -880,6 +911,9 @@ class Engine:
     def change_scene(self):
         previous = set(self.scene_parts())
         self.song_index += 1
+        self.evolution.clear()
+        for part in self.heads.values():
+            part.section_shift,part.section_density = F(0),F(1)
         current = set(self.scene_parts())
         self.stopped_parts = previous - current
         for i in self.stopped_parts:
@@ -925,6 +959,7 @@ class Engine:
                for rule in h.counter_resets.values()]
             + [max(self.now, ramp.end) for h in self.heads.values() if h.status == "running"
                for ramp in h.counter_ramps.values()]
+            + [a.due for a in self.forks]
             + [r.due for r in self.ramps.values()]
             + [q[0] for q in self.queue[:1] + self.edits[:1]]
             + (
@@ -980,6 +1015,12 @@ class Engine:
                     else:
                         defaults[control] = ramp.target
                     del self.ramps[key]
+                    if key in self.automation:
+                        owner = self.heads[head]
+                        if owner.status == "running" and owner.binding == binding:
+                            composition.automate(self,owner,self.automation[key])
+                        else:
+                            del self.automation[key]
                 else:
                     ramp.due = min(now + RAMP_TICK, ramp.end)
         if self.song and self.song.starts[self.song_index : self.song_index + 1] == [now]:
@@ -991,7 +1032,37 @@ class Engine:
             self.publish(*heapq.heappop(self.queue)[2:])
         while self.edits and self.edits[0][0] == now:
             self.apply_editor(*heapq.heappop(self.edits)[2:])
-        for i, h in sorted(self.heads.items()):
+        running = [h for _,h in sorted(self.heads.items())]
+        # Collision decisions use the same incoming positions for every branch.
+        meetings = {}
+        for child in self.forks:
+            if child.due == now and now < child.flow_returns[0].end and child.collision!="pass":
+                meetings.setdefault((child.id,child.x,child.y),[]).append(child)
+        for group in meetings.values():
+            if len(group)>1:
+                if group[0].collision=="merge":
+                    for child in group[1:]:
+                        child.status = "stopped"
+                else:
+                    attr = "locals" if group[0].collision=="locals" else "direction"
+                    values = [getattr(child,attr) for child in group]
+                    for index,child in enumerate(group):
+                        setattr(child,attr,values[index-1])
+        running.extend(child for child in self.forks if child.status=="running")
+        self.branch_count = sum(child.status=="running" and child.flow_returns[0].end>now for child in self.forks)
+        self.forks = []
+        self.starting_forks = []
+        for h in running:
+            i = h.id
+            fork = h is not self.heads[i]
+            if fork:
+                if h.flow_returns[0].end <= now or self.heads[i].status != "running":
+                    continue
+                while h.flow_returns[-1].end <= now:
+                    resume = h.flow_returns.pop()
+                    h.x,h.y,h.direction = resume.cell.x,resume.cell.y,resume.direction
+                    h.step_index = resume.resume_step
+                self.forks.append(h)
             if h.due != now or h.status != "running":
                 continue
             self.work = 0
@@ -1001,7 +1072,13 @@ class Engine:
                 rng = h.rng.getstate()
                 try:
                     self.charge(1)
+                    if h.flow_returns and h.flow_returns[-1].path:
+                        top = h.flow_returns[-1]
+                        h.direction = top.path[top.visits%len(top.path)]
                     route = self.eval(n, h)
+                    if self.starting_forks:
+                        running.extend(self.starting_forks)
+                        self.starting_forks = []
                     visit = (h.x, h.y, h.direction)
                     if h.flow_returns:
                         visit += (h.flow_returns[-1],)
@@ -1009,6 +1086,12 @@ class Engine:
                     if isinstance(route, TimedRoute):
                         self.enter_flow(h, route)
                     elif h.status == "running":
+                        if h.flow_returns:
+                            top = h.flow_returns[-1]
+                            if top.cells or top.path:
+                                h.flow_returns[-1] = replace(top,visits=top.visits+1)
+                                if top.cells and top.visits+1 >= top.cells:
+                                    h.due = top.end
                         h.x, h.y = self.next_cell(h)
                 except (
                     ValueError,
@@ -1021,6 +1104,33 @@ class Engine:
                     h.rng.setstate(rng)
                     h.status = "paused"
                     h.error = f"({h.x},{h.y}) {source(n)} — {e}"
+        for child in self.forks:
+            if child.error:
+                parent = self.heads[child.id]
+                parent.status,parent.error = "paused",child.error
+        self.forks = [a for a in self.forks if self.heads[a.id].status=="running"]
+        # Observe one generation only. A reply cannot feed a cycle on this beat.
+        if not any(h.listener for h in self.heads.values()):
+            return self.batch
+        sources = [v for v in self.batch if isinstance(v,Event) and v.audible]
+        for h in self.heads.values():
+            if not h.listener or h.status != "running":
+                continue
+            part, body = h.listener
+            self.work = self.immediate = 0
+            for event in sources:
+                if not composition.matches(event,part):
+                    continue
+                try:
+                    proxy = copy.copy(h)
+                    proxy.locals = dict(h.locals,triggerDegree=event.degree, triggerHold=event.hold,
+                                        triggerAmp=dict(event.controls).get("amp",F(0)))
+                    proxy.flow_returns = []
+                    proxy.groove = ()
+                    self.eval(body,proxy)
+                except (ValueError,KeyError,ArithmeticError,TypeError,IndexError,RecursionError) as exc:
+                    h.status,h.error = "paused",str(exc)
+                    break
         return self.batch
 
     def enter_flow(self, h, route, *, section_entry=False):
@@ -1062,6 +1172,10 @@ class Engine:
         return e
 
     def publish(self, e, origin=None):
+        if isinstance(e, AudioReplay):
+            if self.include_controls:
+                self.batch.append(e)
+            return
         e = self.with_ramp_levels(e, self.now)
         self.counter += 1
         if self.ordinal_beat != self.now:
@@ -1177,6 +1291,26 @@ class Engine:
             step = int(ramp.reading(self.now)) if ramp else h.step_index
             enabled = pattern[(step - rotation) % len(pattern)]
             return self.eval(a[1], h, semitones=semitones, sounding=sounding and bool(enabled))
+        if op == "definition":
+            return
+        if op == "invoke":
+            require(a[0] in self.definitions and a[0] not in self.call_stack and len(self.call_stack)<16,
+                    "missing or recursive function")
+            params,body = self.definitions[a[0]]
+            require(len(params)==len(a[1]),"argument count mismatch")
+            values = {}
+            for i,(key,arg) in enumerate(a[1]):
+                key = key or params[i]
+                require(key in params and key not in values,"invalid argument")
+                values[key] = ev(arg)
+            self.call_stack.append(a[0])
+            prior = h.locals
+            h.locals = {**prior, **values}
+            try:
+                return self.eval(body,h,semitones=semitones,sounding=sounding)
+            finally:
+                h.locals = prior
+                self.call_stack.pop()
         if op == "empty":
             return
         if op == "number":
@@ -1216,6 +1350,10 @@ class Engine:
                 return num(h.counter_bases.get(k, 0) + (self.now - max(start, h.counter_origins.get(k, 0))) / (end - start))
             if k in h.locals:
                 return h.locals[k]
+            if k in self.evolution:
+                return self.evolution[k].value(min(self.now,self.evolution[k].end))
+            if k in self.mods:
+                return self.mods[k].at(self.now)
             if k in self.regions:
                 return self.regions[k]
             if k in self.frames or k in ("world", "here"):
@@ -1228,7 +1366,7 @@ class Engine:
                 num(value)
             self.measure(value)
             h.counter_ramps.pop(a[0], None)
-            h.locals[a[0]] = value
+            h.locals[a[0]] = copy.copy(value) if isinstance(value,composition.Pattern) else value
             return
         if op == "array":
             return tuple(map(ev, a))
@@ -1322,6 +1460,86 @@ class Engine:
                 self.harmonies[key] = tuning
             return
         p = {k: ev(v) for k, v in fields.items()}
+        if name == "section":
+            require(self.song and 0<self.song_index<=len(self.song.names),"section needs an arrangement")
+            scene = self.song.names[self.song_index-1]
+            require(p.get("name",scene)==scene,"section name mismatch")
+            parent = p.get("inherit")
+            route = None
+            if parent is not None:
+                require(parent in self.song.scenes and parent!=scene,"invalid inherited section")
+                entry = self.song.entries.get((parent,h.id))
+                if entry:
+                    for command in entry.args if entry.op=="entry_list" else (entry,):
+                        require(not (command.op=="call" and command.args[0]=="section"),"nested section inheritance")
+                        result = self.eval(command,h)
+                        if isinstance(result,TimedRoute):
+                            route = result
+            density = num(p.get("density",1))
+            require(0<=density<=4,"density must be 0–4")
+            h.section_shift,h.section_density = num(p.get("transpose",0)),density
+            return route
+        if name == "evolve":
+            span = p.pop("over",None)
+            if span is None:
+                require(self.song and 0<self.song_index<=len(self.song.names),"specify over outside a section")
+                span = self.song.starts[self.song_index]-self.now
+            end = num(self.now+positive(span))
+            require(p and len(self.evolution.keys()|p.keys())<=128,"expected 1–128 evolution variables")
+            changes = {}
+            for key,pair in p.items():
+                require(key not in read_only_names and isinstance(pair,tuple) and len(pair)==2,"expected [start,end]")
+                changes[key] = LinearRamp(self.now,end,num(pair[0]),num(pair[1]))
+            self.evolution.update(changes)
+            return
+        if name in ("last","density","silent","when","playWhenSilent") or (name=="follow" and op=="call"):
+            return composition.relation(self,h,name,p,semitones,sounding)
+        if name in ("attract","reharmonise"):
+            scale = self.harmonies.get(h.scale) if isinstance(h.scale,str) else h.scale
+            require(scale and isinstance(p["chord"],str),"set a scale and give a chord name")
+            amount = num(p.get("amount",1))
+            require(0<=amount<=1,"attraction must be 0–1")
+            def pull(midi):
+                return num(amount*(harmony.nearest(midi,scale,p["chord"])-midi))
+            if name == "attract":
+                midi = num(p["midi"])
+                return num(midi+pull(midi))
+            require(isinstance(receiver,Material) and receiver.span,"expected a phrase")
+            self.measure(receiver)
+            def retune(event):
+                binding = self.bindings[event.binding]
+                if binding["pitch"]["mode"] in ("raw","variant"):
+                    return event
+                hz = mapped_pitch(binding,event.degree,event.semitones)
+                require(hz>0,"cannot retune nonpositive pitch")
+                midi = F(str(round(69+12*math.log2(hz/440),8)))
+                result = event.transposed(pull(midi))
+                self.validate_event(result)
+                return result
+            return Material(tuple(tuple(tuple((off,retune(v)) for off,v in bundle)
+                                         for bundle in row) for row in receiver.rows),receiver.span)
+        if name in ("choose","walk","markov"):
+            return composition.draw(h,name,p)
+        if name in ("sine","triangle","smoothRandom"):
+            seed = integer(p["seed"]) if "seed" in p else self.project.get("seed",0)+h.id
+            return composition.Wave(name,self.now,num(positive(p["period"])),seed)
+        if name == "mod":
+            key = p["name"]
+            require(isinstance(key,str) and key not in read_only_names and isinstance(p["wave"],composition.Wave)
+                    and (key in self.mods or len(self.mods)<128), "invalid modulator")
+            self.mods[key] = p["wave"]
+            return
+        if name == "modulate":
+            spec = ramp_control(self.bindings[h.binding],p["control"])
+            wave = self.mods[p["name"]]
+            require(wave.period >= F(1,4),"continuous modulation needs period >= 1/4")
+            composition.automate(self,h,(wave,p["control"],ramp_level(spec,p["min"]),ramp_level(spec,p["max"])))
+            return
+        if name == "unmod":
+            self.automation.pop((h.id,h.binding,p["control"]),None)
+            return
+        if name in composition.PATTERNS or name in ("groove", "useGroove"):
+            return composition.execute(self,h,name,p,receiver)
         if name in ("cell", "region", "offset"):
             if name == "offset":
                 require(receiver == "here", "expected here")
@@ -1462,12 +1680,46 @@ class Engine:
             else:
                 h.status = "stopped"
             return
-        if name == "flow":
-            require(isinstance(p["from"], Cell), "flow must start from a cell")
-            require(isinstance(p["direction"], str) and p["direction"] in DIR, "invalid flow direction")
-            knots = flow_knots(p.get("curve", "linear"))
-            return TimedRoute(p["from"], p["direction"], num(self.now + positive(p["beats"])),
-                              self.now, knots, semitones=semitones)
+        if name in ("flow","splitFlow"):
+            path = p.get("path",())
+            require(isinstance(path,tuple) and len(path)<=256 and all(d in DIR for d in path)
+                    and ("path" not in p or path), "invalid flow path")
+            directions = p["directions"] if name=="splitFlow" else (p["direction"],)
+            require(isinstance(directions,tuple) and 1<=len(directions)<=8 and all(d in DIR for d in directions),
+                    "invalid flow direction")
+            cells = integer(p.get("cells",0))
+            require(0<=cells<=65536 and ("cells" not in p or cells), "invalid cell limit")
+            knots = flow_knots(p.get("curve","linear"))
+            end = num(self.now+positive(p["beats"]))
+            shift = num(semitones+num(p.get("transpose",0)))
+            reverse = boolean(p.get("reverse",False))
+            opposite = dict(left="right",right="left",up="down",down="up")
+            if reverse:
+                path = tuple(opposite[d] for d in reversed(path))
+            def launch(direction):
+                if reverse:
+                    direction = opposite[direction]
+                start = p.get("from","here")
+                if start=="here":
+                    dx,dy = DIR[path[0] if path else direction]
+                    start = Cell((h.x+dx)%self.w,(h.y+dy)%self.h)
+                require(isinstance(start,Cell), "flow must start from a cell")
+                return TimedRoute(start,direction,end,self.now,knots,semitones=shift,path=path,cells=cells)
+            if name=="flow":
+                return launch(directions[0])
+            require(not h.flow_returns and self.branch_count+len(directions)<=64,
+                    "split requires a main playhead and available branches")
+            mode = p.get("collision","pass")
+            require(mode in ("pass","swap","merge","locals"),"invalid collision mode")
+            for direction in directions:
+                child = copy.deepcopy(h)
+                child.collision = mode
+                child.rng.seed(h.rng.getrandbits(64))
+                self.enter_flow(child,launch(direction))
+                self.starting_forks.append(child)
+            self.branch_count += len(directions)
+            self.schedule_cell(h,end-self.now)
+            return
         if name == "turn":
             require(p["direction"] in DIR, "invalid direction")
             h.direction = p["direction"]
@@ -1476,7 +1728,7 @@ class Engine:
             require(p["instrument"] in self.bindings, "missing binding")
             h.binding = p["instrument"]
             return
-        if name in ("recordAudio", "replayAudio"):
+        if name in ("recordAudio", "replayAudio", "chop"):
             key = p["name"]
             require(isinstance(key, str) and key, "expected a sample name")
             if name == "recordAudio":
@@ -1485,20 +1737,16 @@ class Engine:
                     self.batch.append(take)
             else:
                 take = self.samples.completed(key, self.now)
-                if "speed" in p:
-                    duration = num(take.beats / positive(p["speed"]))
-                elif "beats" in p:
-                    duration = num(positive(p["beats"]))
-                else:
-                    duration = num(take.beats * positive(p.get("duration", 1)))
-                self.schedule_cell(h, duration)
+                from .sampling import fragments
+                events = fragments(take, h.id, self.now, p, name == "chop")
+                duration = events[-1].start + events[-1].beats - self.now
+                self.charge(len(events))
                 if sounding and h.audible:
-                    # The flow warps grid visits. Explicit tape duration sets
-                    # playback speed independently, even across a flow return.
-                    end = self.now + duration
+                    events = composition.perform(self,h,events)
+                    self.schedule_events(events, (h.x,h.y))
+                    end = max(v.start+v.beats for v in events)
                     self.samples.busy_until[take] = max(end, self.samples.busy_until.get(take, end))
-                    if self.include_controls:
-                        self.batch.append(AudioReplay(take, h.id, self.now, duration))
+                self.schedule_cell(h, duration)
             return
         if name in ("send", "fx"):
             effect = p.pop("effect")
@@ -1529,6 +1777,7 @@ class Engine:
                 self.batch.append(h.gain)
             return
         if name == "ramp":
+            self.automation.pop((h.id,h.binding,p["control"]),None)
             self.start_ramp(h, p)
             return
         if name in ("wait", "rest"):
@@ -1578,7 +1827,17 @@ class Engine:
                 scale = self.harmonies[scale]
             options = {key: p.pop(key) for key in harmony.VOICING if key in p}
             shift = semitones + (h.flow_returns[-1].semitones if h.flow_returns else 0)
-            p["degree"] = harmony.voicing(scale, p["degree"], options, h.last_chord, shift)
+            tones = None
+            pedal = p.pop("pedal",None)
+            if isinstance(p["degree"],str):
+                tones = harmony.functional(scale,p["degree"])
+                require("voices" not in options or integer(options["voices"]) == len(tones),"chord quality sets voice count")
+                options["voices"] = len(tones)
+                scale = (scale[0],"chromatic")
+            p["degree"] = harmony.voicing(scale, p["degree"], options, h.last_chord, shift, tones)
+            if pedal is not None:
+                p["degree"] = (integer(pedal)-scale[0],)+tuple(harmony.pitch(scale,d)-scale[0] for d in p["degree"])
+                scale = (scale[0],"chromatic")
             voiced = tuple(num(harmony.pitch(scale, d) + shift) for d in p["degree"])
             name = "note"
         b = p.get("instrument", h.binding)
@@ -1599,6 +1858,12 @@ class Engine:
         step = positive(p.get("step", h.step))
         defaults.update(p)
         degree = p["degree"]
+        if h.follow_pitch and not voiced and name in ("note","emit"):
+            part, interval = h.follow_pitch
+            prior = composition.latest(self,part)
+            if prior:
+                degree = prior.degree
+                semitones += interval
         chord = degree if type(degree) is tuple else (degree,)
         if isinstance(scale, str):
             require(scale in self.harmonies, f"undefined harmony {scale}")
@@ -1638,6 +1903,19 @@ class Engine:
             h.last_chord = voiced
 
     def schedule_cell(self, h, duration, pending=(), *, semitones=0):
+        semitones += h.section_shift
+        if pending and h.section_density != 1:
+            # Duplicate complete onset bundles together, preserving chords.
+            times = sorted({v.beat for v in pending})
+            copies = {}
+            for i,onset in enumerate(times):
+                span = (times[i+1] if i+1<len(times) else self.now+duration)-onset
+                n = int(h.section_density)
+                if h.rng.random() < h.section_density-n:
+                    n += 1
+                copies[onset] = [onset+span*j/n for j in range(n if span>0 else min(1,n))]
+            pending = [replace(v,beat=t) for v in pending for t in copies[v.beat]]
+            pending.sort(key=lambda v:v.beat)
         due = self.now + duration
         if h.flow_returns:
             route = h.flow_returns[-1]
@@ -1661,7 +1939,7 @@ class Engine:
                         self.validate_event(event)
                     shifted.append(event)
                 pending = shifted
-            self.schedule_events(pending, (h.x, h.y))
+            self.schedule_events(composition.perform(self,h,pending), (h.x, h.y))
         if duration:
             h.due = due
             h.step_index += 1
@@ -1712,11 +1990,17 @@ class Engine:
         if n.op == "call":
             name, args = n.args
             fields = bind(name, args)
-            if name in ("recordAudio", "replayAudio"):
+            if name in ("recordAudio", "replayAudio", "chop"):
                 if is_constant(fields["name"]):
                     key = self.eval(fields["name"], h)
                     require(isinstance(key, str) and key, "expected a sample name")
-                for field in ("beats", "duration", "speed"):
+                if "speed" in fields and is_constant(fields["speed"]):
+                    require(num(self.eval(fields["speed"], h)) != 0, "speed cannot be zero")
+                if name != "recordAudio" and all(is_constant(v) for k,v in fields.items() if k != "name"):
+                    from .sampling import fragments
+                    fragments(SimpleNamespace(beats=F(1)),0,F(0),
+                              {k:self.eval(v,h) for k,v in fields.items() if k!="name"},name=="chop")
+                for field in ("beats", "duration", "step", "slices", "hits"):
                     if field in fields and is_constant(fields[field]):
                         positive(self.eval(fields[field], h))
             if name in ("send", "fx") and is_constant(fields["effect"]):
@@ -1750,6 +2034,10 @@ class Engine:
                 harmony.tuning(value, self.eval(fields["mode"], h))
             if name == "chord":
                 options = {key: fields.pop(key) for key in harmony.VOICING if key in fields}
+                fields.pop("pedal", None)
+                if fields["degree"].op in ("symbol","string"):
+                    count = len(harmony.functional((60,"major"),fields.pop("degree").args[0]))
+                    options.setdefault("voices",node("number",F(count)))
                 constants = {k: self.eval(v, h) for k, v in options.items() if is_constant(v)}
                 harmony.validate_voicing(constants, "voices" in options and "voices" not in constants)
                 name = "note"
