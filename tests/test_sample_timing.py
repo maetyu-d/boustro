@@ -12,10 +12,10 @@ from boustro.server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Transport, bundle, d
 class SampleTiming(unittest.TestCase):
     def test_nrt_stamp_selects_exact_block_and_sample(self):
         for rate in (44100, 48000, 96000):
-            for size in (1, 32):
+            for size in BLOCK_SIZES:
                 increment = (size << 32) // rate
                 for base in (0, rate * 307, rate * 3611):
-                    for frame in range(base, base + 65):
+                    for frame in range(base, base + max(65, size + 1)):
                         stamp = frame_timetag(frame, rate, size)
                         block = (stamp - 1) // increment
                         offset = round(F((stamp - block*increment)*rate, 1 << 32))
@@ -46,7 +46,10 @@ class SampleTiming(unittest.TestCase):
         self.assertEqual(live_resources({"acid": score.bindings["accent303"]}), synth_resources(1))
 
     def test_private_block_size(self):
-        self.assertEqual((DEFAULT_BLOCK_SIZE, BLOCK_SIZES), (1, (1, 32)))
+        self.assertEqual(DEFAULT_BLOCK_SIZE, 1)
+        for size in (1, 8, 16, 32, 64, 128, 256):
+            self.assertIn(size, BLOCK_SIZES)
+            self.assertEqual(live_resources({}, size)[:2], ("-z", str(size)))
         for invalid in (0, 2, 32.0, True):
             with self.assertRaises(ValueError):
                 synth_resources(invalid)

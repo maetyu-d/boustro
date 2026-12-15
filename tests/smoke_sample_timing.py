@@ -7,6 +7,7 @@ import wave
 
 from boustro.files import EXAMPLES, load
 from boustro.render import export_wav
+from boustro.server import BLOCK_SIZES
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 PROBE = dict(id="pulse", file=str(FIXTURES / "boustroTimingProbe.scsyndef"), synthDef="boustroTimingProbe",
@@ -141,7 +142,7 @@ def main():
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         for rate in (44100, 48000, 96000):
-            for block in (32, 1):
+            for block in BLOCK_SIZES:
                 check_edges(root, rate, block)
                 check_curved_flow(root, rate, block)
                 check_long_score(root, rate, block)

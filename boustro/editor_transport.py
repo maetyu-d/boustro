@@ -18,7 +18,7 @@ class EditorTransport(Transport):
         self._error = None
         # Dense live arrangements can spend over 100 ms computing a section boundary.
         # Timestamp farther ahead on the private server's larger processing block.
-        self.lookahead = 0.4 if getattr(self.server, "processing_block", 0) == 64 else 0.1
+        self.lookahead = 0.4 if getattr(self.server, "processing_block", 0) >= 64 else 0.1
         super().start(count_in)
         if self.server or self.osc_output:
             self._stop.clear()

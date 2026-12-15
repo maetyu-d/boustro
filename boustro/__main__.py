@@ -36,7 +36,7 @@ def main():
     if a.mode == "editor":
         from .editor import launch
 
-        launch(a.project, block_size=block_size)
+        launch(a.project, block_size=a.block_size)
         return
     from fractions import Fraction
 

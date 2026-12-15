@@ -24,7 +24,8 @@ from .files import (
     snapshot,
     restart,
 )
-from .server import AUTO_LIVE_BLOCK, BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Server
+from .audio_settings import load_blocks, save_blocks
+from .server import AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
 from .editor_transport import EditorTransport
 from .material import transformed
 from .history import EditHistory
@@ -42,7 +43,7 @@ from .audition import Audition, capture_head, phrase_events, vary_phrase
 from .voice_browser import VoiceBrowser
 
 class Editor:
-    def __init__(self, root, path, *, block_size=AUTO_LIVE_BLOCK):
+    def __init__(self, root, path, *, block_size=None):
         self.root = root
 
         @lru_cache(maxsize=2048)
@@ -70,7 +71,10 @@ class Editor:
         self.exporter = Exporter()
         self.silent = tk.BooleanVar(value=False)
         self.count_in = tk.BooleanVar(value=True)
-        self.block_size = tk.IntVar(value=block_size)
+        self.saved_playback_block, wav_block = load_blocks()
+        self.active_playback_block = self.saved_playback_block if block_size is None else block_size
+        self.block_size = tk.IntVar(value=self.active_playback_block)
+        self.wav_block_size = tk.IntVar(value=wav_block)
         self.fit_grid = True
         self.zoom = 1.0
         self.row_scale = 60
@@ -235,11 +239,18 @@ class Editor:
         command(server_menu, "Connect to localhost", lambda: self.audio(False))
         command(server_menu, "Disconnect", self.disconnect)
         server_menu.add_separator()
-        timing_menu = submenu(server_menu, "Private server block size")
-        for label, size in (("Automatic (by instrument)", AUTO_LIVE_BLOCK), ("1 sample", 1),
-                            ("32 samples", 32), ("64 samples", 64)):
+        blocks = submenu(playback, "Processing block size")
+        timing_menu = submenu(blocks, "Private playback")
+        wav_menu = submenu(blocks, "WAV export")
+        timing_menu.add_radiobutton(label="Automatic (by project)", value=AUTO_LIVE_BLOCK,
+                                    variable=self.block_size, command=lambda: self.guard(self.change_block_size))
+        timing_menu.add_separator()
+        for size in BLOCK_SIZES:
+            label = "1 sample" if size == 1 else f"{size} samples"
             timing_menu.add_radiobutton(label=label, value=size, variable=self.block_size,
                                         command=lambda: self.guard(self.change_block_size))
+            wav_menu.add_radiobutton(label=label, value=size, variable=self.wav_block_size,
+                                     command=self.remember_blocks)
 
         view_menu = submenu(menu, "View")
         command(view_menu, "Grid", lambda: self.views.select(self.grid_view))
@@ -1315,6 +1326,15 @@ class Editor:
         self.message.set(f"Saved {folder.name}")
         return True
 
+    def start_wav_export(self, filename, form, tail, project, start, end):
+        size = int(form.get("Processing block (samples)", self.wav_block_size.get()))
+        self.exporter.start(project, self.asset_dir, Path(filename), start, end, tail,
+                            int(form["Sample rate"]), block_size=size)
+        self.message.set(f"Rendering {Path(filename).name} · block size {size}")
+        if size != self.wav_block_size.get():
+            self.wav_block_size.set(size)
+            self.remember_blocks()
+
     def export_wav(self):
         form = fields(
             self.root,
@@ -1323,7 +1343,7 @@ class Editor:
             ("End beat (exclusive)", self.e.song.end if self.e.song else 4, None),
             ("Release tail (seconds)", 1, None),
             ("Sample rate", 48000, (44100, 48000, 96000)),
-            ("Processing block (samples)", DEFAULT_BLOCK_SIZE, BLOCK_SIZES),
+            ("Processing block (samples)", self.wav_block_size.get(), BLOCK_SIZES),
         )
         if not form:
             return
@@ -1346,17 +1366,7 @@ class Editor:
         if filename:
             if self.input.edit_modified():
                 self.edit()
-            self.exporter.start(
-                copy.deepcopy(authored_for_save(self.e)),
-                self.asset_dir,
-                Path(filename),
-                start,
-                end,
-                tail,
-                int(form["Sample rate"]),
-                block_size=int(form.get("Processing block (samples)", DEFAULT_BLOCK_SIZE)),
-            )
-            self.message.set("Rendering " + Path(filename).name)
+            self.start_wav_export(filename, form, tail, copy.deepcopy(authored_for_save(self.e)), start, end)
 
     def save_snapshot(self):
         name = filedialog.asksaveasfilename(parent=self.root, defaultextension=".json")
@@ -1508,7 +1518,7 @@ class Editor:
             "Export captured phrase",
             ("Release tail (seconds)", 1, None),
             ("Sample rate", 48000, (44100, 48000, 96000)),
-            ("Processing block (samples)", DEFAULT_BLOCK_SIZE, BLOCK_SIZES),
+            ("Processing block (samples)", self.wav_block_size.get(), BLOCK_SIZES),
         )
         if not form:
             return
@@ -1523,17 +1533,7 @@ class Editor:
         )
         if filename:
             project = captured_project(self.e, self.phrase)
-            self.exporter.start(
-                project,
-                self.asset_dir,
-                Path(filename),
-                0,
-                self.phrase.w * self.phrase.span,
-                tail,
-                int(form["Sample rate"]),
-                block_size=int(form.get("Processing block (samples)", DEFAULT_BLOCK_SIZE)),
-            )
-            self.message.set("Rendering " + Path(filename).name)
+            self.start_wav_export(filename, form, tail, project, 0, self.phrase.w * self.phrase.span)
 
     def save_phrase(self):
         if self.phrase is None:
@@ -1660,10 +1660,21 @@ class Editor:
         self.osc_output = self.t.osc_output = output
         self.message.set(f"OSC output to {destination[0]}:{destination[1]}" if enabled else "OSC output off")
 
+    def remember_blocks(self):
+        # An explicit command-line playback override lasts for this launch only.
+        try:
+            save_blocks(self.saved_playback_block, self.wav_block_size.get())
+        except OSError as exc:
+            self.message.set(f"Block sizes apply this session only · {exc}")
+
     def change_block_size(self):
-        if self.server and self.server.process:
+        size = self.block_size.get()
+        changed = size != self.active_playback_block
+        self.saved_playback_block = self.active_playback_block = size
+        if changed and self.server and self.server.process:
             self.disconnect()
             self.message.set("Private server timing changed · press Play to resume")
+        self.remember_blocks()
 
     def audio(self, managed):
         self.disconnect()
@@ -2240,7 +2251,7 @@ class Editor:
             self.details.yview_moveto(scroll)
 
 
-def launch(path, *, block_size=AUTO_LIVE_BLOCK):
+def launch(path, *, block_size=None):
     root = tk.Tk()
     Editor(root, path, block_size=block_size)
     root.mainloop()

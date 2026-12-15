@@ -16,16 +16,16 @@ from .instruments import bound_definitions
 from .sampling import AudioTake, AudioReplay, CAPACITY_MS
 
 
-BLOCK_SIZES = (1, 32)
+BLOCK_SIZES = (1, 8, 16, 32, 64, 128, 256)
 DEFAULT_BLOCK_SIZE = 1
 AUTO_LIVE_BLOCK = 0
-LIVE_BLOCK_SIZES = (*BLOCK_SIZES, 64)
+LIVE_BLOCK_SIZES = BLOCK_SIZES
 CONTROL_BUSES = 16384
 AUDIO_BUSES = 4096
 
 
 def synth_resources(block_size, *, memory_kib=65536):
-    require(type(block_size) is int and block_size in LIVE_BLOCK_SIZES, "Choose a 1-, 32- or 64-sample processing block")
+    require(type(block_size) is int and block_size in LIVE_BLOCK_SIZES, f"Choose a processing block in {BLOCK_SIZES} samples")
     return ("-z", str(block_size), "-m", str(memory_kib), "-w", "256",
             "-c", str(CONTROL_BUSES), "-a", str(AUDIO_BUSES))
 
