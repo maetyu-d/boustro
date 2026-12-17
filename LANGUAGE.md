@@ -308,7 +308,7 @@ A binding maps a short symbol (e.g. `\glass`) to a SynthDef name, compiled defin
 
 A gated SynthDef can opt into sample-timed holds by providing the initial-rate input `i_boustroHold` with default `-1`. With a standard `gate` mapping (1 opens, 0 releases), boustro supplies the performed hold duration in seconds at creation. The graph measures from its own sample-offset onset, releases its amplitude envelope and freezes native gain automation on key-up. A negative hold leaves the public gate in control. An explicit stop can release a voice early. The 1-sample server can also deliver the normal release command on the requested frame. A positive duration that rounds below one sample uses the synth’s minimum gate pulse when self-timed.
 
-Set independent playback and WAV defaults under **Playback → Processing block size**. WAV exports default to one sample. Automatic private playback and auditions choose 64-sample blocks for Galdr, GutterSynth or hall effects and one sample otherwise. A larger processing block reduces CPU load and preserves sample-offset starts on stock voices. Changes to existing nodes use the server control period. Shared servers report their actual block size, sample rate and bus counts. boustro allocates ordinary ramps within its assigned client partitions and releases each bus at the endpoint, retarget or part stop. When no suitable bus is available, the 1/96-beat trace values drive that sweep. The server can place control changes on individual frames, while the resulting sound follows each instrument’s own processing. [SuperCollider sample-offset output](https://doc.sccode.org/Classes/OffsetOut.html)
+Set independent playback and WAV defaults under **Playback → Processing block size**. WAV exports default to one sample. Automatic private playback and auditions choose 64-sample blocks for Galdr, GutterSynth, spectral processing, vocoders or hall effects and one sample otherwise. A larger processing block reduces CPU load and preserves sample-offset starts on stock voices. Changes to existing nodes use the server control period. Shared servers report their actual block size, sample rate and bus counts. boustro allocates ordinary ramps within its assigned client partitions and releases each bus at the endpoint, retarget or part stop. When no suitable bus is available, the 1/96-beat trace values drive that sweep. The server can place control changes on individual frames, while the resulting sound follows each instrument’s own processing. [SuperCollider sample-offset output](https://doc.sccode.org/Classes/OffsetOut.html)
 
 Support `/d_recv` or `/d_load` for compiled definitions; await asynchronous completion/`/sync` before playback. Use `/s_new`, `/n_set`, `/n_free`, owned node IDs and owned groups. Subscribe to node notifications where appropriate; track `/n_end` and server failures; avoid freeing nodes belonging to another client. Send ordered timestamped OSC bundles with correct OSC/NTP timetags; convert from monotonic transport time to server wall-clock timetags at the adapter boundary. Bundle simultaneous events together where practical, preserving event order. Track queued releases and prevent node ID reuse before safe disposal. Bound voice count and define a diagnostic or deterministic voice-limit policy; don't silently drop notes. On pause/stop/reset/disconnect, dispose of or release owned nodes according to declared policies, handle already dispatched future events within the look-ahead horizon and report any unavoidable discontinuity. Managed shutdown must not terminate an externally owned server. DEFAULT: use a mock adapter in unit tests and a real local scsynth smoke test with a compiled fixture SynthDef.
 
@@ -487,6 +487,129 @@ Add stepped: true for an integer staircase between integer endpoints. Tick and f
 Use either instruction in a grid cell or an arrangement entry. Each playhead starts at 0 dB (unity). The first form sets its stereo output trim immediately. The second moves linearly in decibels from the current trim to the target over eight beats. A new fade takes over at the current level. Targets range from −160 to +60 dB, and fade durations must be positive.
 
 The trim applies after synthesis to the part's contribution to the main stereo output, including held notes, ratchets and release tails. It persists across instrument and section changes. Instrument amp, accent and drive retain their own values. External OSC receivers can implement the same trim using /boustro/part/gain (head, starting dB, target dB, duration in seconds).
+
+### Vocoders
+
+A vocoder lets one playhead articulate another. Put the command on the carrier,
+the part supplying the notes. Name the modulator with an unambiguous sequence
+name or a playhead number. The modulator supplies the changing distribution
+of energy across frequencies. A sustained, harmonically rich carrier works
+well with a chopped break. Put these instructions in successive grid cells
+on the sustained part. Replace splice with the name of the drum sequence.
+
+    vocode(\classic, source:\splice, bands:16, attack:0.003, release:0.08, amount:0.75)
+    note(57, step:4, hold:4)
+    vocode(\fft, source:\splice, size:1024, smear:4, amount:0.6)
+    note(57, step:4, hold:4)
+    vocode(\off)
+
+Grid and arrangement entries both accept vocode. It takes no beats and resets
+unspecified parameters to their defaults. Source defaults to the current
+playhead. Both inputs are stereo taps after part gain. The modulator remains
+audible, and ordinary sends take their signal before vocoding. Self-recording
+includes the result. Each head has one processing slot shared with spectral.
+An active command replaces the previous processor. Use vocode(\off) to stop
+a vocoder. A head leaving the arrangement switches its processor off.
+
+#### Classic filter bank
+
+    vocode(\classic, source:\oxide, alternate:\linen, bands:32, shift:3)
+    vocode(\classic, source:2, mapping:\reverse, rotate:1, tilt:4)
+    vocode(\classic, source:2, mapping:\random, seed:17, freeze:1/4)
+
+- Bands can be 8, 16 (default), 32 or 64. Logarithmic analysis centers span
+  low to high in Hz (80 to 10000 by default, within 20 to 18000). Width
+  scales the filter bandwidth from 0.1 to 3, with 1 as the default.
+- Attack and release use seconds. Defaults are 0.004 and 0.065. Attack
+  accepts 0.0001 to 4 and release accepts 0.0001 to 16.
+- Alternate gives every second analysis band to another modulator.
+  Mapping is normal, reverse or random. Random is repeatable with an integer
+  seed (0 to 2147483647). Rotate wraps the mapped bands by an integer number
+  of positions from −64 to 64. Tilt adjusts treble relative to bass by
+  −24 to 24 dB. Rotate, seed and tilt default to zero.
+
+#### FFT cross-synthesis
+
+    vocode(\fft, source:\linen, size:512, smear:2, bins:1, drive:100)
+    vocode(\fft, source:\glass, size:2048, shift:-5, freeze:1/2)
+
+The FFT multiplies carrier magnitudes by a smoothed, bounded modulator
+spectrum while keeping carrier phase. Smaller windows follow percussion
+more closely. Larger windows separate nearby pitches. Size accepts 256,
+512, 1024 (default), 2048 and 4096 samples. Smear averages adjacent bins
+(0–64, default 3). Bins shifts the envelope by an integer offset whose
+absolute value is less than half the window size. It defaults to zero.
+
+#### Shared controls and timing
+
+Amount blends dry and wet from 0 to 1 (default 1). Drive controls sensitivity
+to the modulator from 0 to 256 (classic 16, FFT 64). Shift moves the envelope
+by −36 to 36 semitones (default 0). Freeze holds the modulator envelope
+after a delay in beats (0 to 1024), leaving the carrier free to change
+notes. Allow time for the attack to develop. The FFT captures on a complete
+analysis frame. Omit freeze for continuous tracking. Each command starts
+fresh analysis. Snapshots store the settings only.
+
+Classic alone adds no buffering delay. For FFT, boustro reserves the largest
+window used anywhere in the score, less one server block. Expressions for
+size reserve 4096 samples. Playback schedules audio early and WAV export
+trims the same number of frames. The other voices, effects and recording
+clock stay aligned. The vocoder mix changes with a 4 ms smoothing time.
+When editing live, restart playback to reserve a larger window. Leave one
+window between recording and an immediate backwards read of the end of
+a take. A read that needs audio still in the alignment buffer reports an error.
+
+### Spectral processing
+
+Put one of these instructions in a grid cell or a section entry. Each updates
+the current playhead without using up a beat. No effect return is required.
+The examples assume one playhead in the sequence named `drums` and a playhead
+with ID 1.
+
+    spectral(mode: \envelope, source: \drums, amount: 0.65)
+    spectral(\morph, source: 1, amount: 1/2)
+    spectral(\freeze, after: 1/12, amount: 0.7)
+    spectral(\memory, decay: 6, amount: 0.4)
+    spectral(\off)
+
+* **Envelope** applies the source's changing loudness in ten frequency
+  regions to the current part. Try a sustained, harmonically rich sound
+  under a chopped drum pattern.
+* **Morph** moves the magnitudes of 50 complementary bands toward the source,
+  preserving the carrier waveform within each band. Gain is capped at 6×.
+  A silent carrier stays silent. Use two different parts to hear a change.
+* **Freeze** holds a snapshot of 97 semitone-spaced band levels from A1 to
+  A9. A stereo sine bank sustains the result even after the note ends.
+  Place it immediately before a note. The default 1/12-beat capture delay
+  lets the attack develop. Set `after: 0` for an already running analysis
+  bank. For an immediate snapshot later, first prime it with
+  `spectral(\memory, amount: 0)` on the same source.
+* **Memory** uses the same pitches, tracking a separate fading peak for
+  each. Successive notes accumulate into a chord. The release time defaults
+  to four beats. Longer decay and dense material can build up considerable
+  level, so start with a small amount.
+* **Off** fades back to dry. The bank stays warm until the transport clears
+  the audio group. A part leaving the arrangement switches off its processor.
+
+Each command replaces the current settings. Source defaults to the current
+part and accepts a playhead ID or a unique sequence name. Amount ranges
+from 0 (dry) to 1 (fully processed, the default). Decay must be positive.
+Both decay and after use beats and allow up to 1024. When several commands
+address a part at one timestamp, the last wins.
+
+The native SuperCollider graphs take stereo taps after gain. Sources remain
+audible. Two parts can read one another without feedback. Ordinary effect
+sends take the pre-spectral signal. Self-recording captures the processed
+mix including returns. Saved snapshots restore settings only. Resuming or
+seeking starts fresh analysis, so play from before a freeze to recreate it.
+
+Playback and WAV export use the same causal filter bank. No FFT window or
+block of delay is added to the dry path. Sample-offset cues place changes
+inside a processing block. Freeze delay uses the difference between rounded
+start and capture frames. The filters have attack and release times, and
+mix changes use 6 ms smoothing to reduce clicks. Automatic playback selects
+64 samples when the project contains spectral commands. Explicit block sizes
+take precedence.
 
 ### Shared SuperCollider effects
 

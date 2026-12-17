@@ -35,7 +35,7 @@ directions = (">", "<", "^", "v")
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
-effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
+effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send spectral vocode fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
 methods = {"reharmonise","next","reverse","rotate","shuffle","palindrome","stutter","every"} | set(
     "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow".split()
 )
@@ -277,6 +277,8 @@ schemas = {
     "resetCounter": "counter every chance",
     "cancelReset": "counter",
     "gain": "to beats",
+    "vocode": "mode source amount bands attack release width low high shift tilt mapping rotate seed alternate size smear bins drive freeze",
+    "spectral": "mode source amount decay after",
     "send": "effect to beats",
     "fx": "effect",
     "ramp": "control to beats from",
@@ -377,6 +379,8 @@ def bind(name, args, method=False):
         "resetCounter": "counter",
         "cancelReset": "counter",
         "gain": "to",
+        "vocode": "mode",
+        "spectral": "mode",
         "send": "effect to",
         "fx": "effect",
         "ramp": "control to beats",

@@ -11,7 +11,7 @@ from fractions import Fraction as F
 from .syntax import declarations, Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
 from .sampling import AudioReplay, SampleBank
 from .song import Song
-from . import harmony, composition
+from . import harmony, composition, vocoder
 from .material import Material, transformed, integer
 
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
@@ -237,6 +237,20 @@ class EffectSend(PartGain):
 
 
 @dataclass
+class Spectral:
+    beat: F
+    head: int
+    mode: str
+    source: int
+    amount: F
+    decay: F
+    after: F
+
+
+SPECTRAL_MODES = ("envelope", "morph", "freeze", "memory", "off")
+
+
+@dataclass
 class EffectControl:
     beat: F
     effect: str
@@ -409,6 +423,8 @@ class Engine:
         from .effects import effect_bindings
         self.effects = effect_bindings(project.get("effects", []))
         self.effect_values = {}
+        self.spectral = {}
+        self.vocoders = {}
         self.bindings = {}
         require(project["bindings"], "project needs an instrument binding")
         project.setdefault(
@@ -609,6 +625,10 @@ class Engine:
                     section["overrides"].pop(str(head_id), None)
                     if not section["overrides"]:
                         del section["overrides"]
+        self.vocoders = {i: v for i, v in self.vocoders.items()
+                         if head_id not in (i, v.source, v.controls.get("alternate"))}
+        self.spectral = {i: v for i, v in self.spectral.items()
+                         if i != head_id and v.source != head_id}
         del self.heads[head_id]
         self.clear_head_playback(head_id)
 
@@ -623,9 +643,28 @@ class Engine:
         self.queue = [item for item in self.queue if item[2].lane[0] != head_id]
         heapq.heapify(self.queue)
 
+    def audio_source(self, head, source):
+        if isinstance(source, str):
+            matches = [i for i, h in self.heads.items() if h.sequence == source]
+            require(len(matches) == 1, "audio source must identify one playhead")
+            source = matches[0]
+        elif source is not None:
+            source = integer(source)
+            require(source in self.heads, "unknown audio source")
+        return head if source is None else source
+
+    def spectral_change(self, head, mode, source=None, amount=1, decay=4, after=F(1, 12)):
+        require(mode in SPECTRAL_MODES, "expected envelope, morph, freeze, memory or off")
+        source = self.audio_source(head, source)
+        require(0 <= num(amount) <= 1, "spectral amount must be between 0 and 1")
+        require(0 < num(decay) <= 1024, "spectral decay must be in (0, 1024] beats")
+        require(0 <= num(after) <= 1024, "spectral after must be in [0, 1024] beats")
+        return Spectral(self.now, head, mode, source,
+                        num(amount), num(decay), num(after))
+
     def check_authored_instruction(self, instr):
         base = base_instruction(instr)
-        if base.op == "call" and base.args[0] in ("chord", "note", "emit", "set", "use", "ramp", "send", "fx"):
+        if base.op == "call" and base.args[0] in ("chord", "note", "emit", "set", "use", "ramp", "send", "fx", "spectral", "vocode"):
             # A shared cell may execute under any configured binding.
             failures = []
             for b in self.bindings:
@@ -917,6 +956,10 @@ class Engine:
         current = set(self.scene_parts())
         self.stopped_parts = previous - current
         for i in self.stopped_parts:
+            if self.vocoders.pop(i, None) and self.include_controls:
+                self.batch.append(vocoder.patch(self, i, "off"))
+            if self.spectral.pop(i, None) and self.include_controls:
+                self.batch.append(self.spectral_change(i, "off"))
             self.clear_head_playback(i)
         for declaration in self.project["playheads"]:
             i = declaration["id"]
@@ -1748,6 +1791,24 @@ class Engine:
                     self.samples.busy_until[take] = max(end, self.samples.busy_until.get(take, end))
                 self.schedule_cell(h, duration)
             return
+        if name in ("spectral", "vocode"):
+            if name == "vocode":
+                change = vocoder.patch(self, h.id, **p)
+                own, other = self.vocoders, self.spectral
+                bypass = self.spectral_change
+            else:
+                change = self.spectral_change(h.id, **p)
+                own, other = self.spectral, self.vocoders
+                bypass = lambda i, mode: vocoder.patch(self, i, mode)
+            if change.mode == "off":
+                own.pop(h.id, None)
+            else:
+                if other.pop(h.id, None) and self.include_controls:
+                    self.batch.append(bypass(h.id, "off"))
+                own[h.id] = change
+            if self.include_controls:
+                self.batch.append(change)
+            return
         if name in ("send", "fx"):
             effect = p.pop("effect")
             require(isinstance(effect, str) and effect in self.effects, "unknown effect return")
@@ -2003,6 +2064,12 @@ class Engine:
                 for field in ("beats", "duration", "step", "slices", "hits"):
                     if field in fields and is_constant(fields[field]):
                         positive(self.eval(fields[field], h))
+            if name == "vocode" and all(is_constant(v) for v in fields.values()):
+                vocoder.patch(self, h.id, **{k:self.eval(v,h) for k,v in fields.items()})
+            if name == "spectral":
+                constants = {k: self.eval(v, h) for k, v in fields.items() if is_constant(v)}
+                constants.setdefault("mode", "off")
+                self.spectral_change(h.id, **constants)
             if name in ("send", "fx") and is_constant(fields["effect"]):
                 key = self.eval(fields["effect"], h)
                 require(isinstance(key, str) and key in self.effects, "unknown effect return")

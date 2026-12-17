@@ -155,11 +155,14 @@ class Phrases(unittest.TestCase):
 class Audio(unittest.TestCase):
     def test_ready_barrier_and_external_ownership(self):
         fake = Mock()
+        # Large filter banks use d_load to stay below the macOS UDP limit.
+        loads = (["/d_recv"] * 7 + ["/d_load"] + ["/d_recv"] * 3
+                 + ["/d_load"] * 3 + ["/d_recv"] * 2)
         replies = iter(
             [
                 ("/status.reply", []),
                 ("/done", ["/notify", 2, 32]),
-                *[("/done", ["/d_recv"])] * 6,
+                *(("/done", [command]) for command in loads),
                 ("/synced", [123]),
                 ("/boustro/timing", [(2 << 26) + 1002, -1, 1, 16384, 48000, 1024, 8, 1024]),
             ]
@@ -170,7 +173,7 @@ class Audio(unittest.TestCase):
         ):
             s = Server(Engine(BASE).bindings, "examples", managed=False)
         paths = [decode(call.args[0])[0] for call in fake.sendto.call_args_list]
-        self.assertEqual(paths, ["/status", "/notify", *(["/d_recv"] * 6), "/g_new", "/sync", "/s_new"])
+        self.assertEqual(paths, ["/status", "/notify", *loads, "/g_new", "/sync", "/s_new"])
         self.assertTrue(s.single_sample)
         self.assertEqual(s.free_buses, list(range(1280, 1536)))
         self.assertTrue(s.ready)

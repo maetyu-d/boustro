@@ -5,7 +5,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 from .files import DEMOS, EXAMPLES, load
-from .server import LIVE_BLOCK_SIZES, AUTO_LIVE_BLOCK, Transport, Server
+from .server import playback_block, LIVE_BLOCK_SIZES, AUTO_LIVE_BLOCK, Transport, Server
 
 
 def main():
@@ -50,7 +50,7 @@ def main():
                 print(json.dumps(asdict(event), default=str))
     else:
         s = Server(
-            e.bindings, a.project.parent, a.connect or 57110, not a.connect, a.scsynth, block_size=block_size, effects=e.effects
+            e.bindings, a.project.parent, a.connect or 57110, not a.connect, a.scsynth, block_size=playback_block(e, block_size), effects=e.effects
         )
         try:
             t = Transport(e, s)

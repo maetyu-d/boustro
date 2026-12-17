@@ -11,8 +11,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from .core import ControlChange, EffectSend, EffectControl, PartGain, RampStart, mapped_pitch, Error, require
+from .core import Spectral, SPECTRAL_MODES, ControlChange, EffectSend, EffectControl, PartGain, RampStart, mapped_pitch, Error, require
 from .instruments import bound_definitions
+from .vocoder import Vocoder, BANDS, window
 from .sampling import AudioTake, AudioReplay, CAPACITY_MS
 
 
@@ -36,6 +37,17 @@ HALL_GRAPHS = {"boustroLongHall", "boustroDiffuseHall"}
 def hall_memory_kib(effects):
     # JPverbRaw has roughly 2.5 MiB of fixed delay storage per graph.
     return 4096 * sum(b["synthDef"] in HALL_GRAPHS for b in effects.values())
+
+
+def playback_block(engine, requested):
+    """Give the analysis bank vector processing in automatic playback mode."""
+    if requested != AUTO_LIVE_BLOCK:
+        return requested
+    if (engine.spectral or engine.vocoders or any(
+            name in str(cell) for cell in (*engine.grid.values(), engine.project.get("song", {}))
+            for name in ("spectral", "vocode"))):
+        return 64
+    return requested
 
 
 def live_resources(bindings, block_size=AUTO_LIVE_BLOCK, effects=None):
@@ -174,6 +186,15 @@ class VoiceCommands:
         self.sleeping_returns = set()
         self.return_buses = {}
         self.send_nodes = {}
+        self.processing_block = 64
+        self.latency_frames = 0
+        self.vocoder_group = None
+        self.vocoder_cues = {}
+        self.vocoder_token = 0
+        self.spectral_group = None
+        self.spectral_taps = {}
+        self.spectral_strips = {}
+        self.spectral_sources = {}
         self.part_groups = {}
         self.part_outputs = {}
         self.sample_buffer = None
@@ -200,9 +221,15 @@ class VoiceCommands:
         self.sample_clock_synth = timing_definition(definitions, "boustroSampleClock")
         self.record_synth = timing_definition(definitions, "boustroSampleRecord")
         self.replay_synth = timing_definition(definitions, "boustroSampleReplay")
+        self.send_synth = timing_definition(definitions, "boustroSend")
+        self.spectral_synth = timing_definition(definitions, "boustroSpectral")
+        self.cue_synth = timing_definition(definitions, "boustroSpectralCue")
+        self.align_synth = timing_definition(definitions, "boustroAlign")
+        self.vocoder_names = {n: timing_definition(definitions, f"boustroClassic{n}") for n in BANDS}
+        self.vocoder_names[0] = timing_definition(definitions, "boustroFFT")
         if self.effects:
             from .effects import load_effect_definitions
-            self.send_synth = timing_definition(definitions, "boustroSend")
+
             self.effect_names = load_effect_definitions(self.effects, directory, definitions)
         return definitions
 
@@ -346,7 +373,7 @@ class VoiceCommands:
     def part_group(self, head, msgs):
         if head not in self.part_groups:
             group = self.allocate()
-            after_parts = self.return_group or self.sample_group
+            after_parts = self.spectral_group or self.return_group or self.sample_group
             msgs.append(message("/g_new", group, 2 if after_parts else 1, after_parts or self.group))
             self.part_groups[head] = group
         return self.part_groups[head]
@@ -406,6 +433,49 @@ class VoiceCommands:
         self.return_nodes[effect] = node
         self.return_buses[effect] = bus
 
+    def spectral_tap(self, head, beat, msgs):
+        if head not in self.spectral_taps:
+            if head not in self.part_outputs:
+                self.part_gain(PartGain(beat, beat, 0, 0, head), msgs)
+            bus = self.stereo_bus()
+            self.spectral_taps[head] = bus
+            msgs.append(message("/s_new", self.send_synth, self.allocate(), 1,
+                                self.part_groups[head], "scratch", self.part_scratch,
+                                "bus", bus, "initial", 1., "target", 1., "seconds", 0.))
+        return self.spectral_taps[head]
+
+    def spectral_change(self, event, msgs):
+        # Read immutable post-fader taps after every part, before returns and
+        # recording. Add just the difference so unrelated voices pass unchanged.
+        head = event.head
+        if event.mode == "off" and head not in self.spectral_strips:
+            return
+        carrier = self.spectral_tap(head, event.beat, msgs)
+        donor = self.spectral_tap(event.source, event.beat, msgs)
+        if self.spectral_group is None:
+            self.spectral_group = self.allocate()
+            following = self.return_group or self.sample_group
+            msgs.append(message("/g_new", self.spectral_group, 2 if following else 1,
+                                following or self.group))
+        new = head not in self.spectral_strips
+        if new:
+            self.spectral_strips[head] = self.stereo_bus(), (self.allocate(), self.allocate())
+        cue, nodes = self.spectral_strips[head]
+        previous = self.spectral_sources.get(head, donor)
+        self.spectral_sources[head] = donor
+        delay = self.sample_frames(event.beat, event.after) if event.after else 0
+        msgs.append(message("/s_new", self.cue_synth, self.allocate(), 0, self.spectral_group,
+                            "bus", cue, "code", donor * 8 + SPECTRAL_MODES.index(event.mode) + 1,
+                            "amount", float(event.amount)))
+        for channel, node in enumerate(nodes):
+            fields = ("donor", donor, "previous", previous,
+                      "decay", float(event.decay * self.seconds_per_beat), "after", delay)
+            if new:
+                msgs.append(message("/s_new", self.spectral_synth, node, 1, self.spectral_group,
+                                    "cue", cue, "input", carrier + channel, "out", channel, *fields))
+            else:
+                msgs.append(message("/n_set", node, *fields))
+
     def effect_send(self, event, msgs):
         head, effect = event.head, event.effect
         if head not in self.part_outputs:
@@ -425,6 +495,59 @@ class VoiceCommands:
         return max(1, round((start + beats) * self.seconds_per_beat * rate)
                    - round(start * self.seconds_per_beat * rate))
 
+    def configure_latency(self, engine, block):
+        self.processing_block = block
+        size = window(engine)
+        require(not size or (block <= size and size % block == 0),
+                "FFT window must be a multiple of the processing block")
+        self.latency_frames = max(0, size - block)
+
+    def ensure_output(self, msgs):
+        if self.sample_group is None:
+            self.sample_prior = self.stereo_bus()
+            self.sample_group = self.allocate()
+            msgs.append(message("/s_new", self.sample_input_synth, self.allocate(), 0,
+                                self.group, "prior", self.sample_prior))
+            msgs.append(message("/g_new", self.sample_group, 1, self.group))
+
+    def align_output(self, msgs):
+        # Place the alignment stage after effects and before the recorder.
+        self.ensure_output(msgs)
+        self.vocoder_group = self.allocate()
+        msgs.append(message("/g_new", self.vocoder_group, 0, self.sample_group))
+        if self.latency_frames:
+            msgs.append(message("/s_new", self.align_synth, self.allocate(), 1, self.vocoder_group,
+                                "prior", self.sample_prior, "frames", self.latency_frames))
+
+    def vocode(self, v, msgs):
+        if v.mode == "off" and v.head not in self.vocoder_cues:
+            return
+        if self.vocoder_group is None:
+            self.align_output(msgs)
+        if v.head not in self.vocoder_cues:
+            self.vocoder_cues[v.head] = self.stereo_bus()
+        cue = self.vocoder_cues[v.head]
+        self.vocoder_token = self.vocoder_token % 8000000 + 1
+        msgs.append(message("/s_new", self.cue_synth, self.allocate(), 0, self.vocoder_group,
+                            "bus", cue, "code", self.vocoder_token))
+        if v.mode == "off":
+            return
+        c = v.controls
+        if v.mode == "fft":
+            require(c["size"] <= self.latency_frames + self.processing_block,
+                    "Restart playback to reserve the larger FFT window")
+        rate = self.render_rate or self.server_rate
+        carrier = self.spectral_tap(v.head, v.beat, msgs)
+        donor = self.spectral_tap(v.source, v.beat, msgs)
+        alt = self.spectral_tap(c.get("alternate", v.source), v.beat, msgs)
+        freeze = -1 if "freeze" not in c else self.sample_frames(v.beat, c["freeze"])
+        fields = v.fields(rate)
+        for channel in (0,1):
+            msgs.append(message("/s_new", self.vocoder_names[c.get("bands",0)], self.allocate(),
+                                1, self.vocoder_group, "cue", cue, "token", self.vocoder_token,
+                                "input", carrier, "donor", donor, "other", alt, "out", channel,
+                                "frames", self.latency_frames, "freeze", freeze, *fields))
+
     def sample_messages(self, event, msgs):
         rate = self.render_rate or self.server_rate
         recording = isinstance(event, AudioTake)
@@ -432,12 +555,7 @@ class VoiceCommands:
         if recording:
             if self.sample_buffer is None:
                 self.prepare_sample_buffer(msgs)
-            if self.sample_group is None:
-                prior = self.stereo_bus()
-                self.sample_prior = prior
-                self.sample_group = self.allocate()
-                msgs.append(message("/s_new", self.sample_input_synth, self.allocate(), 0, self.group, "prior", prior))
-                msgs.append(message("/g_new", self.sample_group, 1, self.group))
+            self.ensure_output(msgs)
             # Overlapping storage is recycled only after the last reader finishes.
             left, right = take.offset_ms, take.offset_ms + take.extent_ms
             self.recorded = {t: deadline for t, deadline in self.recorded.items()
@@ -455,27 +573,38 @@ class VoiceCommands:
             require(self.free_audio_buses, "no audio bus for recording clock")
             clock = self.free_audio_buses.pop()
             # Keep the trigger bus private until the recorder has finished its final block.
-            hold = Fraction(4 * getattr(self, "processing_block", 64), rate) / self.seconds_per_beat
+            hold = Fraction(self.latency_frames + 4 * getattr(self, "processing_block", 64), rate) / self.seconds_per_beat
             heapq.heappush(self.sample_clocks, (take.start + take.beats + hold, clock))
             msgs.append(message("/s_new", self.sample_clock_synth, self.allocate(), 1, self.sample_group,
                                 "clockBus", clock))
             prior = self.sample_prior
             msgs.append(message("/s_new", self.record_synth, nid, 1, self.sample_group,
-                                *fields, "prior", prior, "clockBus", clock))
+                                *fields, "prior", prior, "clockBus", clock, "latency", self.latency_frames))
         else:
             total = fields[-1]
             lo = min(total-1, round(event.left*total))
             hi = max(lo+1, round(event.right*total))
+            play_frames = self.sample_frames(event.start, event.beats)
+            if self.latency_frames:
+                # Recording follows the aligned mix. A reverse read can ask for
+                # the very last frame before it exists. Forward reads only need
+                # enough headroom for the faster of the writer and reader.
+                elapsed = self.sample_frames(take.start, event.start - take.start)
+                needed = hi if event.reverse else max(lo + 1, hi - play_frames + 1)
+                require(elapsed >= needed + self.latency_frames + self.processing_block,
+                        f"{take.name}: allow one FFT window before reading this slice")
             fields = ("buf", self.sample_buffer, "first", first+lo, "frames", hi-lo, "reverse", int(event.reverse))
             group = self.part_group(event.head, msgs)
             output = self.part_outputs.get(event.head)
             msgs.append(message("/s_new", self.replay_synth, nid, 2 if output else 1, output or group,
-                                *fields, "playFrames", self.sample_frames(event.start, event.beats)))
+                                *fields, "playFrames", play_frames))
             self.sample_players[nid] = (event.head, event.start + event.beats)
 
     def commands(self, beat, events, stopped=()):
         self.last_beat = beat
         msgs = []
+        if self.latency_frames and self.vocoder_group is None:
+            self.align_output(msgs)
         for nid, (owner, end) in list(self.sample_players.items()):
             if end <= beat or owner in stopped:
                 if end > beat:
@@ -511,9 +640,21 @@ class VoiceCommands:
                 msgs.append(self.release_node(nid, gate, val, binding, head))
             elif fields := self.freeze_bus_fields(head, binding):
                 msgs.append(message("/n_set", nid, *fields))
+        # Last command on a strip wins if entry and grid share a timestamp.
+        events = list(events)
+        vocoders = {e.head: e for e in events if isinstance(e, Vocoder)}
+        spectral = {e.head: e for e in events if isinstance(e, Spectral)}
         for e in events:
             if isinstance(e, (AudioTake, AudioReplay)):
                 self.sample_messages(e, msgs)
+                continue
+            if isinstance(e, Vocoder):
+                if vocoders.get(e.head) is e:
+                    self.vocode(vocoders.pop(e.head), msgs)
+                continue
+            if isinstance(e, Spectral):
+                if spectral.get(e.head) is e:
+                    self.spectral_change(spectral.pop(e.head), msgs)
                 continue
             if isinstance(e, EffectSend):
                 self.effect_send(e, msgs)
@@ -607,9 +748,9 @@ class Server(VoiceCommands):
         self.prepare_ramps()
         self.effects = effects or {}
         definitions = self.instrument_definitions(bindings, self.directory)
-        # Projects without a sampler never load its graphs or allocate PCM memory.
+        # Load the recording and replay graphs only when a sampler is used.
         self.sample_definitions = [definitions.pop(name)[1] for name in
-                                   (self.sample_input_synth, self.sample_clock_synth,
+                                   (self.sample_clock_synth,
                                     self.record_synth, self.replay_synth)]
         info_synth = timing_definition(definitions, "boustroTimingInfo")
         self.port = port
@@ -806,7 +947,8 @@ class Server(VoiceCommands):
         msgs = self.commands(beat, events, stopped)
         for event in events:
             if isinstance(event, AudioTake) and event in self.recorded:
-                self.recorded[event] = stamp + float(event.beats * self.seconds_per_beat)
+                self.recorded[event] = (stamp + float(event.beats * self.seconds_per_beat)
+                                        + self.latency_frames / self.server_rate)
         if finish:
             msgs.extend(self.finish_range())
         if msgs:
@@ -835,6 +977,8 @@ class Server(VoiceCommands):
         if self.group is None or self.exited:
             return
         end = max(time.time(), self.horizon) + 0.05
+        if self.latency_frames:
+            end += self.latency_frames / self.server_rate
         if self.bus_ramps and self.last_dispatch:
             beat, stamp = self.last_dispatch
             self.last_beat = beat + (end - stamp) / self.seconds_per_beat
@@ -864,6 +1008,16 @@ class Server(VoiceCommands):
         self.return_nodes.clear()
         self.sleeping_returns.clear()
         self.send_nodes.clear()
+        for bus in list(self.spectral_taps.values()) + [v[0] for v in self.spectral_strips.values()]:
+            self.free_audio_buses.extend((bus, bus + 1))
+        self.spectral_group = None
+        for bus in self.vocoder_cues.values():
+            self.free_audio_buses.extend((bus, bus + 1))
+        self.vocoder_cues.clear()
+        self.vocoder_group = None
+        self.spectral_taps.clear()
+        self.spectral_strips.clear()
+        self.spectral_sources.clear()
         self.return_group = None
         self.part_groups.clear()
         self.part_outputs.clear()
@@ -964,11 +1118,15 @@ class Transport:
         self.start_beat = (self.engine.now if float(self.engine.now) == self.start_position
                            else Fraction(str(self.start_position)))
         self.range_finished = False
-        self.count_start = time.monotonic() + self.lookahead
+        self.preroll = 0
+        if isinstance(self.server, VoiceCommands) and self.server.server_rate:
+            self.server.configure_latency(self.engine, self.server.processing_block)
+            self.preroll = self.server.latency_frames / self.server.server_rate
+        self.count_start = time.monotonic() + self.lookahead + self.preroll
         self.origin = self.count_start - self.score_seconds(self.start_beat - count_in)
         self.wall = time.time() - time.monotonic()
         self.playing = True
-        self.restore_pending = bool((self.server or self.osc_output) and (self.engine.voices or self.engine.ramps or self.engine.effect_values or any(h.gain or h.sends for h in self.engine.heads.values())))
+        self.restore_pending = bool((self.server or self.osc_output) and (self.engine.voices or self.engine.ramps or self.engine.effect_values or self.engine.spectral or self.engine.vocoders or any(h.gain or h.sends for h in self.engine.heads.values())))
         if self.restore_pending and not count_in:
             self.restore_voices()
 
@@ -981,6 +1139,8 @@ class Transport:
             members = e.song.parts(e.song_index) if e.song_index < len(e.song.names) else set()
         active = [PartGain(beat, max(beat, h.gain.end), h.gain.at(beat), h.gain.target, h.id)
                   for h in e.heads.values() if h.gain]
+        active.extend(e.spectral.values())
+        active.extend(replace(v, beat=beat) for v in e.vocoders.values())
         active.extend(EffectControl(beat, effect, values) for effect, values in e.effect_values.items())
         active.extend(EffectSend(beat, max(beat, send.end), send.at(beat), send.target, h.id, send.effect)
                       for h in e.heads.values() for send in h.sends.values())
@@ -997,7 +1157,7 @@ class Transport:
         if active:
             when = self.origin + self.score_seconds(beat)
             if self.server:
-                self.check_deadline(when, self.server.dispatch(beat, active, when + self.wall))
+                self.check_deadline(when - self.preroll, self.server.dispatch(beat, active, when + self.wall - self.preroll))
             if self.osc_output:
                 self.osc_output.schedule(when, active, (), e, self.spb)
 
@@ -1037,7 +1197,7 @@ class Transport:
             return
         if self.server:
             self.server.poll()
-        if self.restore_pending and self.origin + self.score_seconds(self.start_beat) <= now + self.lookahead:
+        if self.restore_pending and self.origin + self.score_seconds(self.start_beat) <= now + self.lookahead + self.preroll:
             self.restore_voices()
         for _ in range(1024):
             e = self.engine
@@ -1046,7 +1206,7 @@ class Transport:
                 release = self.server.releases[0][0]
                 due = release if due is None else min(release, due)
             if until is not None and (due is None or due >= until):
-                when = self.origin + self.score_seconds(until)
+                when = self.origin + self.score_seconds(until) - self.preroll
                 if self.server and not self.range_finished and when <= now + self.lookahead:
                     self.check_deadline(when, self.server.dispatch(until, [], when + self.wall, e.heads))
                     self.range_finished = True
@@ -1054,15 +1214,15 @@ class Transport:
             if due is None:
                 return
             when = self.origin + self.score_seconds(due)
-            if when > now + self.lookahead:
+            if when > now + self.lookahead + self.preroll:
                 return
             advances = due == e.next_due()
             events = e.advance(audio=self.server is not None or self.osc_output is not None) if advances else []
             if self.server:
                 sent = self.server.dispatch(
-                    due, events, when + self.wall, e.stopped_parts if advances else ()
+                    due, events, when + self.wall - self.preroll, e.stopped_parts if advances else ()
                 )
-                self.check_deadline(when, sent)
+                self.check_deadline(when - self.preroll, sent)
             if self.osc_output and advances:
                 self.osc_output.schedule(when, events, e.stopped_parts, e, self.spb)
         raise Error("transport horizon work limit")

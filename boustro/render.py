@@ -64,6 +64,7 @@ def export_wav(project, directory, path, start, end, tail=1, rate=48000, cancel=
     resources = synth_resources(block_size, memory_kib=65536 + hall_memory_kib(engine.effects))
     score = Score(engine)
     score.render_rate = rate
+    score.configure_latency(engine, block_size)
     score.single_sample = block_size == 1
     spb = score.seconds_per_beat
 
@@ -129,7 +130,7 @@ def export_wav(project, directory, path, start, end, tail=1, rate=48000, cancel=
             finish = last * spb + tail
             # Freeing a group takes effect at the beginning of its processing
             # block. Keep the final partial block alive until after the crop.
-            end_frame = frames(finish)
+            end_frame = frames(finish) + score.latency_frames
             cleanup = end_frame + (-end_frame % block_size)
             write_packet(stream, frame_timetag(cleanup, rate, block_size), [message("/g_freeAll", score.group)])
         binary, plugins = server_binary()
@@ -192,10 +193,10 @@ def export_wav(project, directory, path, start, end, tail=1, rate=48000, cancel=
             first = frames(start * spb)
             remaining = frames(finish) - first
             require(
-                remaining > 0 and src.getnframes() >= first + remaining,
+                remaining > 0 and src.getnframes() >= first + score.latency_frames + remaining,
                 "Incomplete render",
             )
-            src.setpos(first)
+            src.setpos(first + score.latency_frames)
             dst.setparams((2, 2, rate, 0, "NONE", "not compressed"))
             while remaining:
                 check_cancel()

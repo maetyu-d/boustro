@@ -140,8 +140,8 @@ def build(work, python, supercollider):
         CFBundleIdentifier="music.boustro.editor",
         CFBundlePackageType="APPL",
         CFBundleIconFile="boustro.icns",
-        CFBundleShortVersionString="0.1.6",
-        CFBundleVersion="7",
+        CFBundleShortVersionString="0.1.7",
+        CFBundleVersion="8",
         LSMinimumSystemVersion="12.0",
         NSHighResolutionCapable=True,
     )

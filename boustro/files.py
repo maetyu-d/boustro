@@ -120,6 +120,9 @@ def snapshot(e):
         state[key] = pack(getattr(e,key))
     state["forks"] = pack([(h,h.locals,h.defaults) for h in e.forks])
     state["harmonies"] = pack(e.harmonies)
+    state["vocoders"] = pack({i: (v.mode, v.source, v.controls) for i,v in e.vocoders.items()})
+    state["spectral"] = pack({i: (v.mode, v.source, v.amount, v.decay, v.after)
+                              for i, v in e.spectral.items()})
     state["effect_values"] = pack(e.effect_values)
     state["ramps"] = pack(e.ramps)
     state["song_index"] = e.song_index
@@ -176,6 +179,15 @@ def load(path):
             require(isinstance(head.scale, tuple) and len(head.scale) == 2, "invalid scale")
             tuning(*head.scale)
     from .effects import checked_values
+    from .vocoder import patch
+    for i, params in unpack(s.get("vocoders", {})).items():
+        require(i in e.heads and isinstance(params, tuple) and len(params)==3
+                and isinstance(params[2], dict), "invalid saved vocoder")
+        e.vocoders[i] = patch(e, i, params[0], params[1], **params[2])
+    for i, params in unpack(s.get("spectral", {})).items():
+        require(i in e.heads and isinstance(params, tuple) and len(params) == 5,
+                "invalid saved spectral settings")
+        e.spectral[i] = e.spectral_change(i, *params)
     for effect, values in unpack(s.get("effect_values", {})).items():
         require(effect in e.effects, "unknown saved effect")
         e.effect_values[effect] = checked_values(e.effects[effect], values)

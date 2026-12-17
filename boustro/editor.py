@@ -25,7 +25,7 @@ from .files import (
     restart,
 )
 from .audio_settings import load_blocks, save_blocks
-from .server import AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
+from .server import playback_block, AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
 from .editor_transport import EditorTransport
 from .material import transformed
 from .history import EditHistory
@@ -385,6 +385,25 @@ class Editor:
             ("Fade part gain", "gain(to: 0, beats: 8)"),
             ("Ramp a control", r"ramp(\cutoff, to: 3200, beats: 8)"),
             ("Local variable", "pitch = (t * 3) % 7"),
+        ):
+            template(group, title, instruction)
+        group = submenu(templates, "Vocoder")
+        for title, instruction in (
+            ("Classic bands", r"vocode(\classic, source: 0, bands: 16, amount: 0.7)"),
+            ("Alternate two sources", r"vocode(\classic, source: 0, alternate: 1, bands: 32)"),
+            ("Reverse bands", r"vocode(\classic, source: 0, mapping: \reverse)"),
+            ("FFT", r"vocode(\fft, source: 0, size: 1024, smear: 4, amount: 0.6)"),
+            ("Freeze FFT envelope", r"vocode(\fft, source: 0, freeze: 1/4)"),
+            ("Bypass vocoder", r"vocode(\off)"),
+        ):
+            template(group, title, instruction)
+        group = submenu(templates, "Spectral processing")
+        for title, instruction in (
+            ("Transfer envelope", r"spectral(\envelope, source: 0, amount: 0.7)"),
+            ("Morph spectrum", r"spectral(\morph, source: 0, amount: 0.5)"),
+            ("Freeze spectrum", r"spectral(\freeze, after: 1/12)"),
+            ("Spectral memory", r"spectral(\memory, decay: 4, amount: 0.5)"),
+            ("Bypass", r"spectral(\off)"),
         ):
             template(group, title, instruction)
         group = submenu(templates, "Routing")
@@ -1681,7 +1700,7 @@ class Editor:
         self.silent.set(False)
         self.message.set("Starting audio…" if managed else "Connecting to scsynth…")
         self.root.update_idletasks()
-        self.server = Server(self.e.bindings, self.asset_dir, effects=self.e.effects, managed=managed, block_size=self.block_size.get())
+        self.server = Server(self.e.bindings, self.asset_dir, effects=self.e.effects, managed=managed, block_size=playback_block(self.e, self.block_size.get()))
         self.server.seconds_per_beat = self.t.spb
         self.t.server = self.server
         self.message.set(f"Ready · scsynth · {self.server.processing_block}-sample blocks")
