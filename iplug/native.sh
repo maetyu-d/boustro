@@ -109,8 +109,8 @@ PYTHON
 cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>200</string>
+<key>CFBundleShortVersionString</key><string>0.3.0</string>
+<key>CFBundleVersion</key><string>300</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>CFBundleIdentifier</key><string>music.boustro.native</string>
 <key>CFBundleExecutable</key><string>boustro</string>

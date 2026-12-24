@@ -2,6 +2,20 @@
 #include <cassert>
 using namespace score;
 int main(){
+  assert(nextLaunchBeat(0,120,1,0)==2);
+  assert(nextLaunchBeat(.99,120,3,0)==3);
+  assert(nextLaunchBeat(.99,120,3,2048)==6);
+  assert(nextLaunchBeat(4,120,8,0)==16);
+  assert(nextLaunchBeat(10,138,16,0)==32);
+  {
+    Packet oldHit,newHit;oldHit.text("/old");newHit.text("/new");
+    auto before=std::make_shared<Plan>(),after=std::make_shared<Plan>();
+    before->length=after->length=96000;
+    before->cues={{47999,oldHit,false},{48000,oldHit,false}};
+    after->cues={{47999,newHit,false},{48000,newHit,false}};
+    Timeline::retainPlayed(before,after,48000);
+    assert(after->cues.size()==2&&after->cues[0].message.bytes==oldHit.bytes&&after->cues[1].message.bytes==newHit.bytes);
+  }
   for(double epoch:{1798123456.123456,1798123456.9999998,1798123456.0}){
     for(int64_t f:{-64,0,64,254981,374400,508800,172800001}){
       auto dt=int64_t(frameTag(epoch,f)-ntp(epoch));

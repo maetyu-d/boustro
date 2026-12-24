@@ -634,6 +634,13 @@ inline uint64_t frameTag(double epoch,int64_t frame){
   return ntp(epoch)+(uint64_t(frame/48000)<<32)
       +(fraction+(fraction<0?-24000:24000))/48000;
 }
+// Return an absolute master-beat boundary strictly beyond the send horizon.
+// Round to sample frames only after multiplying by the absolute beat.
+inline double nextLaunchBeat(double seconds,double bpm,double quantum,int latency){
+  if(!(quantum>=1&&bpm>0&&std::isfinite(seconds)))throw std::runtime_error("Invalid launch clock");
+  double earliest=(std::max(0.,seconds)+.50+latency/48000.)*bpm/60.;
+  return (std::floor(earliest/quantum)+1)*quantum;
+}
 struct Timeline {
   std::shared_ptr<const Plan> plan;
   size_t next=0;

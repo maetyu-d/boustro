@@ -369,10 +369,11 @@ struct Transport {
     return ahead;
   }
   int requested=0;
+  int64_t requestedLaunch=0;
   std::string error;
-  void edit(std::shared_ptr<const Plan> update,int id){
+  void edit(std::shared_ptr<const Plan> update,int id,int64_t launch=0){
     std::lock_guard<std::mutex> guard(lock);
-    requested=id;pending=std::move(update);
+    requested=id;requestedLaunch=launch;pending=std::move(update);
   }
   struct Replacement {
     std::shared_ptr<Server> server;
@@ -1405,8 +1406,8 @@ struct Transport {
         }
       }
       std::shared_ptr<const Plan> editPlan;
-      int id=0;
-      {std::lock_guard<std::mutex> guard(lock);editPlan=std::move(pending);id=requested;}
+      int id=0;int64_t launch=0;
+      {std::lock_guard<std::mutex> guard(lock);editPlan=std::move(pending);id=requested;launch=requestedLaunch;}
       auto incoming=std::atomic_exchange(&replacement,std::shared_ptr<Replacement>{});
       if(staged&&(incoming||editPlan||pause||frozen)){
         revision=-staged->serial;retire(std::move(staged->server));staged.reset();
@@ -1713,17 +1714,22 @@ struct Transport {
         }
       }
       if(editPlan&&id==latest){
-        bool ok=line.replace(editPlan);
-        if(ok)retainedRevision=id;
-        if(!ok&&!frozen&&line.plan->tailInputs.empty()&&line.horizon>(monotonic()-zero+.015)*48000.){
-          ok=line.rebuild(editPlan,epoch,[&](const Packet &bundle,int64_t at){
-            if(!output.silent)sc.dispatch(bundle);
-            rebuiltRevision=id;rebuildingUntil=at;
-          },sc.shared?sc.space.prefix.size():0);
+        // The worker preserved all cues strictly before launch. Never rebuild
+        // or replace late at an arbitrary block if this boundary has passed.
+        if(launch&&line.horizon>=launch){revision=-id;editPlan.reset();}
+        if(editPlan){
+          bool ok=line.replace(editPlan);
+          if(ok)retainedRevision=id;
+          if(!launch&&!ok&&!frozen&&line.plan->tailInputs.empty()&&line.horizon>(monotonic()-zero+.015)*48000.){
+            ok=line.rebuild(editPlan,epoch,[&](const Packet &bundle,int64_t at){
+              if(!output.silent)sc.dispatch(bundle);
+              rebuiltRevision=id;rebuildingUntil=at;
+            },sc.shared?sc.space.prefix.size():0);
+          }
+          changeAt=launch?launch:(line.horizon==INT64_MIN?first:line.horizon+1);
+          if(ok){swapAt=std::min(swapAt,changeAt.load());ahead=prepare(line.plan);}
+          revision=ok?id:-id;
         }
-        changeAt=line.horizon==INT64_MIN?first:line.horizon+1;
-        if(ok){swapAt=std::min(swapAt,changeAt.load());ahead=prepare(line.plan);}
-        revision=ok?id:-id;
       }
       if(!frozen){
         double now=monotonic()-zero;

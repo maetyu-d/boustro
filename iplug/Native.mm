@@ -1490,7 +1490,11 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
 @interface App:NSObject<NSApplicationDelegate,NSWindowDelegate,NSMenuItemValidation,NSMenuDelegate>{
   NSMutableArray *stageHeads;
   NSView *stageStrip,*stageZoom;
-  NSPopUpButton *stageScene,*stagePart;
+  NSPopUpButton *stageScene,*stagePart,*stageQuantum;
+  NSDictionary *performanceSong;
+  NSString *queuedName;
+  int64_t queuedFrame;
+  double queuedBeat,queuedSource,sceneOffset;
   NSButton *stageMute,*stageFreeze;
   CGFloat stageSidebar;
   BOOL stageOwnsScreen,stageEdited,stageClock;
@@ -2094,9 +2098,9 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   }
   panel.accessoryView=form;[panel addButtonWithTitle:@"Apply"];[panel addButtonWithTitle:@"Cancel"];[panel addButtonWithTitle:@"Remove Clock"];
   for(;;){
-    NSInteger choice=[panel runModal];
-    if(choice==NSAlertThirdButtonReturn){[self setClock:nil region:index];return;}
-    if(choice!=NSAlertFirstButtonReturn)return;
+    NSInteger answer=[panel runModal];
+    if(answer==NSAlertThirdButtonReturn){[self setClock:nil region:index];return;}
+    if(answer!=NSAlertFirstButtonReturn)return;
     try{
       NSMutableDictionary *values=[NSMutableDictionary dictionary];
       for(int i=0;i<4;++i){
@@ -3437,6 +3441,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   if(cancel)cancel->store(true);
   cancel.reset();
   [clipPreview stop];clipPreview=nil;
+  performanceSong=nil;sceneOffset=0;queuedFrame=0;
   BOOL ended=player!=nil;[player stop];player=nil;if(ended&&currentView==2)[self previewRoutes];pendingEdit=nil;waitingRevision=0;++editSerial;
   status.stringValue=@"Stopped";
 }
@@ -4141,10 +4146,75 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   else [player play];
   [self performanceLabels];[self frame];
 }
+-(void)queueSection:(NSInteger)index{
+  LivePlayer *target=player;
+  auto live=std::atomic_load(&target->engine->active);
+  if(!live||!target->engine->ready||!target.playing||cancel||waitingRevision||editedDuringRun){
+    status.stringValue=@"Wait for playback and pending edits before launching.";return;
+  }
+  NSArray *sectionsInScore=project[@"song"][@"timeline"];
+  double barLength=std::max(1.,[project[@"song"][@"beatsPerBar"] doubleValue]);
+  NSInteger unit=stageQuantum.indexOfSelectedItem;
+  double quantum=unit==0?1:barLength*(unit==2?2:unit==3?4:1);
+  double boundary=score::nextLaunchBeat(target.currentTime,tempo,quantum,live->latency);
+  int64_t frame=llround(boundary*2880000./tempo);
+  NSMutableDictionary *song=[(performanceSong?:project[@"song"]) mutableCopy];
+  NSMutableArray *timeline=[NSMutableArray array];
+  double beat=0;
+  for(NSDictionary *section in song[@"timeline"]){
+    if(beat>=boundary-1e-9)break;
+    double length=songedit::duration(section[@"beats"]);
+    NSMutableDictionary *copy=[section mutableCopy];
+    if(beat+length>boundary)copy[@"beats"]=@(boundary-beat);
+    [timeline addObject:copy];beat+=length;
+  }
+  if(beat<boundary-1e-9||frame>=live->length){
+    status.stringValue=@"No launch boundary left in this song. Choose a shorter interval.";return;
+  }
+  [timeline addObjectsFromArray:[sectionsInScore subarrayWithRange:NSMakeRange(index,sectionsInScore.count-index)]];
+  song[@"timeline"]=timeline;
+  App *job=[self renderSnapshot];job->project=[job->project mutableCopy];job->project[@"song"]=song;
+  job->savedWindows=@[];job->warmUntil=live->warmUntil;job->livePlan=std::make_shared<score::Plan>();
+  int serial=++editSerial;target->engine->latest=serial;
+  queuedFrame=frame;queuedBeat=boundary;queuedSource=0;
+  for(NSInteger i=0;i<index;++i)queuedSource+=songedit::duration(sectionsInScore[i][@"beats"]);
+  queuedName=[stageScene.titleOfSelectedItem copy];waitingRevision=serial;
+  status.stringValue=[NSString stringWithFormat:@"Preparing %@ · beat %.0f",queuedName,boundary+1];
+  dispatch_async(liveQueue,^{
+    @autoreleasepool{
+      NSString *failure=nil;
+      @try{
+        try{
+          if(target->engine->stop)return;
+          if(![job render])throw std::runtime_error("Cannot schedule this section");
+          auto plan=job->livePlan;
+          auto previous=std::make_shared<score::Plan>(*live);
+          score::Timeline::retainPlayed(previous,plan,frame);
+          // Preserve the unsent OSC prefix as well as the server bundles.
+          auto earlier=[&](const score::Cue &c){return c.frame<frame;};
+          auto &wire=plan->external;
+          wire.erase(wire.begin(),std::find_if_not(wire.begin(),wire.end(),earlier));
+          wire.insert(wire.begin(),live->external.begin(),std::find_if_not(live->external.begin(),live->external.end(),earlier));
+        }catch(const std::exception &e){failure=@(e.what());}
+      }@catch(NSException *exception){failure=exception.reason;}
+      dispatch_async(dispatch_get_main_queue(),^{
+        if(self->player!=target||self->editSerial!=serial)return;
+        if(failure){
+          self->waitingRevision=0;self->queuedFrame=0;
+          self->status.stringValue=[@"Launch skipped · " stringByAppendingString:failure];return;
+        }
+        self->pendingEdit=job;
+        target->engine->edit(job->livePlan,serial,frame);
+        self->status.stringValue=[NSString stringWithFormat:@"Queued %@ · beat %.0f",self->queuedName,boundary+1];
+      });
+    }
+  });
+}
 -(void)performanceLaunch:(id)sender{
   NSInteger j=stageScene.indexOfSelectedItem;
   NSArray *list=project[@"song"][@"timeline"];
   if(!stageHeads||j<0||j>=list.count)return;
+  if(player){[self queueSection:j];return;}
   double at=0;
   for(NSInteger i=0;i<j;++i)at+=songedit::duration(list[i][@"beats"]);
   [self clearSnapshot:nil];
@@ -4185,30 +4255,35 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
       NSButton *b=[NSButton buttonWithTitle:name target:self action:action];
       b.frame=NSMakeRect(x,1,width,31);[stageStrip addSubview:b];return b;
     };
-    stageScene=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(0,2,191,29) pullsDown:NO];
+    stageScene=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(0,2,162,29) pullsDown:NO];
     int number=0;
     for(NSDictionary *s in project[@"song"][@"timeline"])
       [stageScene addItemWithTitle:[NSString stringWithFormat:@"%02d   %@",++number,s[@"scene"]]];
     if(!number)[stageScene addItemWithTitle:@"Grid · click to play"];
     stageScene.enabled=number>0;[stageStrip addSubview:stageScene];
-    button(192,96,@"Launch  ↵",@selector(performanceLaunch:)).enabled=number>0;
-    stagePart=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(294,2,196,29) pullsDown:NO];
+    button(254,90,@"Launch  ↵",@selector(performanceLaunch:)).enabled=number>0;
+    stagePart=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(348,2,159,29) pullsDown:NO];
     [stagePart addItemsWithTitles:inspector.itemTitles];
     [stagePart selectItemAtIndex:MAX(0,inspector.indexOfSelectedItem)];
     stagePart.target=self;stagePart.action=@selector(stageSelect:);[stageStrip addSubview:stagePart];
-    stageMute=button(491,108,@"Mute  M",@selector(performanceMute:));
+    stageMute=button(508,104,@"Mute  M",@selector(performanceMute:));
     [stageMute setButtonType:NSButtonTypePushOnPushOff];
-    stageFreeze=button(599,105,@"Freeze  F",@selector(performanceFreeze:));
-    button(706,76,@"Reset",@selector(stageReset:)).toolTip=@"Restore authored playheads and mutes";
-    button(786,106,@"Fit",@selector(stageFit:));
-    button(894,104,@"Exit  ⇧⌘P",@selector(toggleStage:));
+    stageFreeze=button(612,105,@"Freeze  F",@selector(performanceFreeze:));
+    button(717,74,@"Reset",@selector(stageReset:)).toolTip=@"Restore authored playheads and mutes";
+    stageQuantum=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(163,2,89,29) pullsDown:NO];
+    [stageQuantum addItemsWithTitles:@[@"Beat",@"1 bar",@"2 bars",@"4 bars"]];
+    [stageQuantum selectItemAtIndex:1];stageQuantum.toolTip=@"Launch interval on the master clock";
+    stageQuantum.enabled=number>0;[stageStrip addSubview:stageQuantum];
+    button(793,72,@"Fit",@selector(stageFit:));
+    button(869,129,@"Exit  ⇧⌘P",@selector(toggleStage:));
     [self performanceLabels];
     sidebar=24;
     status.stringValue=@"Performance   ·   1–3 views   ·   Click a grid cell to redirect a part   ·   Click a section to launch";
   }else{
     stageHeads=nil;sidebar=stageSidebar;
-    [stageStrip removeFromSuperview];stageStrip=nil;stageScene=nil;stagePart=nil;stageMute=nil;stageFreeze=nil;
-    if(stageEdited&&player&&player->engine->pause)[self stopPlayback];
+    [stageStrip removeFromSuperview];stageStrip=nil;stageScene=nil;stagePart=nil;stageQuantum=nil;stageMute=nil;stageFreeze=nil;
+    if(queuedFrame&&stageEdited)[self stopPlayback];
+    else if(stageEdited&&player&&player->engine->pause)[self stopPlayback];
     else if(stageEdited)[self updateLive];
   }
   for(NSView *v in @[stageZoom,showRoutes,follow,tabs,columnDivider,rowDivider,editor,commitButton,revert,enabled,inspector,controlPicker,setButton,rampButton,details])v.hidden=enter;
@@ -4368,9 +4443,11 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     if(cancel){[self stopPlayback];[self prepareAudio:nil];}
     return;
   }
+  if(queuedFrame){status.stringValue=@"Wait for the queued launch before editing.";return;}
   editedDuringRun=YES;
   LivePlayer *target=player;
   App *job=[self renderSnapshot];
+  if(performanceSong){job->project=[job->project mutableCopy];job->project[@"song"]=performanceSong;}
   job->livePlan=std::make_shared<score::Plan>();
   auto current=std::atomic_load(&target->engine->active);
   if(current)job->warmUntil=current->warmUntil;
@@ -4896,20 +4973,22 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     }
   }
   if(![details.stringValue isEqual:summary])details.stringValue=summary;
+  double displayBeat=beat+sceneOffset;
   if(player.playing&&follow.state==NSControlStateValueOn){
     if(currentView==1){
-      double x=beat*scale;
+      double x=displayBeat*scale;
       if(x<cameras[1].x||x>cameras[1].x+window.contentView.bounds.size.width-sidebar-158)cameras[1].x=x;
     }else if(last)[self revealX:last->x y:last->y];
   }
   if(currentView==0&&showRoutes.state==NSControlStateValueOff)[routes removeAllObjects];
   if(tabs.selectedSegment==1){
     [self layoutCamera];
-    sendScene(grid,@{@"left":@158,@"px":@(cameras[1].x),@"py":@(cameras[1].y),@"scale":@(scale),@"choice":@(choice),@"part":@(part),@"beat":@(beat),@"levels":levels,@"running":@(player!=nil)});
+    sendScene(grid,@{@"left":@158,@"px":@(cameras[1].x),@"py":@(cameras[1].y),@"scale":@(scale),@"choice":@(choice),@"part":@(part),@"beat":@(displayBeat),@"levels":levels,@"running":@(player!=nil)});
   }else sendScene(grid,@{@"w":@(cw),@"h":@(ch),@"x":@(ox),@"y":@(oy),@"heads":heads,@"trace":trace,@"motion":@(motion),@"routes":(!player&&currentView==2&&routePreview)?routePreview:[routes objectsForKeys:[routes.allKeys sortedArrayUsingSelector:@selector(compare:)] notFoundMarker:@[]],@"selection":stageHeads?@[]:@[@(anchorX),@(anchorY),@(col),@(row)]});
   NSMutableDictionary *meter=[NSMutableDictionary dictionary];
   if(player&&motion)meter[@"pulse"]=@(beat-floor(beat));
-  [meter addEntriesFromDictionary:@{@"label":[NSString stringWithFormat:@"%.1f BPM    Beat %.2f    Cell %d, %d",tempo,beat+1,col,row],@"running":@(player.playing)}];sendScene(bar,meter);
+  NSString *transportLabel=queuedFrame?[NSString stringWithFormat:@"%@   →   %.2f beats",queuedName,std::max(0.,queuedBeat-beat)]:[NSString stringWithFormat:@"%.1f BPM    Beat %.2f    Cell %d, %d",tempo,displayBeat+1,col,row];
+  [meter addEntriesFromDictionary:@{@"label":transportLabel,@"running":@(player.playing)}];sendScene(bar,meter);
 }
 -(NSData*)render{return [self renderMaster:NO];}
 -(NSData*)renderMaster:(BOOL)master{
@@ -5730,9 +5809,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
       [self setClock:@{@"bpm":@80,@"target":@190,@"beats":@20} region:0];
     }
     BOOL stageTest=[NSProcessInfo.processInfo.arguments containsObject:@"--stage-live"];
+    BOOL quantTest=[NSProcessInfo.processInfo.arguments containsObject:@"--test-quantised"];
     BOOL stageLaunch=[NSProcessInfo.processInfo.arguments containsObject:@"--stage-launch"];
     countIn=NO;previewBeats=64;
-    if(stageTest||stageLaunch)[self toggleStage:nil];
+    if(stageTest||stageLaunch||quantTest)[self toggleStage:nil];
     if(stageLaunch){
       if(stageScene.numberOfItems<2)exit(164);
       [stageScene selectItemAtIndex:1];[self performanceLaunch:nil];
@@ -6442,6 +6522,22 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         if(capture.length)studio_preview(self->grid,capture.fileSystemRepresentation);
         parkStage=1;
       }
+      if(quantTest&&session->ready){
+        BOOL alternate=[NSProcessInfo.processInfo.arguments containsObject:@"--alternate-quantum"];
+        if((parkStage==0&&session->seconds>.3)||(parkStage==2&&session->seconds>3.6)){
+          int n=parkStage==0?1:0;
+          [self->stageScene selectItemAtIndex:n];[self->stageQuantum selectItemAtIndex:alternate?(parkStage==0?0:3):(parkStage==0?1:2)];
+          [self performanceLaunch:nil];
+          if(!self->queuedFrame||fmod(self->queuedBeat,alternate?(parkStage==0?1.:16.):(parkStage==0?4.:8.))!=0)exit(191);
+          heldTime=self->queuedFrame;parkStage++;
+        }else if((parkStage==1||parkStage==3)&&!self->queuedFrame){
+          auto launched=std::atomic_load(&session->active);
+          if(!launched||std::none_of(launched->cues.begin(),launched->cues.end(),[expected=int64_t(heldTime)](const auto &c){return c.frame==expected;}))exit(194);
+          NSLog(@"Launch %d at %lld expected %.0f · %@",parkStage,session->changeAt.load(),heldTime,self->status.stringValue);
+          if(session->changeAt!=int64_t(heldTime)||session->revision!=self->editSerial||session->switches||self->waitingRevision||!self->performanceSong)exit(192);
+          ++parkStage;
+        }
+      }
       if(stageLaunch&&session->ready&&parkStage<2){
         if(!parkStage&&session->seconds-self->resumeFrame/48000.>2){
           [self performanceFreeze:nil];parkStage=1;since=score::monotonic();
@@ -6521,6 +6617,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         if((!testPort&&!session->bank()->seed)||!session->transfers||session->switches!=2||!active||score::bufferSizes(*active).empty()||(resizeBank?score::bufferSizes(*active).size()!=(shortBank?32:8):active->latency<=0)||
            self->editedDuringRun||self->waitingRevision||self->playBlock!=active->block)exit(229);
       }
+      if(quantTest&&parkStage!=4)exit(193);
       if(stageLaunch&&parkStage!=2)exit(169);
       if(structuralTest&&edits!=6)exit(222);
       bool applied=!edits||(session->revision>0&&session->revision==self->editSerial&&!self->waitingRevision);
@@ -8498,7 +8595,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     }else{
       if(recoveryAttempted&&player.currentTime*48000>resumeFrame+480000)recoveryAttempted=NO;
       [self saveRecoveryPoint];
-      if(waitingRevision&&engine->revision==-waitingRevision){
+      if(queuedFrame&&waitingRevision&&engine->revision==-waitingRevision){
+        waitingRevision=0;pendingEdit=nil;queuedFrame=0;
+        status.stringValue=@"Missed launch boundary · previous song still playing";
+      }else if(waitingRevision&&engine->revision==-waitingRevision){
         [self stageRevision:waitingRevision];
       }else if(waitingRevision&&engine->revision==waitingRevision&&player.currentTime*48000>=engine->changeAt){
         if(engine->switches>=2&&engine->reports&&
@@ -8507,7 +8607,12 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         [self recordWindowChange:pendingEdit];playBlock=pendingEdit->playBlock;
         events=std::move(pendingEdit->events);span=pendingEdit->span;
         visibleStart=-1;
-        pendingEdit=nil;waitingRevision=0;status.stringValue=@"Edit live";
+        if(queuedFrame){
+          performanceSong=pendingEdit->project[@"song"];sceneOffset=queuedSource-queuedBeat;
+          status.stringValue=[NSString stringWithFormat:@"Launched %@ · beat %.0f",queuedName,queuedBeat+1];
+          queuedFrame=0;
+        }else status.stringValue=@"Edit live";
+        pendingEdit=nil;waitingRevision=0;
       }
       if(player.playing&&engine->ready){
         auto current=std::atomic_load(&engine->active);
