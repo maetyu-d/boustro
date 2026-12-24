@@ -10,6 +10,26 @@ The default is a private scsynth process. To use one already running on this Mac
 
 Shared playback negotiates a client ID and buffer allowance before compiling the performance, loads individually named copies of the SynthDefs and creates a group for this performance. Node IDs, audio and control buses and sample buffers use the client partition. Other clients must respect the same allocation scheme. Shared pause lets the already scheduled audio finish first, up to about 400 ms. Stop releases the group and returns resources without clearing the global scheduler. As with other scsynth clients, use only trusted SynthDefs. Imported returns can use custom input and output control names. Each return maps its selected stereo input into the client's audio partition and routes to stereo output 0. Routing controls are fixed for the lifetime of that return. Client IDs above 31 or insufficient bus or sample allocation require private playback. WAV export always uses a separate offline server.
 
+### Polytemporal grids
+
+In Grid, select a rectangle with Shift and the arrow keys. Choose **Score → Name Selected Region**, then **Score → Region Tempo** and choose that name. Independent playheads can share the master clock while running at different local speeds. The cyan outline shows a clocked region. Its label shows the effective rate including subdivisions.
+
+At 120 master BPM, leave the first region unchanged and set a second to 180 BPM. Three one-beat steps in the second take as long as two in the first. Leave Start BPM blank to track project tempo. Subdivisions multiply the local rate. For an acceleration, use 90 start BPM, 180 target BPM and 16 master beats. The ramp runs once from the beginning of the score, then holds its target. Reverse those tempos to slow down.
+
+The region containing the starting cell of a step controls its timing through the next step, including holds and ratchets. When regions overlap, the last clocked region in project order wins. Outside clocked regions the master tempo applies. Arrangement boundaries, explicit flow spans, recording lengths, tape speed and automation remain on their existing clocks. Flow curves warp the regional step times. Use **Remove Clock** to keep the named area and restore normal timing.
+
+The native JSON format accepts a clock object on each named region, for example `"clock": {"bpm": 90, "target": 180, "beats": 16, "subdivisions": 1}`. The original Python application does not implement these clocks.
+
+### Performance mode
+
+Commit any draft, then choose **View → Performance Mode** (Shift–Command–P). The editor and inspectors make way for the score. Use 1, 2 and 3 for Grid, Arrangement and Flows. Space plays or pauses, F freezes or resumes the transport, and Escape stops playback. New launches skip the count-in.
+
+Choose a part and press M to mute or unmute it. In Grid, click inside its sequence to change its starting cell. These changes apply to the performance copy only. Reset restores the authored playheads. Finish a freeze before changing the playheads. Exit with Shift–Command–P or the Exit button.
+
+For a song, choose a section and press Return, or click its column in Arrangement. This restarts playback at that occurrence. Loading the section can take time and a launch can interrupt the previous sound. The section picker is inactive for a grid without a song.
+
+The moving light follows the playhead direction. Small ticks divide the step into quarters and each part leaves a fading trace for one and a half beats. The line under the transport marks quarter-beat subdivisions. macOS Reduce Motion suppresses the additional motion effects.
+
 ### Reading the views
 
 When stopped, Flows silently previews the first 32 beats of the authored score. It shows the first pass of each launch and separates opposing directions. A diamond marks the entry cell, arrows show direction and a circle marks the last sounding position. The preview draws up to 128 routes with 256 positions each.

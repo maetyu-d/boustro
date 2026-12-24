@@ -228,6 +228,19 @@ static int blockPreference(NSString *key,int fallback){
   return [@[@1,@8,@16,@32,@64,@128,@256] containsObject:@(size)]?int(size):fallback;
 }
 // Retain only scheduling inputs that can change while a grid is running.
+static score::Sequence::RegionClock regionClock(NSDictionary *area,double master){
+  id spec=area[@"clock"];
+  if(![spec isKindOfClass:NSDictionary.class])throw std::runtime_error("Expected a region clock object");
+  auto value=[&](NSString *key,double fallback){
+    id n=spec[key];if(!n)return fallback;
+    if(![n isKindOfClass:NSNumber.class]||CFGetTypeID((__bridge CFTypeRef)n)==CFBooleanGetTypeID())
+      throw std::runtime_error("Region clock fields must be numbers");
+    return [n doubleValue];
+  };
+  double bpm=value(@"bpm",master);
+  return {[area[@"x"] intValue],[area[@"y"] intValue],[area[@"width"] intValue],[area[@"height"] intValue],
+          master,bpm,value(@"subdivisions",1),value(@"target",bpm),value(@"beats",0)};
+}
 static NSDictionary *windowInputs(NSDictionary *doc){
   return @{@"cells":doc[@"cells"],@"playheads":doc[@"playheads"]?:@[],@"grid":doc[@"grid"],@"sequences":doc[@"sequences"]?:@[],@"regions":doc[@"regions"]?:@[]};
 }
@@ -1475,6 +1488,12 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
 @end
 
 @interface App:NSObject<NSApplicationDelegate,NSWindowDelegate,NSMenuItemValidation,NSMenuDelegate>{
+  NSMutableArray *stageHeads;
+  NSView *stageStrip,*stageZoom;
+  NSPopUpButton *stageScene,*stagePart;
+  NSButton *stageMute,*stageFreeze;
+  CGFloat stageSidebar;
+  BOOL stageOwnsScreen,stageEdited,stageClock;
   NSMenu *sendMenu,*fxMenu;
   NSWindow *window;
   WorkspaceDivider *columnDivider,*rowDivider;
@@ -1622,7 +1641,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         option.target=self;option.tag=headIndex++;
       }
       int groupIndex=0;
-      for(NSArray *titles in @[@[@"Create Sequence from Selection…",@"Select Sequence…",@"Redefine Sequence from Selection…",@"Assign Playhead to Sequence…",@"Copy Sequence to Cell…"],@[@"Name Selected Region…",@"Select Region…",@"Redefine Region from Selection…"]]){
+      for(NSArray *titles in @[@[@"Create Sequence from Selection…",@"Select Sequence…",@"Redefine Sequence from Selection…",@"Assign Playhead to Sequence…",@"Copy Sequence to Cell…"],@[@"Name Selected Region…",@"Select Region…",@"Redefine Region from Selection…",@"Region Tempo…"]]){
         [menu addItem:NSMenuItem.separatorItem];
         int tag=groupIndex++*10;
         for(NSString *title in titles){
@@ -1644,6 +1663,8 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         option.target=self;option.tag=index++;
       }
       [menu addItem:NSMenuItem.separatorItem];
+      NSMenuItem *performance=[menu addItemWithTitle:@"Performance Mode" action:@selector(toggleStage:) keyEquivalent:@"p"];
+      performance.target=self;performance.keyEquivalentModifierMask=NSEventModifierFlagCommand|NSEventModifierFlagShift;
       int step=-1;
       for(NSString *title in @[@"Zoom Out",@"Fit",@"Zoom In"]){
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(menuZoom:) keyEquivalent:(@[@"-",@"0",@"="])[step+1]];
@@ -1733,7 +1754,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   NSView *host=window.contentView;
   NSSegmentedControl *zoom=[NSSegmentedControl segmentedControlWithLabels:@[@"−", @"Fit", @"+"] trackingMode:NSSegmentSwitchTrackingMomentary target:self action:@selector(zoomView:)];
   zoom.frame=NSMakeRect(12,564,142,28);zoom.autoresizingMask=NSViewMinYMargin;
-  [host addSubview:zoom];
+  stageZoom=zoom;window.collectionBehavior|=NSWindowCollectionBehaviorFullScreenPrimary;[host addSubview:zoom];
   showRoutes=[NSButton checkboxWithTitle:@"Flows" target:self action:@selector(inspect:)];
   showRoutes.state=NSControlStateValueOn;
   follow=[NSButton checkboxWithTitle:@"Follow" target:self action:@selector(inspect:)];
@@ -2012,6 +2033,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   NSDictionary *area=@{@"id":name,@"x":@(std::min(col,anchorX)),@"y":@(std::min(row,anchorY)),
     @"width":@(1+abs(anchorX-col)),@"height":@(1+abs(anchorY-row))};
   [self rememberGrid];
+  if(replace&&areas[index][@"clock"]){
+    NSMutableDictionary *updated=[area mutableCopy];
+    updated[@"clock"]=areas[index][@"clock"];area=updated;
+  }
   if(replace)areas[index]=area;else [areas addObject:area];
   project[key]=areas;[self finishGridChange];return YES;
 }
@@ -2043,6 +2068,48 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   [self refresh];[self frame];return YES;
 }
 
+-(void)setClock:(NSDictionary*)clock region:(NSInteger)index{
+  NSMutableArray *areas=[project[@"regions"] mutableCopy];
+  NSMutableDictionary *area=[areas[index] mutableCopy];
+  if(clock){area[@"clock"]=clock;regionClock(area,tempo);}
+  else [area removeObjectForKey:@"clock"];
+  [self rememberGrid];areas[index]=area;project[@"regions"]=areas;
+  [self finishGridChange];
+}
+-(void)editClock:(NSInteger)index{
+  NSDictionary *area=project[@"regions"][index],*clock=area[@"clock"];
+  NSAlert *panel=[NSAlert new];
+  panel.messageText=[NSString stringWithFormat:@"Region tempo · %@",area[@"id"]];
+  panel.informativeText=[NSString stringWithFormat:@"Master %.2f BPM. Leave start blank to follow it. A subdivision of 2 plays two local beats per beat. Optional ramps start at song beat zero.",tempo];
+  NSView *form=[[NSView alloc]initWithFrame:NSMakeRect(0,0,360,128)];
+  NSArray *labels=@[@"Start BPM",@"Subdivisions (1–64)",@"Target BPM (optional)",@"Ramp in master beats"];
+  NSArray *keys=@[@"bpm",@"subdivisions",@"target",@"beats"];
+  NSMutableArray<NSTextField*> *fields=[NSMutableArray array];
+  for(int i=0;i<4;++i){
+    int y=98-i*32;
+    NSTextField *label=[NSTextField labelWithString:labels[i]];label.frame=NSMakeRect(0,y,189,24);
+    NSTextField *f=[[NSTextField alloc]initWithFrame:NSMakeRect(192,y,157,25)];
+    f.stringValue=[clock[keys[i]] description]?:(i==1?@"1":@"");
+    [form addSubview:label];[form addSubview:f];[fields addObject:f];
+  }
+  panel.accessoryView=form;[panel addButtonWithTitle:@"Apply"];[panel addButtonWithTitle:@"Cancel"];[panel addButtonWithTitle:@"Remove Clock"];
+  for(;;){
+    NSInteger choice=[panel runModal];
+    if(choice==NSAlertThirdButtonReturn){[self setClock:nil region:index];return;}
+    if(choice!=NSAlertFirstButtonReturn)return;
+    try{
+      NSMutableDictionary *values=[NSMutableDictionary dictionary];
+      for(int i=0;i<4;++i){
+        NSString *v=[fields[i].stringValue stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if(v.length)values[keys[i]]=@(score::Sequence::number(v.UTF8String));
+      }
+      if(!!values[@"target"]!=!!values[@"beats"]||(values[@"beats"]&&[values[@"beats"] doubleValue]<=0))throw std::runtime_error("Incomplete ramp");
+      [self setClock:values region:index];return;
+    }catch(const std::exception&){
+      panel.informativeText=@"Use 1–999 BPM and whole subdivisions from 1 to 64. For a ramp, provide both a target and a positive duration.";
+    }
+  }
+}
 -(void)areaCommand:(NSMenuItem*)item{
   NSString *key=item.tag>=10?@"regions":@"sequences";
   int action=int(item.tag%10);
@@ -2058,6 +2125,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   [alert addButtonWithTitle:@"Apply"];[alert addButtonWithTitle:@"Cancel"];
   if([alert runModal]!=NSAlertFirstButtonReturn)return;
   NSDictionary *area=areas[names.indexOfSelectedItem];
+  if(item.tag==13){[self editClock:names.indexOfSelectedItem];return;}
   if(action==4){
     NSString *name=[self askName:@"Copy sequence over destination cells" suggestion:freeAlias(project[key],area[@"id"])];
     if(name&&![self copyArea:area name:name])status.stringValue=@"Check the new name and the available space at the active cell";
@@ -3376,8 +3444,12 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   App *job=[App new];
   NSData *json=[NSJSONSerialization dataWithJSONObject:project options:0 error:nil];
   job->project=[NSJSONSerialization JSONObjectWithData:json options:0 error:nil];
+  if(stageHeads){
+    job->project=[job->project mutableCopy];job->project[@"playheads"]=[stageHeads copy];job->countIn=NO;
+  }
+  job->stageClock=stageClock||stageHeads!=nil;
   job->sharedSlots=sharedSlots;job->tempo=tempo;job->cols=cols;job->rows=rows;job->savedWindows=savedWindows;
-  job->recordings=recordings;job->warmUntil=warmUntil;job->outputConfig=outputConfig;job->countIn=countIn;job->previewBeats=previewBeats;job->playBlock=playBlock;job->printBlock=printBlock;
+  job->recordings=recordings;job->warmUntil=warmUntil;job->outputConfig=outputConfig;job->countIn=stageHeads?NO:countIn;job->previewBeats=previewBeats;job->playBlock=playBlock;job->printBlock=printBlock;
   return job;
 }
 -(void)prepareAudio:(NSURL*)destination{
@@ -4047,7 +4119,121 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   cam.y=std::min(y*ch,std::max(cam.y,(y+1)*ch-(size.height-130-(currentView==2?22:0))));
   [self layoutCamera];
 }
+-(void)performanceLabels{
+  NSInteger i=stagePart.indexOfSelectedItem;
+  if(i>=0&&i<stageHeads.count){
+    BOOL muted=[stageHeads[i][@"audible"] isEqual:@NO];
+    NSString *label=muted?@"Unmute  M":@"Mute  M";if(![stageMute.title isEqual:label])stageMute.title=label;
+    stageMute.state=muted?NSControlStateValueOn:NSControlStateValueOff;
+  }
+  NSString *title=player&&!player.playing?@"Resume  F":@"Freeze  F";if(![stageFreeze.title isEqual:title])stageFreeze.title=title;
+}
+-(void)performanceMute:(id)sender{
+  NSInteger i=stagePart.indexOfSelectedItem;
+  if(i<0||i>=stageHeads.count||cancel||waitingRevision||(player&&player->engine->pause)){NSBeep();return;}
+  NSMutableDictionary *h=[stageHeads[i] mutableCopy];
+  h[@"audible"]=@([h[@"audible"] isEqual:@NO]);stageHeads[i]=h;
+  stageEdited=YES;[self performanceLabels];[self updateLive];
+}
+-(void)performanceFreeze:(id)sender{
+  if(!player)return;
+  if(player.playing){[player pause];status.stringValue=@"Frozen · F to resume";}
+  else [player play];
+  [self performanceLabels];[self frame];
+}
+-(void)performanceLaunch:(id)sender{
+  NSInteger j=stageScene.indexOfSelectedItem;
+  NSArray *list=project[@"song"][@"timeline"];
+  if(!stageHeads||j<0||j>=list.count)return;
+  double at=0;
+  for(NSInteger i=0;i<j;++i)at+=songedit::duration(list[i][@"beats"]);
+  [self clearSnapshot:nil];
+  resumeFrame=llround(at*2880000./tempo);
+  [self prepareAudio:nil];
+}
+-(void)performFromX:(int)x y:(int)y{
+  NSInteger i=stagePart.indexOfSelectedItem;
+  if(i<0||i>=stageHeads.count||cancel||waitingRevision||(player&&player->engine->pause))return;
+  NSMutableDictionary *h=[stageHeads[i] mutableCopy];
+  for(NSDictionary *area in project[@"sequences"])if([area[@"id"] isEqual:h[@"sequence"]]){
+    int l=[area[@"x"] intValue],t=[area[@"y"] intValue];
+    if(x<l||y<t||x>=l+[area[@"width"] intValue]||y>=t+[area[@"height"] intValue]){
+      status.stringValue=@"Choose a cell within this part’s sequence.";return;
+    }
+  }
+  h[@"x"]=@(x);h[@"y"]=@(y);stageHeads[i]=h;stageEdited=YES;
+  [self selectX:x y:y];
+  if(player)[self updateLive];else [self prepareAudio:nil];
+}
+-(void)stageSelect:(id)sender{[self performanceLabels];}
+-(void)stageReset:(id)sender{
+  if(cancel||waitingRevision||(player&&player->engine->pause)){NSBeep();return;}
+  stageHeads=[project[@"playheads"] mutableCopy];stageEdited=YES;
+  [self performanceLabels];[self updateLive];
+}
+-(void)toggleStage:(id)sender{
+  BOOL enter=!stageHeads;
+  if(enter&&(!project||printing||cancel||[self hasDraft]||!inspector.numberOfItems))return;
+  [window makeFirstResponder:nil];
+  if(enter){
+    stageSidebar=sidebar;stageEdited=NO;
+    stageHeads=[project[@"playheads"] mutableCopy];
+    stageOwnsScreen=![NSProcessInfo.processInfo.arguments containsObject:@"--check"]&&!(window.styleMask&NSWindowStyleMaskFullScreen);
+    stageStrip=[[NSView alloc]initWithFrame:NSMakeRect(0,0,1000,34)];
+    [window.contentView addSubview:stageStrip];
+    auto button=[&](int x,int width,NSString *name,SEL action){
+      NSButton *b=[NSButton buttonWithTitle:name target:self action:action];
+      b.frame=NSMakeRect(x,1,width,31);[stageStrip addSubview:b];return b;
+    };
+    stageScene=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(0,2,191,29) pullsDown:NO];
+    int number=0;
+    for(NSDictionary *s in project[@"song"][@"timeline"])
+      [stageScene addItemWithTitle:[NSString stringWithFormat:@"%02d   %@",++number,s[@"scene"]]];
+    if(!number)[stageScene addItemWithTitle:@"Grid · click to play"];
+    stageScene.enabled=number>0;[stageStrip addSubview:stageScene];
+    button(192,96,@"Launch  ↵",@selector(performanceLaunch:)).enabled=number>0;
+    stagePart=[[NSPopUpButton alloc]initWithFrame:NSMakeRect(294,2,196,29) pullsDown:NO];
+    [stagePart addItemsWithTitles:inspector.itemTitles];
+    [stagePart selectItemAtIndex:MAX(0,inspector.indexOfSelectedItem)];
+    stagePart.target=self;stagePart.action=@selector(stageSelect:);[stageStrip addSubview:stagePart];
+    stageMute=button(491,108,@"Mute  M",@selector(performanceMute:));
+    [stageMute setButtonType:NSButtonTypePushOnPushOff];
+    stageFreeze=button(599,105,@"Freeze  F",@selector(performanceFreeze:));
+    button(706,76,@"Reset",@selector(stageReset:)).toolTip=@"Restore authored playheads and mutes";
+    button(786,106,@"Fit",@selector(stageFit:));
+    button(894,104,@"Exit  ⇧⌘P",@selector(toggleStage:));
+    [self performanceLabels];
+    sidebar=24;
+    status.stringValue=@"Performance   ·   1–3 views   ·   Click a grid cell to redirect a part   ·   Click a section to launch";
+  }else{
+    stageHeads=nil;sidebar=stageSidebar;
+    [stageStrip removeFromSuperview];stageStrip=nil;stageScene=nil;stagePart=nil;stageMute=nil;stageFreeze=nil;
+    if(stageEdited&&player&&player->engine->pause)[self stopPlayback];
+    else if(stageEdited)[self updateLive];
+  }
+  for(NSView *v in @[stageZoom,showRoutes,follow,tabs,columnDivider,rowDivider,editor,commitButton,revert,enabled,inspector,controlPicker,setButton,rampButton,details])v.hidden=enter;
+  enabled.hidden=enter||currentView!=1||part<0;
+  showRoutes.hidden=enter||currentView!=0;
+  [self windowDidResize:[NSNotification notificationWithName:NSWindowDidResizeNotification object:window]];
+  if(stageOwnsScreen)[window toggleFullScreen:nil];
+}
+-(void)stageFit:(id)sender{cameras[currentView]=Camera{};[self layoutCamera];[self frame];}
+-(void)windowDidExitFullScreen:(NSNotification*)note{
+  stageOwnsScreen=NO;if(stageHeads)[self toggleStage:nil];
+}
+
 -(BOOL)handleKey:(NSEvent*)event{
+  if(stageHeads&&!(event.modifierFlags&(NSEventModifierFlagCommand|NSEventModifierFlagOption|NSEventModifierFlagControl))){
+    NSString *k=event.charactersIgnoringModifiers.lowercaseString;
+    if(event.keyCode==36||[k isEqual:@"m"]||[k isEqual:@"f"]){
+      if(!event.isARepeat){
+        if(event.keyCode==36)[self performanceLaunch:nil];
+        else if([k isEqual:@"m"])[self performanceMute:nil];
+        else [self performanceFreeze:nil];
+      }
+      return YES;
+    }
+  }
   if(event.keyCode==53){[self stopPlayback];[self frame];return YES;}
   if([window.firstResponder isKindOfClass:NSTextView.class])return NO;
   if(currentView==0&&![self hasDraft]){
@@ -4267,6 +4453,11 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   [self zoomBy:(int)item.tag x:(size.width-sidebar)/2 y:(size.height-130)/2];
 }
 -(BOOL)validateMenuItem:(NSMenuItem*)item{
+  if(item.action==@selector(toggleStage:)){
+    item.state=stageHeads?NSControlStateValueOn:NSControlStateValueOff;
+    return stageHeads||(!printing&&!cancel&&![self hasDraft]&&inspector.numberOfItems);
+  }
+  if(stageHeads)return item.action==@selector(switchView:)||item.action==@selector(menuZoom:);
   if(item.action==@selector(phraseCommand:)){
     if(!item.tag)return heardUntil>0&&inspector.indexOfSelectedItem>=0;
     if(item.tag==3)return !phraseUndo.empty();
@@ -4468,7 +4659,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     tabs.selectedSegment=currentView;
     status.stringValue=@"Commit this cell before changing views.";return;
   }
-  currentView=tabs.selectedSegment;showRoutes.hidden=currentView!=0;[self refreshControls];
+  currentView=tabs.selectedSegment;showRoutes.hidden=stageHeads||currentView!=0;[self refreshControls];
   enabled.hidden=YES;
   input.editable=currentView==0;
   [self refresh];[self layoutCamera];[self frame];
@@ -4581,11 +4772,25 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     }
     [tiles addObject:@{@"idx":@(y*cols+x),@"caption":s,@"mark":mark,@"detail":detail,@"hits":@(hits),@"slide":@(slide),@"kind":[c[@"source"] hasPrefix:@"flow("]?@"flow":@"code",@"hue":hue}];
   }
-  sendScene(grid,@{@"view":tabs.selectedSegment==2?@"flows":@"grid",@"cols":@(cols),@"rows":@(rows),@"tiles":tiles},1);
+  NSMutableArray *clocks=[NSMutableArray array];
+  for(NSDictionary *a in project[@"regions"])if(a[@"clock"]){
+    try{
+      auto r=regionClock(a,tempo);
+      NSString *label=[NSString stringWithFormat:@"%.4g BPM",r.initial*tempo];
+      if(r.initial!=r.target)label=[NSString stringWithFormat:@"%.4g → %.4g BPM",r.initial*tempo,r.target*tempo];
+      [clocks addObject:@[@(r.x),@(r.y),@(r.width),@(r.height),label]];
+    }catch(const std::exception&){status.stringValue=@"Invalid region clock";}
+  }
+  sendScene(grid,@{@"clocks":clocks,@"view":tabs.selectedSegment==2?@"flows":@"grid",@"cols":@(cols),@"rows":@(rows),@"tiles":tiles},1);
 }
 -(void)windowDidResize:(NSNotification*)n{
   if(!project)return;
   NSSize size=window.contentView.bounds.size;
+  if(stageHeads){
+    stageStrip.frame=NSMakeRect((size.width-1000)*.5,size.height-78,1000,34);
+    studio_place(bar,0,0,size.width,40);studio_place(grid,12,83,size.width-24,size.height-130);
+    [self layoutCamera];[self frame];return;
+  }
   sidebar=std::clamp(sidebar,300.,std::max(300.,size.width-440));
   extra=std::clamp(extra,0.,std::max(0.,size.height-380));
   int width=size.width-sidebar,height=size.height-130;
@@ -4641,6 +4846,9 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
 -(void)frame{
   double beat=std::max(0.,(player?player.currentTime:resumeFrame/48000.)*tempo/60);
   NSMutableArray *heads=[NSMutableArray array];
+  if(stageHeads)[self performanceLabels];
+  BOOL motion=player&&!NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion;
+  NSMutableArray *trace=[NSMutableArray array];
   NSMutableDictionary *routes=[NSMutableDictionary dictionary];
   NSMutableDictionary *levels=[NSMutableDictionary dictionary];
   NSInteger index=inspector.indexOfSelectedItem;
@@ -4661,13 +4869,15 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         [routes[lane][7] addObject:@(std::clamp((e.beat-e.launch)/e.span,0.,1.))];
       }
     }
+    if(motion&&currentView!=1&&e.x>=0&&e.y>=0&&e.lane>=0&&beat-e.beat<1.5&&trace.count<256)
+      [trace addObject:@[@(e.x),@(e.y),contract[@"parts"][e.lane%12],@(1-(beat-e.beat)/1.5),@(e.dx),@(e.dy)]];
     if(beat>=e.beat+e.duration)continue;
     double phase=std::clamp((beat-e.beat)/e.duration,0.,1.);
     if(currentView==1){
       NSString *key=@(e.lane).stringValue;
       levels[key]=@(std::max([levels[key] doubleValue],1.-phase));continue;
     }
-    [heads addObject:@[@(e.x),@(e.y),contract[@"parts"][e.lane%12],[NSString stringWithFormat:@"%d%@",e.lane,e.dx>0?@"→":e.dx<0?@"←":e.dy>0?@"↓":@"↑"],@(phase)]];
+    [heads addObject:@[@(e.x),@(e.y),contract[@"parts"][e.lane%12],[NSString stringWithFormat:@"%d%@",e.lane,e.dx>0?@"→":e.dx<0?@"←":e.dy>0?@"↓":@"↑"],@(phase),@(e.dx),@(e.dy)]];
   }
   NSString *state=player.playing?@"Playing":player?@"Paused":@"Stopped";
   NSString *summary=head?[NSString stringWithFormat:@"%@   ·   %@\nStart (%@, %@)   %@",head[@"instrument"],state,head[@"x"]?:@0,head[@"y"]?:@0,head[@"direction"]?:@"right"]:@"No playheads";
@@ -4696,8 +4906,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   if(tabs.selectedSegment==1){
     [self layoutCamera];
     sendScene(grid,@{@"left":@158,@"px":@(cameras[1].x),@"py":@(cameras[1].y),@"scale":@(scale),@"choice":@(choice),@"part":@(part),@"beat":@(beat),@"levels":levels,@"running":@(player!=nil)});
-  }else sendScene(grid,@{@"w":@(cw),@"h":@(ch),@"x":@(ox),@"y":@(oy),@"heads":heads,@"routes":(!player&&currentView==2&&routePreview)?routePreview:[routes objectsForKeys:[routes.allKeys sortedArrayUsingSelector:@selector(compare:)] notFoundMarker:@[]],@"selection":@[@(anchorX),@(anchorY),@(col),@(row)]});
-  sendScene(bar,@{@"label":[NSString stringWithFormat:@"%.1f BPM    Beat %.2f    Cell %d, %d",tempo,beat+1,col,row],@"running":@(player.playing)});
+  }else sendScene(grid,@{@"w":@(cw),@"h":@(ch),@"x":@(ox),@"y":@(oy),@"heads":heads,@"trace":trace,@"motion":@(motion),@"routes":(!player&&currentView==2&&routePreview)?routePreview:[routes objectsForKeys:[routes.allKeys sortedArrayUsingSelector:@selector(compare:)] notFoundMarker:@[]],@"selection":stageHeads?@[]:@[@(anchorX),@(anchorY),@(col),@(row)]});
+  NSMutableDictionary *meter=[NSMutableDictionary dictionary];
+  if(player&&motion)meter[@"pulse"]=@(beat-floor(beat));
+  [meter addEntriesFromDictionary:@{@"label":[NSString stringWithFormat:@"%.1f BPM    Beat %.2f    Cell %d, %d",tempo,beat+1,col,row],@"running":@(player.playing)}];sendScene(bar,meter);
 }
 -(NSData*)render{return [self renderMaster:NO];}
 -(NSData*)renderMaster:(BOOL)master{
@@ -4900,6 +5112,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     int x=[area[@"x"] intValue],y=[area[@"y"] intValue],w=[area[@"width"] intValue],h=[area[@"height"] intValue];
     if(x<0||y<0||w<1||h<1||x>gridW-w||y>gridH-h)throw std::runtime_error("Area outside grid");
     seq.areas[[area[@"id"] UTF8String]]={x,y,w,h};
+    if([key isEqual:@"regions"]&&area[@"clock"])seq.clocks.push_back(regionClock(area,tempo));
   }
   seq.worldW=gridW;seq.worldH=gridH;
   if(relationships){
@@ -4960,7 +5173,9 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     }
     seq.entries.clear();
   };
-  if(!song){active=relationships||![head[@"audible"] isEqual:@NO];cursor=span;}
+  // A stage mute suppresses output while the playhead keeps advancing.
+  // Otherwise muting the final lane terminates the rolling scheduler.
+  if(!song){active=(rolling&&stageClock)||relationships||![head[@"audible"] isEqual:@NO];cursor=span;}
   for(NSDictionary *section in song[@"timeline"]){
     NSString *scene=section[@"scene"],*key=@(lane).stringValue;
     NSDictionary *override=section[@"overrides"][key];
@@ -5509,7 +5724,21 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         if(x==3)cell[@"source"]=@"replayAudio(\\long,duration:20)";
       }
     }
-    countIn=NO;previewBeats=64;if(!continued)[self prepareAudio:nil];
+    if([NSProcessInfo.processInfo.arguments containsObject:@"--tempo-live"]){
+      [self selectX:0 y:0];col=3;
+      if(![self defineArea:@"regions" name:@"quick" replacing:NO])exit(181);
+      [self setClock:@{@"bpm":@80,@"target":@190,@"beats":@20} region:0];
+    }
+    BOOL stageTest=[NSProcessInfo.processInfo.arguments containsObject:@"--stage-live"];
+    BOOL stageLaunch=[NSProcessInfo.processInfo.arguments containsObject:@"--stage-launch"];
+    countIn=NO;previewBeats=64;
+    if(stageTest||stageLaunch)[self toggleStage:nil];
+    if(stageLaunch){
+      if(stageScene.numberOfItems<2)exit(164);
+      [stageScene selectItemAtIndex:1];[self performanceLaunch:nil];
+      if(resumeFrame<=0)exit(165);
+      NSLog(@"Performance section 2 at frame %lld",resumeFrame);
+    }else if(!continued)[self prepareAudio:nil];
     BOOL switchTest=[NSProcessInfo.processInfo.arguments containsObject:@"--switch-test"];
     BOOL continuous=[NSProcessInfo.processInfo.arguments containsObject:@"--continuous-bank"];
     BOOL interruptedBank=[NSProcessInfo.processInfo.arguments containsObject:@"--bank-crash"];
@@ -6208,10 +6437,29 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         [self commit:nil];++edits;
         if(self->editSerial==session->delayedTestRevision)exit(238);
       }
+      if(stageTest&&session->ready&&edits==1&&!parkStage&&session->seconds>2.6){
+        NSString *capture=NSProcessInfo.processInfo.environment[@"BOUSTRO_STAGE_PREVIEW"];
+        if(capture.length)studio_preview(self->grid,capture.fileSystemRepresentation);
+        parkStage=1;
+      }
+      if(stageLaunch&&session->ready&&parkStage<2){
+        if(!parkStage&&session->seconds-self->resumeFrame/48000.>2){
+          [self performanceFreeze:nil];parkStage=1;since=score::monotonic();
+        }else if(parkStage==1&&score::monotonic()-since>.9){
+          if(self->player.playing)exit(168);
+          [self performanceFreeze:nil];parkStage=2;NSLog(@"Performance freeze and resume passed");
+        }
+      }
       if(structuralTest&&session->ready&&edits<6&&session->seconds>edits*2.6+.5){
         self->tabs.selectedSegment=0;[self change:nil];
         if(edits&&session->revision!=self->editSerial)exit(216);
-        if(edits==0||edits==2){
+        if(stageTest){
+          if(edits==0||edits==3)[self performFromX:edits==0?2:4 y:0];
+          if(edits==1||edits==2)[self performanceMute:nil];
+          if(edits==4)[self stageReset:nil];
+          if(edits==5)[self toggleStage:nil];
+          NSLog(@"Performance action %d revision %d",edits,self->editSerial);
+        }else if(edits==0||edits==2){
           NSMenuItem *item=[[NSMenuItem alloc]initWithTitle:@"Test" action:@selector(manageHead:) keyEquivalent:@""];
           item.tag=edits==0?1:2;[self manageHead:item];
         }else if(edits==1){
@@ -6273,6 +6521,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         if((!testPort&&!session->bank()->seed)||!session->transfers||session->switches!=2||!active||score::bufferSizes(*active).empty()||(resizeBank?score::bufferSizes(*active).size()!=(shortBank?32:8):active->latency<=0)||
            self->editedDuringRun||self->waitingRevision||self->playBlock!=active->block)exit(229);
       }
+      if(stageLaunch&&parkStage!=2)exit(169);
       if(structuralTest&&edits!=6)exit(222);
       bool applied=!edits||(session->revision>0&&session->revision==self->editSerial&&!self->waitingRevision);
       [timer invalidate];[self stopPlayback];self->dirty=NO;
@@ -6788,6 +7037,35 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
          !edited[@"controls"][@"macro47"]||![edited[@"pitch"][@"mode"] isEqual:@"raw"]||
          ![edited[@"stop"][@"control"] isEqual:@"gate"])exit(214);
       NSLog(@"Instrument editor scroll, aliases, mode and release passed");exit(0);
+    }
+    if([argv containsObject:@"--test-polytempo"]){
+      [self selectX:0 y:0];col=1;
+      if(![self defineArea:@"regions" name:@"quick" replacing:NO])exit(181);
+      [self setClock:@{@"subdivisions":@2} region:0];
+      auto timed=[self renderSnapshot];timed->previewBeats=8;
+      if(![timed render]||timed->events.size()<3||fabs(timed->events[1].beat-.5)>1e-8||fabs(timed->events[2].beat-1)>1e-8)exit(182);
+      if([timed renderMaster:YES].length<96000)exit(183);
+      [self setClock:nil region:0];if(project[@"regions"][0][@"clock"])exit(184);
+      [self restoreGrid:NO];if(!project[@"regions"][0][@"clock"])exit(185);
+      NSURL *url=[NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:[NSUUID.UUID.UUIDString stringByAppendingString:@".json"]]];
+      if(![self saveDocument:url])exit(186);
+      [self load:url];[NSFileManager.defaultManager removeItemAtURL:url error:nil];
+      if([project[@"regions"][0][@"clock"][@"subdivisions"] intValue]!=2)exit(187);
+      NSLog(@"Region tempo timing, WAV export, reset, undo and save/reopen passed");exit(0);
+    }
+    if([argv containsObject:@"--test-performance"]){
+      CGFloat width=sidebar;
+      NSArray *authored=[project[@"playheads"] copy];
+      [self toggleStage:nil];
+      if(!stageHeads||!editor.hidden||!tabs.hidden||sidebar!=24||!stageStrip.superview)exit(171);
+      [self performanceMute:nil];
+      App *copy=[self renderSnapshot];
+      if([copy->project[@"playheads"] isEqual:authored]||copy->countIn)exit(172);
+      [self stageReset:nil];if(![stageHeads isEqual:authored])exit(173);
+      for(int v:{1,2,0}){tabs.selectedSegment=v;[self change:nil];if(!showRoutes.hidden)exit(174);}
+      [self toggleStage:nil];
+      if(stageHeads||editor.hidden||tabs.hidden||sidebar!=width||![authored isEqual:project[@"playheads"]])exit(175);
+      NSLog(@"Performance layout, session mute, reset, view switching and exit passed");exit(0);
     }
     if([argv containsObject:@"--test-panes"]){
       for(int view=0;view<3;view++){
@@ -8123,6 +8401,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
       for(int j=0;j<(int)sections.count;j++){
         NSArray *sec=sections[j];
         if(a.x<158 || a.x+cameras[1].x>=158+scale*[sec[1] doubleValue])continue;
+        if(stageHeads){[stageScene selectItemAtIndex:j];[self performanceLaunch:nil];break;}
         choice=j;part=-1;
         input.editable=NO;enabled.hidden=YES;input.string=sec[2];
         if(r>=0&&r<(int)lanes.count){
@@ -8140,7 +8419,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     if([self hasDraft]){status.stringValue=@"Commit the draft before moving.";continue;}
     if(currentView==2&&(a.x<34||a.y<22))continue;
     int x=floor((a.x-ox)/cw),y=floor((a.y-oy)/ch);
-    if(x>=0&&x<cols&&y>=0&&y<rows){[self moveX:x y:y extend:a.flag!=0];}
+    if(x>=0&&x<cols&&y>=0&&y<rows){if(stageHeads&&currentView==0){[self performFromX:x y:y];continue;}[self moveX:x y:y extend:a.flag!=0];}
   }
   while(studio_next(bar,&a))if(a.kind==5){
     if(a.flag==0){

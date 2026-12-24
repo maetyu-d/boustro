@@ -243,6 +243,30 @@ struct Sequence {
   bool controlEvents=false;
   int lane=0; std::string mode="scaleDegree";
   int x=0,y=0,w=1,h=1,dx=1,dy=0;
+  // Rates in local beats per master beat. Clock phase is absolute, including
+  // when a playhead re-enters a region or resumes in another streaming window.
+  struct RegionClock {
+    int x,y,width,height;
+    double initial,target,span;
+    RegionClock(int x,int y,int w,int h,double master,double bpm,double divisions,double to,double beats)
+      :x(x),y(y),width(w),height(h),span(beats){
+      if(!(master>0&&std::isfinite(master)&&bpm>=1&&bpm<=999&&to>=1&&to<=999&&
+           divisions>=1&&divisions<=64&&divisions==std::floor(divisions)&&
+           span>=0&&span<=1000000&&(bpm==to||span>0)))
+        throw std::runtime_error("Invalid region tempo, subdivisions or ramp length");
+      initial=bpm*divisions/master;target=to*divisions/master;
+    }
+    bool contains(int col,int row)const{return col>=x&&row>=y&&col-x<width&&row-y<height;}
+    double elapsed(double start,double written)const{
+      if(start>=span||initial==target)return written/target;
+      // Invert the integral of the linear rate, then coast at the target.
+      double slope=(target-initial)/span,rate=initial+slope*start;
+      double remaining=span-start,capacity=remaining*(rate+target)*.5;
+      if(written>=capacity)return remaining+(written-capacity)/target;
+      return 2*written/(rate+std::sqrt(rate*rate+2*slope*written));
+    }
+  };
+  std::vector<RegionClock> clocks;
   double tick=.25,origin=0;
   double step=1,hold=.25,root=440,period=2,divisions=12;
   std::vector<double> ratios;
@@ -600,7 +624,9 @@ struct Sequence {
       int limit=0,visited=0;
       double transpose=0;
     } route;
+    const RegionClock *localClock=nullptr;
     auto performed=[&](double offset){
+      if(localClock)offset=localClock->elapsed(origin+beat,offset);
       if(resume<0||route.curve.empty())return beat+offset;
       double span=resume-launch;
       return launch+warpTime(writtenTime(beat-launch,span,route.curve)+offset,span,route.curve);
@@ -1990,6 +2016,8 @@ struct Sequence {
         ++route.visited;
       }
       time=warpTime(beat,end,weights);
+      localClock=nullptr;
+      for(auto &region:clocks)if(region.contains(col,row))localClock=&region;
       vars["t"]=floor((origin+time)/tick+1e-9);
       vars["beat"]=origin+time;
       vars["flowStep"]=stepIndex;
@@ -2877,6 +2905,7 @@ struct Sequence {
                 if((resume>=0&&onset>=resume-1e-9)||(!cursor&&onset>=end-1e-9))break;
                 result.push_back({onset,length/hits/copies[j],hz,sustain,col,row,degree,lane,amps.empty()?-1:amps[j%amps.size()],a,b,controls});
                 auto &event=result.back();
+                if(localClock)event.duration=performed(offset+event.duration)-onset;
                 event.queuedStroke=offset>1e-9;
                 for(auto &[key,list]:strokeControls)event.controls[key]=list[j];
 

@@ -82,6 +82,13 @@ public:
   }
   void transport(IGraphics& g) {
     g.FillRect(rgb(0xf3f6f5),mRECT);
+    if(frame[@"pulse"]){
+      float travel=n(frame[@"pulse"]);
+      for(int k=0;k<4;k++){
+        float l=mRECT.R*k*.25f;
+        g.FillRect(k<=int(travel*4)?rgb(0x098577):rgb(0xc7dbd7),{l,mRECT.B-3,l+mRECT.R*.25f-2,mRECT.B});
+      }
+    }
     int i=0;
     for(Str title in @[@"Play",@"Pause",@"Stop",@"All Sound Off"]) {
       Box b=button(i);
@@ -154,6 +161,30 @@ public:
         g.FillRect(ink,{x,b.T+2,x+(b.W()-6)/hits*.65f,b.T+4});
       }
       if(w>32 && [tile[@"slide"] boolValue]) g.DrawLine(white,b.R-11,b.B-6,b.R-3,b.B-12,nullptr,1.5);
+    }
+    for(List clock in scene[@"clocks"]){
+      Box zone=cell(n(clock[0]),n(clock[1])).Union(cell(n(clock[0])+n(clock[2])-1,n(clock[1])+n(clock[3])-1));
+      Color ice=rgb(0x72e3dd);
+      g.DrawRect(ice,zone.GetPadded(-1),nullptr,1.5f);
+      if(zone.W()>60&&h>60){
+        float length=std::min(zone.W()-6,[(NSString*)clock[4] length]*6.8f+12);
+        Box badge(zone.L+3,zone.T+4,zone.L+3+length,zone.T+20);
+        g.FillRoundRect(rgb(0x103e40),badge,3);
+        text(g,badge,clock[4],10,ice,true);
+      }
+    }
+    // The trace is sampled from score time, so pause and seek need no animation clock.
+    for(List mark in frame[@"trace"]){
+      Box b=cell(n(mark[0]),n(mark[1]));
+      if(b.R<0||b.B<0||b.L>mRECT.R||b.T>mRECT.B)continue;
+      float life=n(mark[3]),d=std::min(w,h);
+      Color c=hex(mark[2]);
+      g.FillRect(Color(int(48*life*life),c.R,c.G,c.B),b.GetPadded(-std::min(1.f,d*.1f)));
+      if(d>12){
+        float x=b.MW(),y=b.B-std::min(10.f,h*.22f);
+        g.FillCircle(Color(int(155*life),c.R,c.G,c.B),x,y,1+life*2);
+        g.DrawLine(Color(int(115*life),c.R,c.G,c.B),x,y,x-n(mark[4])*w*.42f,y-n(mark[5])*h*.36f,nullptr,1.6f);
+      }
     }
     List selection=frame[@"selection"];
     if(selection.count==4) {
@@ -253,6 +284,23 @@ public:
     for(List part in frame[@"heads"]) {
       Box b=cell(n(part[0]),n(part[1]));
       Color c=hex(part[2]);
+      if(part.count>6&&[frame[@"motion"] boolValue]&&w>14&&h>14){
+        float progress=n(part[4]),vx=n(part[5]),vy=n(part[6]);
+        float u=progress*progress*(3-2*progress);
+        float x=b.MW()+vx*(u-.5f)*(w-12),y=b.MH()+vy*(u-.5f)*(h-12);
+        if(vx)y=b.B-std::min(10.f,h*.24f);
+        else x=b.R-std::min(10.f,w*.24f);
+        Color light=tint(c,white,.35f+.4f*(1-u));
+        for(int j=3;j>0;--j){
+          g.DrawRect(Color(35*j,c.R,c.G,c.B),b.GetPadded(-j),nullptr,2);
+          g.FillCircle(Color(19*j,c.R,c.G,c.B),x,y,j*std::min(5.f,std::min(w,h)*.15f));
+        }
+        g.FillCircle(light,x,y,3.6f);g.FillCircle(white,x,y,1.6f);
+        if(w>=58&&h>=32)for(int k=1;k<4;++k){
+          float tx=b.L+2+(w-4)*k*.25f;
+          g.DrawLine(k<=progress*4?white:grey,tx,b.B-8,tx,b.B-5);
+        }
+      }
       if(part.count>4&&w>=10&&h>=10){
         float progress=n(part[4]);
         float pulse=(1.f-progress)*(1.f-progress);
