@@ -316,7 +316,7 @@ static NSMutableArray *evolvedGrid(NSArray *cells,const score::World &world,doub
     [out addObject:[@{@"x":@(pos.first),@"y":@(pos.second),@"source":@(src.c_str())} mutableCopy]];
   return out;
 }
-static NSData *renderSC(const std::vector<score::Event>& notes,double tempo,NSDictionary *voices,NSDictionary *instruments,NSArray *effects,double beats,int block,bool master,Cancellation cancel,score::Plan *plan,GridWindow *window=nullptr,size_t slotLimit=recording::Arena::count,bool sharedAudio=false,NSDictionary *openedFiles=nil,std::vector<double> *oscStarts=nullptr){
+static NSData *renderSC(const std::vector<score::Event>& notes,double tempo,NSDictionary *voices,NSDictionary *instruments,NSArray *effects,double beats,int block,bool master,Cancellation cancel,score::Plan *plan,GridWindow *window=nullptr,size_t slotLimit=recording::Arena::count,bool sharedAudio=false,NSDictionary *openedFiles=nil,std::vector<double> *oscStarts=nullptr,NSDictionary *audioFiles=nil,NSURL *audioRoot=nil){
   NSString *resources=NSBundle.mainBundle.resourcePath;
   NSString *helper=[resources stringByAppendingPathComponent:@"../Helpers/boustroAudio.app/Contents"];
   NSString *tmp=plan?nil:[NSTemporaryDirectory() stringByAppendingPathComponent:NSUUID.UUID.UUIDString];
@@ -479,19 +479,19 @@ static NSData *renderSC(const std::vector<score::Event>& notes,double tempo,NSDi
     using Owner=std::pair<int,std::string>;
     int idn=1000;std::map<std::pair<Owner,int>,int> live;
     size_t firstOffset=0,countOffset=0;
-    auto synth=[&](int64_t frame,NSString *name,int action,int target,NSDictionary *params){
+    auto synth=[&](int64_t frame,NSString *name,int action,int target,NSDictionary *params,bool clipReader=false){
       score::Packet m;
       std::string tags=",siii";
       for(NSUInteger k=0;k<params.count;++k)tags+="sf";
       m.text("/s_new");m.text(tags);m.text(name.UTF8String);
-      int node=idn++;m.integer(node);m.integer(action);m.integer(!target&&![name isEqual:monitorName]&&![name isEqual:@"boustroCompare"]?root:target);
+      int node=clipReader?-1:idn++;m.integer(node);m.integer(action);m.integer(!target&&![name isEqual:monitorName]&&![name isEqual:@"boustroCompare"]?root:target);
       for(NSString *key in [params.allKeys sortedArrayUsingSelector:@selector(compare:)]){
         m.text(key.UTF8String);
         if([key isEqual:@"first"])firstOffset=m.bytes.size();
         if([key isEqual:@"frames"])countOffset=m.bytes.size();
         m.real(score::Sequence::number([params[key] description].UTF8String));
       }
-      schedule(frame,m,true,![name isEqual:@"boustroSampleRecord"]&&![name isEqual:@"boustroBusReplay"]&&![name isEqual:@"boustroSampleReplay"]&&![name isEqual:@"boustroSampleClock"]);return node;
+      schedule(frame,m,!clipReader,![name isEqual:@"boustroSampleRecord"]&&![name isEqual:@"boustroBusReplay"]&&![name isEqual:@"boustroSampleReplay"]&&![name isEqual:@"boustroSampleClock"]);return node;
     };
     struct Ramp{int node=0;double start=0,end=0,from=0,to=0;};
     std::map<int,int> groups;
@@ -502,6 +502,39 @@ static NSData *renderSC(const std::vector<score::Event>& notes,double tempo,NSDi
     std::map<std::string,Take> takes;
     score::ReplaySources<Take> replaySources;
     int buffers=0;int64_t totalFrames=0;
+    // Immutable clip buffers live above the recording arena. Allocate every
+    // stem in stable lane order, including muted parts, for live launches.
+    std::map<int,std::pair<int,int64_t>> clips;
+    if(audioFiles){
+      if(![audioFiles isKindOfClass:NSDictionary.class]||audioFiles.count>32||!audioRoot||sharedAudio||window)
+        throw std::runtime_error("Audio slices need a saved song and the private server");
+      int slot=int(slotLimit);
+      for(NSString *key in [audioFiles.allKeys sortedArrayUsingSelector:@selector(compare:)]){
+        NSString *clipName=audioFiles[key];
+        if(![clipName isKindOfClass:NSString.class]||![clipName isEqual:clipName.lastPathComponent]||
+           ![clipName.pathExtension.lowercaseString isEqual:@"wav"]||![key isEqual:@(key.intValue).stringValue])
+          throw std::runtime_error("Expected an adjacent WAV file and numeric part ID");
+        NSURL *url=[audioRoot URLByAppendingPathComponent:clipName];
+        if(![url.URLByResolvingSymlinksInPath.URLByDeletingLastPathComponent.path isEqual:audioRoot.URLByResolvingSymlinksInPath.path])
+          throw std::runtime_error("Clip must stay beside its score");
+        auto attr=[fm attributesOfItemAtPath:url.path error:nil];
+        if(![attr[NSFileType] isEqual:NSFileTypeRegular]||attr.fileSize>128000044)
+          throw std::runtime_error("Missing or oversized clip");
+        NSData *data=[NSData dataWithContentsOfURL:url options:NSDataReadingMappedIfSafe error:nil];
+        auto raw=(const unsigned char*)data.bytes;
+        auto word=[&](int i){uint32_t v;memcpy(&v,raw+i,4);return v;};
+        if(data.length<48||memcmp(raw,"RIFF",4)||memcmp(raw+8,"WAVEfmt ",8)||word(16)!=16||
+           word(20)!=131073||word(24)!=48000||word(32)!=1048580||memcmp(raw+36,"data",4)||
+           word(40)!=data.length-44||word(40)%4)throw std::runtime_error("Expected stereo PCM16 48 kHz WAV");
+        int frames=word(40)/4;totalFrames+=frames;
+        if(--slot<0||totalFrames>32000000)throw std::runtime_error("Audio clips exceed buffer capacity");
+        clips[key.intValue]={slot,frames};
+        score::Packet load;load.text("/b_allocRead");load.text(",isii");load.integer(slot);
+        load.text(url.path.fileSystemRepresentation);load.integer(0);load.integer(frames);
+        if(plan)plan->setup.push_back(load);else file.schedule(0,load);
+      }
+      slotLimit=slot;
+    }
     std::vector<int> sizes,recordSlots;
     std::vector<std::pair<std::string,int64_t>> onsets;
     for(auto &e:notes)if(e.x==-4){
@@ -785,6 +818,25 @@ static NSData *renderSC(const std::vector<score::Event>& notes,double tempo,NSDi
         };
         for(const auto &[keyOwner,node]:live)if(keyOwner.first==owner)applyRamp(node,true);
         for(auto &[end,item]:held)if(item.first==owner)applyRamp(item.second,false);
+        continue;
+      }
+      if(e.x>=0&&e.effect=="audioSlice"){
+        if(!clips.count(e.lane))throw std::runtime_error("No audio clip for this playhead");
+        auto [buf,total]=clips.at(e.lane);
+        if(e.degree<0||e.degree>total*tempo/2880000.+1e-8)throw std::runtime_error("Invalid audio slice offset");
+        auto start=frame(e.degree),at=frame(e.beat),count=frame(e.beat+e.duration)-at;
+        if(count<=0||start+count>total)throw std::runtime_error("Audio slice extends beyond clip");
+        // Pre-cut readers at all possible launch points. A launch can change
+        // the following clip without shortening a previously sent reader.
+        int64_t nextBeat=int64_t(floor(e.beat))+1;
+        auto finish=at+count;
+        while(at<finish){
+          auto until=std::min(finish,frame(nextBeat++));
+          if(until<=at)continue;
+          auto n=until-at;
+          synth(at,@"boustroSampleReplay",2,automation.at({e.lane,""}).node,@{@"buf":@(buf),@"first":@(start),@"frames":@(n),@"playFrames":@(n),@"reverse":@0},true);
+          start+=n;at=until;
+        }
         continue;
       }
       if(e.x==-4||e.x==-5){
@@ -1557,6 +1609,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   NSButton *setButton,*rampButton;
   NSTextField *details;
   int currentView,playBlock,requestedBlock,printBlock,previewBeats;
+  NSURL *pendingDocument;
   BOOL originalEnabled;
   NSSegmentedControl *tabs;
   NSArray *sections,*lanes;
@@ -1569,6 +1622,17 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
 -(BOOL)handleKey:(NSEvent*)event;
 @end
 @implementation App
+-(BOOL)application:(NSApplication*)sender openFile:(NSString*)filename{
+  // AppKit can forward a command-line test fixture as a document at launch.
+  if([NSProcessInfo.processInfo.arguments containsObject:@"--check"])return NO;
+  if(![NSFileManager.defaultManager isReadableFileAtPath:filename])return NO;
+  NSURL *url=[NSURL fileURLWithPath:filename];
+  if(!window){pendingDocument=url;return YES;}
+  if(printing||![self allowLeave])return NO;
+  [self load:url];
+  [window makeKeyAndOrderFront:nil];
+  return [window.title hasSuffix:url.lastPathComponent];
+}
 -(void)applicationDidFinishLaunching:(NSNotification*)n{
   checking=[NSProcessInfo.processInfo.arguments containsObject:@"--check"];
   window=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,1080,640) styleMask:15 backing:NSBackingStoreBuffered defer:NO];
@@ -1582,33 +1646,34 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   playBlock=requestedBlock?:64;
   printBlock=checking?1:blockPreference(@"WavBlock",1);
   catalog=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"catalog" withExtension:@"json"]] options:0 error:nil];
+  auto childMenu=[](NSMenu *parent,NSString *title){
+    NSMenu *child=[[NSMenu alloc]initWithTitle:title];
+    [parent addItemWithTitle:title action:nil keyEquivalent:@""].submenu=child;
+    return child;
+  };
   NSMenu *main=[NSMenu new];
-  for(NSString *name in @[@"boustro Native",@"File",@"Edit",@"Score",@"Phrase",@"View",@"Arrangement",@"Examples",@"Instruments",@"Effects",@"Audio"]){
+  for(NSString *name in @[@"boustro Native",@"File",@"Edit",@"View",@"Grid",@"Arrangement",@"Phrase",@"Instruments",@"Effects",@"Playback",@"Examples"]){
     NSMenuItem *item=[main addItemWithTitle:name action:nil keyEquivalent:@""];
     NSMenu *menu=[[NSMenu alloc]initWithTitle:name];item.submenu=menu;
     if([name isEqual:@"File"]){
       [menu addItemWithTitle:@"New Score" action:@selector(newScore:) keyEquivalent:@"n"].target=self;
-      [menu addItemWithTitle:@"Tempo…" action:@selector(editTempo:) keyEquivalent:@"t"].target=self;
-      [menu addItemWithTitle:@"Open…" action:@selector(open:) keyEquivalent:@"o"];
-      [menu addItemWithTitle:@"Export 48 kHz / 24-bit WAV…" action:@selector(exportAudio:) keyEquivalent:@"e"];
+      [menu addItemWithTitle:@"Open…" action:@selector(open:) keyEquivalent:@"o"].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Save" action:@selector(save:) keyEquivalent:@"s"].target=self;
       [menu addItemWithTitle:@"Save As…" action:@selector(saveAs:) keyEquivalent:@"S"].target=self;
       [menu addItemWithTitle:@"Save Evolved Snapshot…" action:@selector(saveSnapshot:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Recover Last Performance…" action:@selector(recoverPerformance:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Restart App Keeping Audio State…" action:@selector(relaunchAudio:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Suspend Performance in Memory" action:@selector(parkPerformance:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Resume Suspended Performance" action:@selector(resumePerformance:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Discard Suspended Performance…" action:@selector(discardPerformance:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Rebuild Audio on Snapshot Resume" action:@selector(toggleRestoreAudio:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Restart from Beginning" action:@selector(clearSnapshot:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Save Portable Project…" action:@selector(portable:) keyEquivalent:@""].target=self;
       [menu addItemWithTitle:@"Move Project…" action:@selector(moveProject:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
+      [menu addItemWithTitle:@"Export 48 kHz / 24-bit WAV…" action:@selector(exportAudio:) keyEquivalent:@"e"].target=self;
     }else if([name isEqual:@"Edit"]){
       for(NSArray *a in @[@[@"Undo",@"undo:",@"z"],@[@"Cut",@"cut:",@"x"],@[@"Copy",@"copy:",@"c"],@[@"Paste",@"paste:",@"v"],@[@"Select All",@"selectAll:",@"a"]])
         [menu addItemWithTitle:a[0] action:NSSelectorFromString(a[1]) keyEquivalent:a[2]];
       [menu addItem:NSMenuItem.separatorItem];
       int gridIndex=0;
       for(NSString *title in @[@"Undo Grid Edit",@"Redo Grid Edit",@"Copy Cells",@"Cut Cells",@"Paste Cells",@"Flip Horizontally",@"Flip Vertically",@"Clear Cells",@"Paste at Active Cell"]){
+        if(gridIndex==2||gridIndex==5)[menu addItem:NSMenuItem.separatorItem];
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(gridEdit:) keyEquivalent:@""];
         option.target=self;option.tag=gridIndex++;
       }
@@ -1628,8 +1693,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
           option.target=self;option.representedObject=pair[1];
         }
       }
-    }else if([name isEqual:@"Score"]){
+    }else if([name isEqual:@"Grid"]){
+      [menu addItemWithTitle:@"Tempo…" action:@selector(editTempo:) keyEquivalent:@"t"].target=self;
       [menu addItemWithTitle:@"Resize Grid…" action:@selector(resizeGrid:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Edit Selected Playhead…" action:@selector(editPlayhead:) keyEquivalent:@""].target=self;
       for(int mode=0;mode<2;++mode){
         NSMenu *directions=[[NSMenu alloc]initWithTitle:mode?@"Add Playhead at Cell":@"Move Playhead to Cell"];
@@ -1640,23 +1707,24 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         }
       }
       int headIndex=0;
-      for(NSString *title in @[@"Mute or Unmute Selected Playhead",@"Duplicate Selected Playhead",@"Remove Selected Playhead"]){
+      for(NSString *title in @[@"Toggle Playhead Mute",@"Duplicate Selected Playhead",@"Remove Selected Playhead"]){
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(manageHead:) keyEquivalent:@""];
         option.target=self;option.tag=headIndex++;
       }
       int groupIndex=0;
       for(NSArray *titles in @[@[@"Create Sequence from Selection…",@"Select Sequence…",@"Redefine Sequence from Selection…",@"Assign Playhead to Sequence…",@"Copy Sequence to Cell…"],@[@"Name Selected Region…",@"Select Region…",@"Redefine Region from Selection…",@"Region Tempo…"]]){
-        [menu addItem:NSMenuItem.separatorItem];
+        if(!groupIndex)[menu addItem:NSMenuItem.separatorItem];
+        NSMenu *area=childMenu(menu,groupIndex?@"Regions":@"Sequences");
         int tag=groupIndex++*10;
         for(NSString *title in titles){
-          NSMenuItem *option=[menu addItemWithTitle:title action:@selector(areaCommand:) keyEquivalent:@""];
+          NSMenuItem *option=[area addItemWithTitle:title action:@selector(areaCommand:) keyEquivalent:@""];
           option.target=self;option.tag=tag++;
         }
       }
     }else if([name isEqual:@"Phrase"]){
       int operation=0;
       for(NSString *title in @[@"Capture Phrase…",@"Inspect Captured Events…",@"Edit Captured Phrase…",@"Undo Phrase Edit",@"Redo Phrase Edit",@"Restore Original Capture",@"Audition Captured Phrase",@"Audition Mirrored Phrase",@"Export Captured Phrase as WAV…",@"Save Captured Phrase as Project…"]){
-        if(operation==3||operation==6)[menu addItem:NSMenuItem.separatorItem];
+        if(operation==3||operation==6||operation==8)[menu addItem:NSMenuItem.separatorItem];
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(phraseCommand:) keyEquivalent:@""];
         option.target=self;option.tag=operation++;
       }
@@ -1667,31 +1735,39 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         option.target=self;option.tag=index++;
       }
       [menu addItem:NSMenuItem.separatorItem];
-      NSMenuItem *performance=[menu addItemWithTitle:@"Performance Mode" action:@selector(toggleStage:) keyEquivalent:@"p"];
-      performance.target=self;performance.keyEquivalentModifierMask=NSEventModifierFlagCommand|NSEventModifierFlagShift;
       int step=-1;
-      for(NSString *title in @[@"Zoom Out",@"Fit",@"Zoom In"]){
+      for(NSString *title in @[@"Zoom Out",@"Zoom to Fit",@"Zoom In"]){
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(menuZoom:) keyEquivalent:(@[@"-",@"0",@"="])[step+1]];
         option.target=self;option.tag=step++;
       }
     }else if([name isEqual:@"Arrangement"]){
       [menu addItemWithTitle:@"Edit Song…" action:@selector(editSong:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Play from Selected Section" action:@selector(startSection:) keyEquivalent:@""].target=self;
       [menu addItem:NSMenuItem.separatorItem];
-      int index=0;
-      for(NSString *title in @[@"Duplicate Section",@"Move Section Left",@"Move Section Right",@"Remove Section…",@"Clear Cell Override",@"Add Section…",@"Edit Section…",@"Apply Cell to Scene"]){
+      auto section=[&](NSString *title, NSInteger tag){
         NSMenuItem *option=[menu addItemWithTitle:title action:@selector(editSection:) keyEquivalent:@""];
-        option.target=self;option.tag=index++;
-      }
+        option.target=self;
+        option.tag=tag;
+      };
+      section(@"Add Section…",5);
+      section(@"Edit Section…",6);
+      section(@"Duplicate Section",0);
+      section(@"Move Section Left",1);
+      section(@"Move Section Right",2);
+      section(@"Remove Section…",3);
+      [menu addItem:NSMenuItem.separatorItem];
+      section(@"Apply Cell to Scene",7);
+      section(@"Clear Cell Override",4);
     }else if([name isEqual:@"Instruments"]){
       [menu addItemWithTitle:@"Browse and Audition…" action:@selector(browseVoices:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Open SynthDefs for Audition…" action:@selector(openAuditionFiles:) keyEquivalent:@""].target=self;
+      [menu addItemWithTitle:@"Audition SynthDefs…" action:@selector(openAuditionFiles:) keyEquivalent:@""].target=self;
+      [menu addItemWithTitle:@"Import SynthDefs…" action:@selector(importVoices:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Edit Selected Control Default…" action:@selector(editVoiceDefault:) keyEquivalent:@""].target=self;
       [menu addItemWithTitle:@"Duplicate and Assign Instrument…" action:@selector(manageVoice:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Save Selected Instrument to Library…" action:@selector(saveLibraryVoice:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Manage Instrument Library…" action:@selector(manageLibrary:) keyEquivalent:@""].target=self;
       [menu addItemWithTitle:@"Edit Imported Instrument…" action:@selector(configureImported:) keyEquivalent:@""].target=self;
-      [menu addItemWithTitle:@"Import SynthDefs…" action:@selector(importVoices:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
+      [menu addItemWithTitle:@"Save to Library…" action:@selector(saveLibraryVoice:) keyEquivalent:@""].target=self;
+      [menu addItemWithTitle:@"Manage Instrument Library…" action:@selector(manageLibrary:) keyEquivalent:@""].target=self;
       [menu addItem:NSMenuItem.separatorItem];
       for(NSString *family in @[@"Acid",@"GutterSynth",@"Galdr"]){
         NSMenu *sub=[[NSMenu alloc]initWithTitle:family];
@@ -1703,47 +1779,64 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         }
       }
     }else if([name isEqual:@"Effects"]){
+      NSMenu *returns=childMenu(menu,@"Add Effect");
       for(NSDictionary *entry in stockLibrary()[@"returns"]){
-        NSString *title=[NSString stringWithFormat:@"Add %@…",entry[@"title"]];
-        NSMenuItem *add=[menu addItemWithTitle:title action:@selector(addReturn:) keyEquivalent:@""];
+        NSString *title=[entry[@"title"] stringByAppendingString:@"…"];
+        NSMenuItem *add=[returns addItemWithTitle:title action:@selector(addReturn:) keyEquivalent:@""];
         add.target=self;add.representedObject=entry[@"binding"];
       }
-      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Import Effect SynthDef…" action:@selector(addReturn:) keyEquivalent:@""].target=self;
-      sendMenu=[[NSMenu alloc]initWithTitle:@"Insert Send in Cell Editor"];sendMenu.delegate=self;
+      [menu addItem:NSMenuItem.separatorItem];
+      sendMenu=[[NSMenu alloc]initWithTitle:@"Insert Send"];sendMenu.delegate=self;
       [menu addItemWithTitle:sendMenu.title action:nil keyEquivalent:@""].submenu=sendMenu;
       fxMenu=[[NSMenu alloc]initWithTitle:@"Insert Effect Change"];fxMenu.delegate=self;
       [menu addItemWithTitle:fxMenu.title action:nil keyEquivalent:@""].submenu=fxMenu;
-    }else if([name isEqual:@"Audio"]){
+    }else if([name isEqual:@"Playback"]){
+      NSMenuItem *performance=[menu addItemWithTitle:@"Performance Mode" action:@selector(toggleStage:) keyEquivalent:@"p"];
+      performance.target=self;performance.keyEquivalentModifierMask=NSEventModifierFlagCommand|NSEventModifierFlagShift;
+      NSMenuItem *count=[menu addItemWithTitle:@"One-Bar Count-In" action:@selector(toggleCount:) keyEquivalent:@""];
+      count.target=self;count.state=NSControlStateValueOn;
+      [menu addItemWithTitle:@"Play from Selected Section" action:@selector(startSection:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"Restart on Current Grid" action:@selector(restartEvolved:) keyEquivalent:@""].target=self;
       [menu addItemWithTitle:@"Restore Authored Grid" action:@selector(restoreAuthored:) keyEquivalent:@""].target=self;
+      [menu addItemWithTitle:@"Restart from Beginning" action:@selector(clearSnapshot:) keyEquivalent:@""].target=self;
+      [menu addItem:NSMenuItem.separatorItem];
+      NSMenu *sub=childMenu(menu,@"Performance State");
+      [sub addItemWithTitle:@"Suspend Performance in Memory" action:@selector(parkPerformance:) keyEquivalent:@""].target=self;
+      [sub addItemWithTitle:@"Resume Suspended Performance" action:@selector(resumePerformance:) keyEquivalent:@""].target=self;
+      [sub addItemWithTitle:@"Discard Suspended Performance…" action:@selector(discardPerformance:) keyEquivalent:@""].target=self;
+      [sub addItem:NSMenuItem.separatorItem];
+      [sub addItemWithTitle:@"Recover Last Performance…" action:@selector(recoverPerformance:) keyEquivalent:@""].target=self;
+      [sub addItemWithTitle:@"Rebuild Audio on Snapshot Resume" action:@selector(toggleRestoreAudio:) keyEquivalent:@""].target=self;
+      [sub addItemWithTitle:@"Restart App and Preserve Audio…" action:@selector(relaunchAudio:) keyEquivalent:@""].target=self;
       [menu addItem:NSMenuItem.separatorItem];
       [menu addItemWithTitle:@"SuperCollider Server…" action:@selector(chooseServer:) keyEquivalent:@""].target=self;
       [menu addItemWithTitle:@"External OSC Output…" action:@selector(configureOSC:) keyEquivalent:@""].target=self;
-      NSMenuItem *count=[menu addItemWithTitle:@"One-bar count-in" action:@selector(toggleCount:) keyEquivalent:@""];
-      count.target=self;count.state=NSControlStateValueOn;
-      NSMenuItem *duration=[menu addItemWithTitle:@"Grid WAV length" action:nil keyEquivalent:@""];
+      [menu addItem:NSMenuItem.separatorItem];
+      NSMenuItem *duration=[menu addItemWithTitle:@"Grid Export Length" action:nil keyEquivalent:@""];
       duration.submenu=[[NSMenu alloc]initWithTitle:duration.title];
       for(NSNumber *length in @[@8,@16,@32,@64,@128,@256,@512]){
         NSMenuItem *option=[duration.submenu addItemWithTitle:[length.stringValue stringByAppendingString:@" beats"] action:@selector(setLength:) keyEquivalent:@""];
         option.target=self;option.tag=length.intValue;option.state=(option.tag==previewBeats);
       }
-      for(NSString *title in @[@"Playback block",@"WAV block"]){
+      for(NSString *title in @[@"Playback Block Size",@"Export Block Size"]){
         NSMenuItem *parent=[menu addItemWithTitle:title action:nil keyEquivalent:@""];
         parent.submenu=[[NSMenu alloc]initWithTitle:title];
-        if([title isEqual:@"Playback block"]){
+        if([title isEqual:@"Playback Block Size"]){
           NSMenuItem *automatic=[parent.submenu addItemWithTitle:@"Automatic (by project)" action:@selector(setBlock:) keyEquivalent:@""];
           automatic.target=self;automatic.tag=0;automatic.state=!requestedBlock;
         }
         for(NSNumber *n in @[@1,@8,@16,@32,@64,@128,@256]){
           NSMenuItem *option=[parent.submenu addItemWithTitle:n.stringValue action:@selector(setBlock:) keyEquivalent:@""];
           option.target=self;option.tag=n.intValue;
-          option.representedObject=@([title isEqual:@"WAV block"]);
+          option.representedObject=@([title isEqual:@"Export Block Size"]);
           option.state=(n.intValue==([option.representedObject boolValue]?printBlock:requestedBlock));
         }
       }
     }else if([name isEqual:@"Examples"]){
       for(NSArray *group in catalog){
+        if([group[0] isEqual:@"Full pieces"])[menu addItem:NSMenuItem.separatorItem];
         NSMenuItem *parent=[menu addItemWithTitle:group[0] action:nil keyEquivalent:@""];
         parent.submenu=[[NSMenu alloc]initWithTitle:group[0]];
         for(NSArray *example in group[1]){
@@ -1752,7 +1845,14 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
           exampleItem.representedObject=example;
         }
       }
-    }else [menu addItemWithTitle:@"Quit" action:@selector(terminate:) keyEquivalent:@"q"];
+    }else{
+      [menu addItemWithTitle:@"About boustro Native" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+      [menu addItem:NSMenuItem.separatorItem];
+      [menu addItemWithTitle:@"Hide boustro Native" action:@selector(hide:) keyEquivalent:@"h"];
+      [menu addItemWithTitle:@"Show All" action:@selector(unhideAllApplications:) keyEquivalent:@""];
+      [menu addItem:NSMenuItem.separatorItem];
+      [menu addItemWithTitle:@"Quit boustro Native" action:@selector(terminate:) keyEquivalent:@"q"];
+    }
   }
   NSApp.mainMenu=main;
   NSView *host=window.contentView;
@@ -1824,8 +1924,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     [host addSubview:divider];
   }
   sendScene(bar,@{@"view":@"bar"},1);
-  [self load:[NSBundle.mainBundle URLForResource:@"first-steps" withExtension:@"json"]];
-  if(!checking)[self acceptContinuation];
+  if(pendingDocument)[self load:pendingDocument];
+  if(!project)[self load:[NSBundle.mainBundle URLForResource:@"first-steps" withExtension:@"json"]];
+  if(!checking&&!pendingDocument)[self acceptContinuation];
+  pendingDocument=nil;
   [window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];
   __weak App *owner=self;
   keyboard=[NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown handler:^NSEvent*(NSEvent *event){
@@ -3452,6 +3554,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   if(stageHeads){
     job->project=[job->project mutableCopy];job->project[@"playheads"]=[stageHeads copy];job->countIn=NO;
   }
+  job->documentURL=documentURL;job->portableRoot=portableRoot;
   job->stageClock=stageClock||stageHeads!=nil;
   job->sharedSlots=sharedSlots;job->tempo=tempo;job->cols=cols;job->rows=rows;job->savedWindows=savedWindows;
   job->recordings=recordings;job->warmUntil=warmUntil;job->outputConfig=outputConfig;job->countIn=stageHeads?NO:countIn;job->previewBeats=previewBeats;job->playBlock=playBlock;job->printBlock=printBlock;
@@ -4843,6 +4946,9 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
     }else if([compact hasPrefix:@"rest("]&&[compact hasSuffix:@")"]){
       mark=@"–";s=[@"rest " stringByAppendingString:[compact substringWithRange:NSMakeRange(5,compact.length-6)]];
     }
+    if([s hasPrefix:@"audioSlice("]){
+      s=@"Slice";mark=@"≋";hue=contract[@"parts"][y%12];detail=[NSString stringWithFormat:@"Part %d",y+1];
+    }
     if([s hasPrefix:@"flow("]){
       mark=[s containsString:@"left"]?@"←":[s containsString:@"down"]?@"↓":[s containsString:@"up"]?@"↑":@"→";
       if(tabs.selectedSegment==2)s=mark;
@@ -5380,7 +5486,7 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
   }
   if(livePlan){livePlan->stockReady=!outputConfig.silent;livePlan->warmUntil=warmUntil;livePlan->useSamples=recordings.count&&warmUntil>0;}
   std::vector<double> oscStarts;
-  NSData *result=renderSC(pending,tempo,voices,instruments,project[@"effects"],span,master?printBlock:playBlock,master,cancel,livePlan.get(),rolling?&stream:nullptr,livePlan&&outputConfig.sharedPort&&sharedSlots?sharedSlots:recording::Arena::count,livePlan&&outputConfig.sharedPort,nil,livePlan&&outputConfig.enabled?&oscStarts:nullptr);
+  NSData *result=renderSC(pending,tempo,voices,instruments,project[@"effects"],span,master?printBlock:playBlock,master,cancel,livePlan.get(),rolling?&stream:nullptr,livePlan&&outputConfig.sharedPort&&sharedSlots?sharedSlots:recording::Arena::count,livePlan&&outputConfig.sharedPort,nil,livePlan&&outputConfig.enabled?&oscStarts:nullptr,project[@"audioFiles"],portableRoot?:documentURL.URLByDeletingLastPathComponent);
   if(livePlan&&result){
     int beatsInBar=song?std::clamp([song[@"beatsPerBar"] intValue],1,32):4;
     if(countIn&&!stream.begin)for(int i=beatsInBar;i>0;--i){
@@ -5549,7 +5655,8 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
 -(void)runLiveTest{
   if([NSProcessInfo.processInfo.arguments containsObject:@"--test-meter"]){
     NSString *name=NSProcessInfo.processInfo.arguments.lastObject;
-    [self load:[NSBundle.mainBundle URLForResource:name withExtension:@"json"]];
+    NSString *testDoc=NSProcessInfo.processInfo.environment[@"BOUSTRO_TEST_DOCUMENT"];
+    [self load:testDoc?[NSURL fileURLWithPath:testDoc]:[NSBundle.mainBundle URLForResource:name withExtension:@"json"]];
     if(![window.title hasSuffix:[name stringByAppendingString:@".json"]])exit(69);
     NSString *testPort=NSProcessInfo.processInfo.environment[@"BOUSTRO_ISOLATED_TEST_PORT"];
     if(testPort){
@@ -6526,6 +6633,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         BOOL alternate=[NSProcessInfo.processInfo.arguments containsObject:@"--alternate-quantum"];
         if((parkStage==0&&session->seconds>.3)||(parkStage==2&&session->seconds>3.6)){
           int n=parkStage==0?1:0;
+          if([NSProcessInfo.processInfo.arguments containsObject:@"--launch-pressure"]){
+            if(self->stageScene.numberOfItems<7)exit(195);
+            n=parkStage==0?6:1;
+          }
           [self->stageScene selectItemAtIndex:n];[self->stageQuantum selectItemAtIndex:alternate?(parkStage==0?0:3):(parkStage==0?1:2)];
           [self performanceLaunch:nil];
           if(!self->queuedFrame||fmod(self->queuedBeat,alternate?(parkStage==0?1.:16.):(parkStage==0?4.:8.))!=0)exit(191);
@@ -6581,9 +6692,10 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
         }
       }
       auto active=std::atomic_load(&session->active);
-      const double windowLength=switchTest?([NSProcessInfo.processInfo.arguments containsObject:@"--long-bank"]?50.:26.):[name isEqual:@"first-steps"]?18.:active&&active->more?10.:std::min(stress?18.:10.,self->span*60./self->tempo);
+      BOOL fullScore=[NSProcessInfo.processInfo.arguments containsObject:@"--full-song"];
+      const double windowLength=fullScore?self->span*60./self->tempo:switchTest?([NSProcessInfo.processInfo.arguments containsObject:@"--long-bank"]?50.:26.):[name isEqual:@"first-steps"]?18.:active&&active->more?10.:std::min(stress?18.:10.,self->span*60./self->tempo);
       double elapsed=session->seconds-self->resumeFrame/48000.;
-      if(elapsed<windowLength-((rebuild||archiveTest)?self->resumeFrame/48000.:0)&&ticks<1100)return;
+      if(elapsed<windowLength-((rebuild||archiveTest)?self->resumeFrame/48000.:0)&&ticks<(fullScore?int(windowLength*50)+1100:1100))return;
       if([name isEqual:@"first-steps"]&&self->visibleStart<3*8*60*48000/104)exit(98);
       if(growth&&!parkStarts)exit(252);
       if(dynamicBank){
@@ -6685,6 +6797,45 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
       static int attempts=0;
       if(++attempts>400){fprintf(stderr,"No iPlug2 paint after 400 ticks\n");exit(44);}
       return;
+    }
+    if([argv containsObject:@"--test-menus"]){
+      // Standard Edit commands resolve through the key window's responder chain.
+      if(!window.isKeyWindow){
+        static int focusAttempts=0;
+        if(++focusAttempts>200)exit(199);
+        [window makeKeyAndOrderFront:nil];
+        return;
+      }
+      [self load:[NSBundle.mainBundle URLForResource:@"copper-return-crosscurrents" withExtension:@"json"]];
+      [window makeFirstResponder:input];
+      [self menuNeedsUpdate:sendMenu];
+      [self menuNeedsUpdate:fxMenu];
+      NSMutableArray<NSMenu *> *pending=[NSMutableArray arrayWithObject:NSApp.mainMenu];
+      NSInteger commands=0,examples=0;
+      while(pending.count){
+        NSMenu *menu=pending.lastObject;
+        [pending removeLastObject];
+        [menu update];
+        for(NSMenuItem *item in menu.itemArray){
+          if(item.separatorItem||item.hidden)continue;
+          if(item.submenu){[pending addObject:item.submenu];continue;}
+          if(item.action==@selector(chooseExample:)){
+            NSString *file=[item.representedObject[1] lastPathComponent];
+            if(![NSBundle.mainBundle URLForResource:file withExtension:nil]){
+              NSLog(@"Missing example %@",file);exit(196);
+            }
+            ++examples;
+          }
+          id target=item.target?:[NSApp targetForAction:item.action to:nil from:item];
+          if(!target||![target respondsToSelector:item.action]){
+            NSLog(@"Unresolved command %@ / %@",menu.title,item.title);exit(197);
+          }
+          ++commands;
+        }
+      }
+      if(!examples||!sendMenu.numberOfItems||!fxMenu.numberOfItems)exit(198);
+      NSLog(@"Verified %ld menu commands including %ld examples",(long)commands,(long)examples);
+      exit(0);
     }
     if([argv containsObject:@"--test-flow-preview"]){
       static int wait=0,paint=0;
@@ -7134,6 +7285,15 @@ static std::shared_ptr<score::Plan> auditionPlan(NSDictionary *binding,int block
          !edited[@"controls"][@"macro47"]||![edited[@"pitch"][@"mode"] isEqual:@"raw"]||
          ![edited[@"stop"][@"control"] isEqual:@"gate"])exit(214);
       NSLog(@"Instrument editor scroll, aliases, mode and release passed");exit(0);
+    }
+    if([argv containsObject:@"--check-clip"]||[argv containsObject:@"--check-score"]){
+      [self load:[NSURL fileURLWithPath:argv.lastObject]];
+      if(![window.title hasSuffix:[argv.lastObject lastPathComponent]]||([argv containsObject:@"--check-clip"]&&!project[@"audioFiles"]))exit(166);
+      try{
+        NSData *mix=[self renderMaster:YES];
+        if(!mix||![mix writeToFile:NSProcessInfo.processInfo.environment[@"BOUSTRO_TEST_WAV"] atomically:YES])exit(167);
+        NSLog(@"Score export %lu bytes",(unsigned long)mix.length);exit(0);
+      }catch(const std::exception &ex){NSLog(@"Score export failed %s",ex.what());exit(168);}
     }
     if([argv containsObject:@"--test-polytempo"]){
       [self selectX:0 y:0];col=1;

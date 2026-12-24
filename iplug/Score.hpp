@@ -2604,6 +2604,22 @@ struct Sequence {
         advanceRoute(phrase.span);
       }
       else if(s.rfind("harmony(",0)==0||s.rfind("scale(",0)==0||s.rfind("followHarmony(",0)==0)apply(s);
+      else if(s.rfind("audioSlice(",0)==0){
+        auto args=orderedArgs(s,{"from","step"});
+        if(args.empty()||args.front().first!="from")throw std::runtime_error("Expected audioSlice(from, step)");
+        double from=number(args.front().second),stride=args.size()>1?number(args[1].second):spacing;
+        if(from<0&&from> -1e-9)from=0;
+        if(!(from>=0&&stride>0&&std::isfinite(from)&&std::isfinite(stride)))throw std::runtime_error("Invalid audio slice");
+        double until=performed(stride);
+        if(entry!=entries.end())until=std::min(until,entry->first);
+        if(resume>=0)until=std::min(until,resume);
+        if(!cursor)until=std::min(until,end);
+        if(!silentOnly&&until>beat){
+          Event slice{beat,until-beat,0,until-beat,col,row,from,lane,-1,a,b};
+          slice.effect="audioSlice";result.push_back(slice);
+        }
+        beat=until;++stepIndex;
+      }
       else if(s.rfind("recordAudio(",0)==0||s.rfind("replayAudio(",0)==0||s.rfind("chop(",0)==0){
         SampleCommand sample(s,lengths,number,&world->recordings,origin+time,&arrays,
           [&](const std::string &key,const std::string &expr){

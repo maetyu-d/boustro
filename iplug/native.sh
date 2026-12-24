@@ -105,12 +105,19 @@ templates["Composition"].extend([
 for _, group in json.loads((resources / "catalog.json").read_text()):
     for _, path, _ in group:
         shutil.copyfile(Path("examples") / path, resources / Path(path).name)
+# The Python reference engine has no region clock support.
+native = json.loads(Path("iplug/demos/catalog.json").read_text())
+catalog = json.loads((resources / "catalog.json").read_text())
+for _, group in native:
+    for _, name, _ in group:
+        shutil.copyfile(Path("iplug/demos") / name, resources / name)
+(resources / "catalog.json").write_text(json.dumps(catalog + native))
 PYTHON
 cat > "$bundle/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleShortVersionString</key><string>0.3.0</string>
-<key>CFBundleVersion</key><string>300</string>
+<key>CFBundleShortVersionString</key><string>0.3.1</string>
+<key>CFBundleVersion</key><string>301</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string>
 <key>CFBundleIdentifier</key><string>music.boustro.native</string>
 <key>CFBundleExecutable</key><string>boustro</string>

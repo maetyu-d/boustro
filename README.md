@@ -4,7 +4,7 @@ boustro plays a grid of instructions. Arrows route playheads, notes and waits ad
 
 ## Native iPlug2 app for macOS
 
-[Download boustro Native v0.3.0](https://github.com/maetyu-d/boustro/releases/tag/v0.3.0) for Apple Silicon and macOS 12 or later. Unzip it and drag **boustro Native.app** to Applications. This native release is ad-hoc signed and has no Apple notarization. The C++ engine and Metal views run with a bundled SuperCollider server. See the [native guide](iplug/README.md) for keyboard shortcuts, projects and recovery limitations.
+[Download boustro Native v0.3.1](https://github.com/maetyu-d/boustro/releases/tag/v0.3.1) for Apple Silicon and macOS 12 or later. Unzip it and drag **boustro Native.app** to Applications. This native release is ad-hoc signed and has no Apple notarization. The C++ engine and Metal views run with a bundled SuperCollider server. See the [native guide](iplug/README.md) for keyboard shortcuts, projects and recovery limitations.
 
 ## Original standalone macOS app
 
