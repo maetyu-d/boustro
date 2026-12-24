@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.20)
+project(FrameServer LANGUAGES C CXX OBJCXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_SKIP_RPATH TRUE)
+set(CMAKE_OBJCXX_STANDARD 17)
+set(S ${SC_ROOT}/server/scsynth)
+set(H ${SC_ROOT}/common)
+set(X ${SC_ROOT}/external_libraries)
+set(SC_VERSION_MAJOR 3)
+set(SC_VERSION_MINOR 14)
+set(SC_VERSION_PATCH 1)
+set(GIT_COMMIT_HASH 426edf6)
+configure_file(${H}/SC_Version.hpp.in SC_Version.hpp @ONLY)
+set(files SC_BufGen SC_ComPort SC_Graph SC_GraphDef SC_Group SC_Lib_Cintf SC_Lib SC_MiscCmds SC_Node SC_Rate SC_Str4 SC_Unit SC_UnitDef Rendezvous scsynth_main)
+set(common SC_Filesystem_macos SC_fftlib SC_AllocPool SC_Errors SC_Reply SC_StringBuffer SC_StringParser Samp sc_popen SC_ServerBootDelayWarning)
+list(TRANSFORM files PREPEND "${S}/")
+list(TRANSFORM files APPEND ".cpp")
+list(TRANSFORM common PREPEND "${H}/")
+list(TRANSFORM common APPEND ".cpp")
+set_source_files_properties(${H}/SC_Filesystem_macos.cpp PROPERTIES LANGUAGE OBJCXX)
+add_executable(scsynth ${CMAKE_BINARY_DIR}/SC_SequencedCommand.cpp ${CMAKE_BINARY_DIR}/SC_World.cpp ${files} ${common} ${CMAKE_BINARY_DIR}/SC_CoreAudio.cpp
+  ${H}/SC_Apple.mm ${H}/SC_AppleEventLoop.mm ${X}/TLSF-2.4.6/src/tlsf.c)
+target_include_directories(scsynth PRIVATE ${CMAKE_BINARY_DIR} ${S} ${H} ${SC_ROOT}/include/common
+  ${SC_ROOT}/include/server ${SC_ROOT}/include/plugin_interface ${X}/boost ${X}/boost_sync/include
+  ${X}/libsndfile ${X}/nova-tt ${X}/TLSF-2.4.6/src ${X})
+target_compile_definitions(scsynth PRIVATE SC_MEMORY_ALIGNMENT=32 SC_FFT_VDSP SNDFILE_HAS_VORBIS)
+target_link_libraries(scsynth PRIVATE "${CMAKE_SOURCE_DIR}/../../dist/boustro Metal.app/Contents/Helpers/boustroAudio.app/Contents/Frameworks/libsndfile.dylib"
+  "-framework Accelerate" "-framework CoreServices" "-framework Foundation" "-framework AppKit" "-framework CoreAudio")

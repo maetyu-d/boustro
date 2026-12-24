@@ -1,0 +1,660 @@
+{
+  "release": "v0.1.7",
+  "menus": [
+    {
+      "File": [
+        "New Project",
+        "Open…",
+        "Open Project Folder…",
+        {
+          "Examples": [
+            {
+              "Start here": [
+                "01  First Steps · Notes and rests",
+                "02  Afterglow · Chords and holds",
+                "03  Drum Duet · Playheads and ratchets",
+                "04  Writing in Circles · A self-editing grid",
+                "05  Acid Circuit · Accents and slides"
+              ]
+            },
+            {
+              "Rhythm and patterns": [
+                "Late Train · Swing · 4 bars",
+                "Turning Five · Pattern cycles · 4 bars",
+                "Loaded Dice · Probability · 4 bars"
+              ]
+            },
+            {
+              "Harmony and interaction": [
+                "Side Street · Chord functions · 4 bars",
+                "Answer Line · Playhead responses · 4 bars",
+                "Copper Return · Phrase Answers"
+              ]
+            },
+            {
+              "Routing and flows": [
+                "Switchback · Four-direction routing",
+                "Timed Flows · Launch and return",
+                "Compass Rose · Four-way flows",
+                "Borrowed Seconds · Variable-speed flow",
+                "Crossroads · Paths and branches · 4 bars"
+              ]
+            },
+            {
+              "Sampling": [
+                "Three Speeds · Grid sampler",
+                "Loose Hinge · Decimal tape speeds",
+                "Splice · Slicing and reversal · 4 bars"
+              ]
+            },
+            {
+              "Modulation and effects": [
+                "Slow Glass · Filter modulation · 4 bars",
+                "First Reverb · Dry and wet",
+                "Vacancy Light · Hall comparison"
+              ]
+            },
+            {
+              "Arrangement and composition": [
+                "Acid Song · Arranging sections",
+                "Second Story · Section development · 4 bars",
+                "One Bell · Reusable functions · 4 bars",
+                "Glass Relay · Combined techniques",
+                "Copper Return · Capture and variation"
+              ]
+            },
+            null,
+            {
+              "Full pieces": [
+                "Bell Siphon",
+                "Black Tie Optional",
+                "Borrowed Light",
+                "Carbon Pawl",
+                "Cover Charge",
+                "False Landing",
+                "Rooms Left Lit",
+                "Shear Register",
+                "Slip Casting",
+                "Soundings Under Glass",
+                "The Kite String",
+                "The Sticking Point",
+                "Vacancy Light"
+              ]
+            }
+          ]
+        },
+        null,
+        "Save",
+        "Save As…",
+        "Save Evolved Snapshot…",
+        "Move Project…",
+        null,
+        "Export Stereo WAV…"
+      ]
+    },
+    {
+      "Edit": [
+        "Undo Grid Edit",
+        "Redo Grid Edit",
+        null,
+        "Cut Rectangle",
+        "Copy Rectangle",
+        "Paste Rectangle",
+        "Paste at Active Cell",
+        "Clear Rectangle",
+        null,
+        "Select Entire Grid",
+        "Mirror Columns",
+        "Mirror Rows",
+        "Transform Selection…"
+      ]
+    },
+    {
+      "Score": [
+        "Set Tempo…",
+        "Resize Grid…",
+        null,
+        {
+          "Playheads": [
+            "Add Playhead…",
+            "Edit Selected Playhead…",
+            "Assign to Sequence…",
+            "Duplicate Selected Playhead",
+            null,
+            "Remove Selected Playhead…"
+          ]
+        },
+        {
+          "Sequences": [
+            "Create Sequence from Selection…",
+            "Select Sequence…",
+            "Redefine Sequence from Selection…",
+            "Copy Sequence to Cell…"
+          ]
+        },
+        {
+          "Regions": [
+            "Name Selected Region…",
+            "Select Named Region…",
+            "Redefine Region from Selection…"
+          ]
+        }
+      ]
+    },
+    {
+      "Phrase": [
+        "Capture Phrase…",
+        "Inspect Captured Events…",
+        "Edit Captured Phrase…",
+        null,
+        "Undo Phrase Edit",
+        "Redo Phrase Edit",
+        "Restore Original Capture",
+        null,
+        "Audition Captured Phrase",
+        "Audition Mirrored Phrase",
+        null,
+        "Save Captured Phrase as Project…",
+        "Export Captured Phrase as WAV…"
+      ]
+    },
+    {
+      "Instruments": [
+        "Browse and Audition…",
+        "Import SynthDefs…",
+        null,
+        {
+          "Acid presets": [
+            "accent303",
+            "acidGate",
+            "acidPerc",
+            "clap309",
+            "cymbal808",
+            "fmBass",
+            "hat",
+            "hotrod309",
+            "kick309",
+            "kick808",
+            "slide303",
+            "snare309",
+            "sosTom"
+          ]
+        },
+        {
+          "GutterSynth presets": [
+            "gutterBody",
+            "gutterSynth"
+          ]
+        },
+        {
+          "Galdr presets": [
+            "Init",
+            "Ash Harpsichord",
+            "Aurora Veil",
+            "Blackened Bass",
+            "Blast Furnace",
+            "Bone Chimes",
+            "Buzzsaw Wall",
+            "Cavern Drone",
+            "Court Of Icicles",
+            "Doom Procession",
+            "Frostbitten Pad",
+            "Frost Static",
+            "Frost Whistle",
+            "Frozen Choir",
+            "Funeral Organ",
+            "Howling Sync",
+            "Iron Bell",
+            "Iron Throat",
+            "Necro Lead",
+            "Permafrost",
+            "Ritual Bells",
+            "Shrieking Gale",
+            "Spectral Mass",
+            "Tundra Bass",
+            "Whiteout",
+            "Winter Sigil",
+            "Wolves In The Walls"
+          ]
+        }
+      ]
+    },
+    {
+      "Effects": [
+        "Add Small Hall · NHHall…",
+        "Add Concert Hall · NHHall…",
+        "Add Tempo Delay…",
+        "Add Tuned Body…",
+        "Add Tape Damage…",
+        "Add Metal Shift…",
+        "Add Shared Room…",
+        "Add Parallel Drum Compressor…",
+        "Add Break Smash…",
+        "Add Pitch Spread…",
+        "Add Long Hall · JPverb…",
+        "Import Effect SynthDef…",
+        {
+          "Insert Send in Cell Editor": [
+            "No returns in this project"
+          ]
+        }
+      ]
+    },
+    {
+      "Playback": [
+        "External OSC Output…",
+        null,
+        "Play",
+        "Pause",
+        "Stop",
+        "All Sound Off",
+        null,
+        "One-bar count-in",
+        "Silent playback",
+        null,
+        "Restart on Current Grid",
+        "Restore Authored Grid",
+        null,
+        {
+          "Audio server": [
+            "Start private scsynth",
+            "Connect to localhost",
+            "Disconnect",
+            null
+          ]
+        },
+        {
+          "Processing block size": [
+            {
+              "Private playback": [
+                "Automatic (by project)",
+                null,
+                "1 sample",
+                "8 samples",
+                "16 samples",
+                "32 samples",
+                "64 samples",
+                "128 samples",
+                "256 samples"
+              ]
+            },
+            {
+              "WAV export": [
+                "1 sample",
+                "8 samples",
+                "16 samples",
+                "32 samples",
+                "64 samples",
+                "128 samples",
+                "256 samples"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "View": [
+        "Grid",
+        "Arrangement",
+        "Flows",
+        null,
+        "Reset Grid Layout"
+      ]
+    }
+  ],
+  "pitch": [
+    "#ff0000",
+    "#9000ff",
+    "#ffff00",
+    "#b7468b",
+    "#c3f2ff",
+    "#ab0034",
+    "#7f8bfd",
+    "#ff7f00",
+    "#bb75fc",
+    "#33cc33",
+    "#a9677c",
+    "#8ec9ff"
+  ],
+  "parts": [
+    "#ce235a",
+    "#007eae",
+    "#428222",
+    "#8545b3",
+    "#c05a09",
+    "#168778",
+    "#4771bd",
+    "#a83a83",
+    "#916635",
+    "#527466",
+    "#87586a",
+    "#50628e"
+  ],
+  "blocks": [
+    1,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "functions": [
+    "attract",
+    "branch",
+    "cancelReset",
+    "capture",
+    "cell",
+    "choose",
+    "chop",
+    "chord",
+    "density",
+    "emit",
+    "evolve",
+    "flow",
+    "follow",
+    "followHarmony",
+    "fx",
+    "gain",
+    "groove",
+    "harmony",
+    "last",
+    "markov",
+    "mask",
+    "mod",
+    "modulate",
+    "note",
+    "pattern",
+    "place",
+    "play",
+    "playWhenSilent",
+    "ramp",
+    "rampCounter",
+    "rand",
+    "recordAudio",
+    "region",
+    "replayAudio",
+    "resetCounter",
+    "rest",
+    "scale",
+    "section",
+    "send",
+    "set",
+    "silent",
+    "sine",
+    "smoothRandom",
+    "spectral",
+    "splitFlow",
+    "stop",
+    "transpose",
+    "triangle",
+    "turn",
+    "unmod",
+    "use",
+    "useGroove",
+    "vocode",
+    "wait",
+    "walk",
+    "when"
+  ],
+  "methods": [
+    "cell",
+    "duplicate",
+    "every",
+    "follow",
+    "get",
+    "instruction",
+    "interleaveX",
+    "interleaveY",
+    "mirror",
+    "next",
+    "offset",
+    "palindrome",
+    "randomise",
+    "region",
+    "reharmonise",
+    "repeat",
+    "replace",
+    "reverse",
+    "rotate",
+    "set",
+    "shuffle",
+    "sliceX",
+    "sliceY",
+    "stutter",
+    "sustain",
+    "transpose"
+  ],
+  "read_only": [
+    "beat",
+    "false",
+    "flowProgress",
+    "flowStep",
+    "here",
+    "sectionBeat",
+    "sectionLength",
+    "sectionProgress",
+    "t",
+    "true",
+    "world"
+  ],
+  "scores": {
+    "Start here": [
+      [
+        "01  First Steps · Notes and rests",
+        "first-steps.json",
+        "grid"
+      ],
+      [
+        "02  Afterglow · Chords and holds",
+        "overlap.json",
+        "grid"
+      ],
+      [
+        "03  Drum Duet · Playheads and ratchets",
+        "drum-duet.json",
+        "grid"
+      ],
+      [
+        "04  Writing in Circles · A self-editing grid",
+        "melody.json",
+        "grid"
+      ],
+      [
+        "05  Acid Circuit · Accents and slides",
+        "acid-techno.json",
+        "grid"
+      ]
+    ],
+    "Rhythm and patterns": [
+      [
+        "Late Train · Swing · 4 bars",
+        "showcases/study-02-late-train.json",
+        "arrangement"
+      ],
+      [
+        "Turning Five · Pattern cycles · 4 bars",
+        "showcases/study-03-turning-five.json",
+        "arrangement"
+      ],
+      [
+        "Loaded Dice · Probability · 4 bars",
+        "showcases/study-10-loaded-dice.json",
+        "grid"
+      ]
+    ],
+    "Harmony and interaction": [
+      [
+        "Side Street · Chord functions · 4 bars",
+        "showcases/study-05-side-street.json",
+        "grid"
+      ],
+      [
+        "Answer Line · Playhead responses · 4 bars",
+        "showcases/study-06-answer-line.json",
+        "arrangement"
+      ],
+      [
+        "Copper Return · Phrase Answers",
+        "copper-return-phrase-answers.json",
+        "arrangement"
+      ]
+    ],
+    "Routing and flows": [
+      [
+        "Switchback · Four-direction routing",
+        "switchback.json",
+        "grid"
+      ],
+      [
+        "Timed Flows · Launch and return",
+        "showcases/timed-flows.json",
+        "grid"
+      ],
+      [
+        "Compass Rose · Four-way flows",
+        "showcases/compass-rose.json",
+        "flows"
+      ],
+      [
+        "Borrowed Seconds · Variable-speed flow",
+        "showcases/borrowed-seconds.json",
+        "flows"
+      ],
+      [
+        "Crossroads · Paths and branches · 4 bars",
+        "showcases/study-07-crossroads.json",
+        "grid"
+      ]
+    ],
+    "Sampling": [
+      [
+        "Three Speeds · Grid sampler",
+        "showcases/three-speeds.json",
+        "grid"
+      ],
+      [
+        "Loose Hinge · Decimal tape speeds",
+        "showcases/loose-hinge.json",
+        "grid"
+      ],
+      [
+        "Splice · Slicing and reversal · 4 bars",
+        "showcases/study-01-splice.json",
+        "grid"
+      ]
+    ],
+    "Modulation and effects": [
+      [
+        "Slow Glass · Filter modulation · 4 bars",
+        "showcases/study-04-slow-glass.json",
+        "grid"
+      ],
+      [
+        "First Reverb · Dry and wet",
+        "showcases/first-reverb.json",
+        "grid"
+      ],
+      [
+        "Vacancy Light · Hall comparison",
+        "showcases/vacancy-light-halls.json",
+        "arrangement"
+      ]
+    ],
+    "Arrangement and composition": [
+      [
+        "Acid Song · Arranging sections",
+        "acid-song.json",
+        "arrangement"
+      ],
+      [
+        "Second Story · Section development · 4 bars",
+        "showcases/study-08-second-story.json",
+        "arrangement"
+      ],
+      [
+        "One Bell · Reusable functions · 4 bars",
+        "showcases/study-09-one-bell.json",
+        "grid"
+      ],
+      [
+        "Glass Relay · Combined techniques",
+        "showcases/glass-relay.json",
+        "arrangement"
+      ],
+      [
+        "Copper Return · Capture and variation",
+        "copper-return.json",
+        "arrangement"
+      ]
+    ],
+    "Full pieces": [
+      [
+        "Bell Siphon",
+        "showcases/bell-siphon.json",
+        "arrangement"
+      ],
+      [
+        "Black Tie Optional",
+        "showcases/black-tie-optional.json",
+        "arrangement"
+      ],
+      [
+        "Borrowed Light",
+        "showcases/borrowed-light.json",
+        "arrangement"
+      ],
+      [
+        "Carbon Pawl",
+        "showcases/carbon-pawl.json",
+        "arrangement"
+      ],
+      [
+        "Cover Charge",
+        "showcases/cover-charge.json",
+        "arrangement"
+      ],
+      [
+        "False Landing",
+        "showcases/false-landing.json",
+        "arrangement"
+      ],
+      [
+        "Rooms Left Lit",
+        "showcases/rooms-left-lit.json",
+        "arrangement"
+      ],
+      [
+        "Shear Register",
+        "shear-register.json",
+        "arrangement"
+      ],
+      [
+        "Slip Casting",
+        "showcases/slip-casting.json",
+        "arrangement"
+      ],
+      [
+        "Soundings Under Glass",
+        "showcases/soundings-under-glass.json",
+        "arrangement"
+      ],
+      [
+        "The Kite String",
+        "showcases/the-kite-string.json",
+        "arrangement"
+      ],
+      [
+        "The Sticking Point",
+        "showcases/the-sticking-point.json",
+        "arrangement"
+      ],
+      [
+        "Vacancy Light",
+        "showcases/vacancy-light.json",
+        "arrangement"
+      ]
+    ]
+  }
+}

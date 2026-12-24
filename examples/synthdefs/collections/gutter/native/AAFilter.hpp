@@ -15,6 +15,14 @@ class AAFilter
 {
 public:
     AAFilter() = default;
+#ifdef BOUSTRO_STATE
+    void history(float *&v,bool read){
+        for(auto &filter:filters)for(auto &x:filter.z){
+            if(read)x=*v;else *v=x;
+            ++v;
+        }
+    }
+#endif
 
     /** Calculate Q values for a Butterworth filter of a given order */
     static std::vector<float> calculateButterQs(int order) {

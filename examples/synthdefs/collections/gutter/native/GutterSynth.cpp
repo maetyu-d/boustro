@@ -8,6 +8,10 @@
 #include <cmath>
 
 static InterfaceTable *ft;
+#ifdef BOUSTRO_STATE
+#define BOUSTRO_GUTTER
+#include "PluginCheckpoint.hpp"
+#endif
 
 namespace GutterSynth {
 
@@ -190,6 +194,29 @@ GutterSynth::GutterSynth() {
 }
 
 void GutterSynth::next(int nSamples) {
+#ifdef BOUSTRO_STATE
+  checkpoint(this,nSamples,3,617,[&](float *v,bool read){
+    // All static coefficients and the ratio are determined by the SynthDef.
+    // The oversampler rewrites its scratch buffer before each downsample.
+    auto real=[&](double &value){
+      uint64_t bits=0;
+      if(!read)memcpy(&bits,&value,8);
+      for(int shift:{0,22,44}){
+        if(read)bits|=uint64_t(*v)<<shift;
+        else *v=float((bits>>shift)&0x3fffff);
+        ++v;
+      }
+      if(read)memcpy(&value,&bits,8);
+    };
+    real(s.duffX);real(s.duffY);real(s.t);
+    for(auto *bank:{&s.prevX1,&s.prevX2,&s.prevY1,&s.prevY2})
+      for(auto &row:*bank)for(auto &value:row)real(value);
+    oversample.history(v,read);
+    dcfilter1.history(v,read);
+    for(auto *value:{&m_gamma_past,&m_dt_past,&m_singlegain_past,&m_smoothing_past,&m_c_past,&m_omega_past})
+      moveValue(v,*value,read);
+  });
+#endif
 
   float *out1 = out((int)Outputs::OutL);
   /* float *out2 = out((int)Outputs::OutR); */
@@ -327,5 +354,8 @@ void GutterSynth::next(int nSamples) {
 PluginLoad(GutterSynthUGens) {
   // Plugin magic
   ft = inTable;
+#ifdef BOUSTRO_STATE
+  DefinePlugInCmd("boustroGutter1",stateCommand,nullptr);
+#endif
   registerUnit<GutterSynth::GutterSynth>(ft, "GutterSynth", false);
 }

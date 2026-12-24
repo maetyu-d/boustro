@@ -1,0 +1,242 @@
+[
+  [
+    "Start here",
+    [
+      [
+        "01  First Steps · Notes and rests",
+        "first-steps.json",
+        "grid"
+      ],
+      [
+        "02  Afterglow · Chords and holds",
+        "overlap.json",
+        "grid"
+      ],
+      [
+        "03  Drum Duet · Playheads and ratchets",
+        "drum-duet.json",
+        "grid"
+      ],
+      [
+        "04  Writing in Circles · A self-editing grid",
+        "melody.json",
+        "grid"
+      ],
+      [
+        "05  Acid Circuit · Accents and slides",
+        "acid-techno.json",
+        "grid"
+      ]
+    ]
+  ],
+  [
+    "Rhythm and patterns",
+    [
+      [
+        "Late Train · Swing · 4 bars",
+        "showcases/study-02-late-train.json",
+        "arrangement"
+      ],
+      [
+        "Turning Five · Pattern cycles · 4 bars",
+        "showcases/study-03-turning-five.json",
+        "arrangement"
+      ],
+      [
+        "Loaded Dice · Probability · 4 bars",
+        "showcases/study-10-loaded-dice.json",
+        "grid"
+      ]
+    ]
+  ],
+  [
+    "Harmony and interaction",
+    [
+      [
+        "Side Street · Chord functions · 4 bars",
+        "showcases/study-05-side-street.json",
+        "grid"
+      ],
+      [
+        "Answer Line · Playhead responses · 4 bars",
+        "showcases/study-06-answer-line.json",
+        "arrangement"
+      ],
+      [
+        "Copper Return · Phrase Answers",
+        "copper-return-phrase-answers.json",
+        "arrangement"
+      ]
+    ]
+  ],
+  [
+    "Routing and flows",
+    [
+      [
+        "Switchback · Four-direction routing",
+        "switchback.json",
+        "grid"
+      ],
+      [
+        "Timed Flows · Launch and return",
+        "showcases/timed-flows.json",
+        "grid"
+      ],
+      [
+        "Compass Rose · Four-way flows",
+        "showcases/compass-rose.json",
+        "flows"
+      ],
+      [
+        "Borrowed Seconds · Variable-speed flow",
+        "showcases/borrowed-seconds.json",
+        "flows"
+      ],
+      [
+        "Crossroads · Paths and branches · 4 bars",
+        "showcases/study-07-crossroads.json",
+        "grid"
+      ]
+    ]
+  ],
+  [
+    "Sampling",
+    [
+      [
+        "Three Speeds · Grid sampler",
+        "showcases/three-speeds.json",
+        "grid"
+      ],
+      [
+        "Loose Hinge · Decimal tape speeds",
+        "showcases/loose-hinge.json",
+        "grid"
+      ],
+      [
+        "Splice · Slicing and reversal · 4 bars",
+        "showcases/study-01-splice.json",
+        "grid"
+      ]
+    ]
+  ],
+  [
+    "Modulation and effects",
+    [
+      [
+        "Slow Glass · Filter modulation · 4 bars",
+        "showcases/study-04-slow-glass.json",
+        "grid"
+      ],
+      [
+        "First Reverb · Dry and wet",
+        "showcases/first-reverb.json",
+        "grid"
+      ],
+      [
+        "Vacancy Light · Hall comparison",
+        "showcases/vacancy-light-halls.json",
+        "arrangement"
+      ]
+    ]
+  ],
+  [
+    "Arrangement and composition",
+    [
+      [
+        "Acid Song · Arranging sections",
+        "acid-song.json",
+        "arrangement"
+      ],
+      [
+        "Second Story · Section development · 4 bars",
+        "showcases/study-08-second-story.json",
+        "arrangement"
+      ],
+      [
+        "One Bell · Reusable functions · 4 bars",
+        "showcases/study-09-one-bell.json",
+        "grid"
+      ],
+      [
+        "Glass Relay · Combined techniques",
+        "showcases/glass-relay.json",
+        "arrangement"
+      ],
+      [
+        "Copper Return · Capture and variation",
+        "copper-return.json",
+        "arrangement"
+      ]
+    ]
+  ],
+  [
+    "Full pieces",
+    [
+      [
+        "Bell Siphon",
+        "showcases/bell-siphon.json",
+        "arrangement"
+      ],
+      [
+        "Black Tie Optional",
+        "showcases/black-tie-optional.json",
+        "arrangement"
+      ],
+      [
+        "Borrowed Light",
+        "showcases/borrowed-light.json",
+        "arrangement"
+      ],
+      [
+        "Carbon Pawl",
+        "showcases/carbon-pawl.json",
+        "arrangement"
+      ],
+      [
+        "Cover Charge",
+        "showcases/cover-charge.json",
+        "arrangement"
+      ],
+      [
+        "False Landing",
+        "showcases/false-landing.json",
+        "arrangement"
+      ],
+      [
+        "Rooms Left Lit",
+        "showcases/rooms-left-lit.json",
+        "arrangement"
+      ],
+      [
+        "Shear Register",
+        "shear-register.json",
+        "arrangement"
+      ],
+      [
+        "Slip Casting",
+        "showcases/slip-casting.json",
+        "arrangement"
+      ],
+      [
+        "Soundings Under Glass",
+        "showcases/soundings-under-glass.json",
+        "arrangement"
+      ],
+      [
+        "The Kite String",
+        "showcases/the-kite-string.json",
+        "arrangement"
+      ],
+      [
+        "The Sticking Point",
+        "showcases/the-sticking-point.json",
+        "arrangement"
+      ],
+      [
+        "Vacancy Light",
+        "showcases/vacancy-light.json",
+        "arrangement"
+      ]
+    ]
+  ]
+]
