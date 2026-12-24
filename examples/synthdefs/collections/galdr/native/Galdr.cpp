@@ -9,13 +9,7 @@ static InterfaceTable *ft;
 using galdr::BlepOsc;
 using galdr::Wave;
 
-#ifdef BOUSTRO_STATE
-#include "PluginCheckpoint.hpp"
-#endif
 struct GaldrOsc : Unit {
-#ifdef BOUSTRO_STATE
-    StateClock clock;
-#endif
     BlepOsc phases[2][7], mod;
 };
 
@@ -55,12 +49,6 @@ struct Stack {
 };
 
 static void GaldrOsc_next(GaldrOsc *unit, int frames) {
-#ifdef BOUSTRO_STATE
-    checkpoint(unit, frames, 1, 15, [&](float *v, bool read){
-        for(auto &bank:unit->phases)for(auto &osc:bank)moveValue(v,osc.phase,read);
-        moveValue(v,unit->mod.phase,read);
-    });
-#endif
     const auto &table = galdr::Wavetable::global();
     Stack a(unit, 0), b(unit, 8);
     float depth = std::clamp(IN0(16), 0.f, 1.f);
@@ -82,9 +70,6 @@ static void GaldrOsc_next(GaldrOsc *unit, int frames) {
     }
 }
 static void GaldrOsc_Ctor(GaldrOsc *unit) {
-#ifdef BOUSTRO_STATE
-    unit->clock={};
-#endif
     new (&unit->mod) BlepOsc{};
     for (auto &bank : unit->phases)
         for (auto &osc : bank)
@@ -100,31 +85,9 @@ struct Grain {
 };
 struct GaldrSnow : Unit {
     Grain grain[48];
-#ifdef BOUSTRO_STATE
-    StateClock clock;
-    RGen random;
-#endif
 };
 static void GaldrSnow_next(GaldrSnow *unit, int frames) {
-#ifdef BOUSTRO_STATE
-    auto &rng=enabled?unit->random:*unit->mParent->mRGen;
-    checkpoint(unit,frames,2,486,[&](float *v,bool read){
-        for(auto &g:unit->grain){
-            float left=float(g.left);moveValue(v,left,read);
-            if(read)g.left=int(left);
-            for(float *f:{&g.phase,&g.inc,&g.b1,&g.b2,&g.gain,&g.z1,&g.z2,&g.panL,&g.panR})
-                moveValue(v,*f,read);
-        }
-        // Store each 32-bit word as two exactly representable 16-bit integers.
-        for(auto *word:{&rng.s1,&rng.s2,&rng.s3}){
-            float hi=*word>>16,lo=*word&65535;
-            moveValue(v,hi,read);moveValue(v,lo,read);
-            if(read)*word=(uint32_t(hi)<<16)|uint32_t(lo);
-        }
-    });
-#else
     auto &rng = *unit->mParent->mRGen;
-#endif
     float sr = SAMPLERATE, prob = std::clamp(IN0(0), 0.f, 200.f) / sr;
     float size = std::clamp(IN0(1), .01f, .5f), pitch = std::clamp(IN0(2), 100.f, 8000.f);
     float spread = std::clamp(IN0(3), 0.f, 1.f), level = std::clamp(IN0(4), 0.f, 1.f);
@@ -166,10 +129,6 @@ static void GaldrSnow_next(GaldrSnow *unit, int frames) {
     }
 }
 static void GaldrSnow_Ctor(GaldrSnow *unit) {
-#ifdef BOUSTRO_STATE
-    unit->clock={};
-    if(enabled)unit->random.init(unit->mParent->mRGen->trand());
-#endif
     for (auto &grain : unit->grain)
         grain = {};
     SETCALC(GaldrSnow_next);
@@ -177,9 +136,6 @@ static void GaldrSnow_Ctor(GaldrSnow *unit) {
 }
 PluginLoad(Galdr) {
     ft = inTable;
-#ifdef BOUSTRO_STATE
-    DefinePlugInCmd("boustroState1",stateCommand,nullptr);
-#endif
     (void)galdr::Wavetable::global(); // Build all mip levels before the realtime thread starts.
     DefineSimpleUnit(GaldrOsc);
     DefineSimpleUnit(GaldrSnow);

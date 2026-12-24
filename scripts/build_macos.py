@@ -46,9 +46,8 @@ def copy_examples(destination):
         shutil.copy2(synths / name, target / name)
 
 
-def build(work, python, supercollider, *, metal=False):
-    name = "boustro Metal" if metal else "boustro"
-    app = work / (name + ".app")
+def build(work, python, supercollider):
+    app = work / "boustro.app"
     contents = app / "Contents"
     resources = contents / "Resources"
     frameworks = contents / "Frameworks"
@@ -76,31 +75,14 @@ def build(work, python, supercollider, *, metal=False):
         shutil.copytree(lib / directory, destination / directory)
     for library in ("libpython3.12.dylib", "libtcl9.0.dylib", "libtcl9tk9.0.dylib"):
         shutil.copy2(lib / library, frameworks / library)
-    if metal:
-        src = ROOT / "iplug"
-        kit = ROOT / "build/iplug2"
-        package = resources / "boustro"
-        shutil.copytree(ROOT / "boustro", package,
-                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*.qml", "native.py"))
-        shutil.copy2(src / "bridge.py", package / "graphics/native.py")
-        shutil.copy2(src / "verify.py", package / "graphics/verify.py")
-        shutil.copy2(src / "reference/contract.json", package / "graphics")
-        shutil.copy2(ROOT / "build/boustro-ip/Studio.dylib", frameworks)
-    else:
-        shutil.copytree(ROOT / "boustro", resources / "boustro", ignore=IGNORE)
-        from qt_runtime import install
-        install(resources, ROOT / "build/quick-wheels")
+    shutil.copytree(ROOT / "boustro", resources / "boustro", ignore=IGNORE)
+    from qt_runtime import install
+    install(resources, ROOT / "build/quick-wheels")
     copy_examples(resources / "examples")
     shutil.copy2(ROOT / "README.md", resources)
     shutil.copy2(ROOT / "LANGUAGE.md", resources)
     shutil.copytree(MAC / "notices", resources / "Notices")
     shutil.copy2(stdlib / "LICENSE.txt", resources / "Notices/Python.txt")
-
-    if metal:
-        for filename in ("LICENSE.txt", "Dependencies/IGraphics/NanoVG/LICENSE.txt",
-                         "Dependencies/IGraphics/NanoSVG/LICENSE.txt", "Dependencies/IGraphics/MetalNanoVG/LICENSE"):
-            path = kit / filename
-            shutil.copy2(path, resources / "Notices" / (path.parent.name + ".txt"))
 
     sc = supercollider / "Contents"
     helper = contents / "Helpers/boustroAudio.app"
@@ -153,9 +135,9 @@ def build(work, python, supercollider, *, metal=False):
     shutil.copy2(MAC / "boustro.icns", resources)
     info = dict(
         CFBundleExecutable="boustro",
-        CFBundleName=name,
-        CFBundleDisplayName=name,
-        CFBundleIdentifier="music.boustro.metal" if metal else "music.boustro.editor",
+        CFBundleName="boustro",
+        CFBundleDisplayName="boustro",
+        CFBundleIdentifier="music.boustro.editor",
         CFBundlePackageType="APPL",
         CFBundleIconFile="boustro.icns",
         CFBundleShortVersionString="0.1.7",
@@ -185,15 +167,12 @@ def main():
     parser.add_argument(
         "--supercollider", type=Path, default=Path("/Applications/SuperCollider.app")
     )
-    parser.add_argument("--metal", action="store_true", help="Build the iPlug2 editor beside the Qt release")
     args = parser.parse_args()
-    if args.metal:
-        run("bash", ROOT / "iplug/compile.sh")
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dist) as stage:
         work = Path(stage)
-        app = build(work, args.python_prefix.resolve(), args.supercollider.resolve(), metal=args.metal)
+        app = build(work, args.python_prefix.resolve(), args.supercollider.resolve())
         target = dist / app.name
         # Preserve the previous build until the replacement has passed verification.
         backup = work / "previous.app"

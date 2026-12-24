@@ -113,11 +113,6 @@ class FlowMonitor(ttk.Frame):
         self.heading.configure(text=f"Flow map   ·   {e.w} × {e.h}   ·   {len(calls)} grid launch{'es' if len(calls) != 1 else ''}")
 
     def draw(self):
-        graphics = getattr(self.editor, "graphics", None)
-        if graphics and hasattr(graphics, "draw_flows"):
-            if graphics.active == "flows":
-                graphics.draw_flows()
-            return
         ui, c = self.editor, self.canvas
         e, beat = ui.e, ui.t.audible
         width, height = c.winfo_width(), c.winfo_height()

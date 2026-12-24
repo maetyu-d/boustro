@@ -17,9 +17,6 @@ public:
     virtual ~BaseOversampling() {}
 
     /** Resets the oversampler for processing at some base sample rate */
-#ifdef BOUSTRO_STATE
-    virtual void history(float *&v,bool read)=0;
-#endif
     virtual void reset(float /*baseSampleRate*/) = 0;
 
     /** Upsample a single input sample and update the oversampled buffer */
@@ -77,11 +74,6 @@ public:
         return osBuffer;
     }
 
-#ifdef BOUSTRO_STATE
-    void history(float *&v,bool read) override{
-        aaFilter.history(v,read);aiFilter.history(v,read);
-    }
-#endif
     float osBuffer[ratio];
 
 private:

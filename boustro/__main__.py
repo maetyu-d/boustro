@@ -9,9 +9,6 @@ from .server import playback_block, LIVE_BLOCK_SIZES, AUTO_LIVE_BLOCK, Transport
 
 
 def main():
-    if sys.argv[1:] == ["--iplug-check"] and (Path(__file__).parent / "graphics/verify.py").exists():
-        from .graphics.verify import verify
-        return verify()
     if sys.argv[1:2] == ["--audio-host"]:
         from .audio_host import supervise
 

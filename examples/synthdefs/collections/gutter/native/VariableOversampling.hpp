@@ -26,9 +26,6 @@ template<int filtN = 4>
 class VariableOversampling {
 public:
     VariableOversampling() = default;
-#ifdef BOUSTRO_STATE
-    void history(float *&v,bool read){oss[osIdx]->history(v,read);}
-#endif
 
     /** Prepare the oversampler to process audio at a given sample rate */
     void reset(float sampleRate) {

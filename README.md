@@ -2,11 +2,9 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-## Native iPlug2 app for macOS
+[Download original boustro v0.1.7](https://github.com/maetyu-d/boustro/releases/tag/v0.1.7) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
-[Download boustro Native v0.3.1](https://github.com/maetyu-d/boustro/releases/tag/v0.3.1) for Apple Silicon and macOS 12 or later. Unzip it and drag **boustro Native.app** to Applications. This native release is ad-hoc signed and has no Apple notarization. The C++ engine and Metal views run with a bundled SuperCollider server. See the [native guide](iplug/README.md) for keyboard shortcuts, projects and recovery limitations.
-
-## Original standalone macOS app
+## Standalone macOS app
 
 Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, Qt Quick with the Metal renderer, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of five introductory loops. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
 

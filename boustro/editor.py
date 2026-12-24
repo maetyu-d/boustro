@@ -261,25 +261,21 @@ class Editor:
 
         bar = ttk.Frame(root, padding=(8, 5))
         bar.pack(fill="x")
-        self.transport_host = bar
-        if (Path(__file__).resolve().parents[2] / "Frameworks/Studio.dylib").exists():
-            bar.configure(height=38)
-        else:
-            for label, fn in [
-                ("Play", self.play),
-                ("Pause", self.pause),
-                ("Stop", self.stop),
-                ("All Sound Off", self.all_sound_off),
-            ]:
-                if label == "All Sound Off":
-                    ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=9)
-                ttk.Button(
-                    bar,
-                    text=label,
-                    width=len(label) if label != "All Sound Off" else 10,
-                    command=lambda f=fn: self.guard(f),
-                ).pack(side="left")
-            ttk.Label(bar, textvariable=self.beat, font=("Helvetica Neue", -13, "bold"), anchor="e", width=1).pack(side="right", padx=8, fill="x", expand=True)
+        for label, fn in [
+            ("Play", self.play),
+            ("Pause", self.pause),
+            ("Stop", self.stop),
+            ("All Sound Off", self.all_sound_off),
+        ]:
+            if label == "All Sound Off":
+                ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=9)
+            ttk.Button(
+                bar,
+                text=label,
+                width=len(label) if label != "All Sound Off" else 10,
+                command=lambda f=fn: self.guard(f),
+            ).pack(side="left")
+        ttk.Label(bar, textvariable=self.beat, font=("Helvetica Neue", -13, "bold"), anchor="e", width=1).pack(side="right", padx=8, fill="x", expand=True)
         ttk.Separator(root).pack(fill="x")
         # Reserve the status line before the expanding notebook claims the window.
         ttk.Label(root, padding=(9, 3), textvariable=self.message, anchor="w").pack(side="bottom", fill="x")

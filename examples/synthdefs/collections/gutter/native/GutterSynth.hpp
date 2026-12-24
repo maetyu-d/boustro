@@ -65,9 +65,6 @@ public:
     void UpdateFilters();
 
     GutterState s;
-#ifdef BOUSTRO_STATE
-    struct {int remaining=0,sequence=0;} clock;
-#endif
 
     // Destructor
     // ~GutterSynth();
