@@ -1,5 +1,7 @@
 # boustro — Implementation specification
 
+This is the technical reference. To learn the language, start with [the guide](GUIDE.md).
+
 Version 0.1 | Codex implementation brief | 10 December 2026
 
 ## 0. Instructions to Codex

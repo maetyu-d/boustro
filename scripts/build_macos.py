@@ -78,6 +78,7 @@ def build(work, python, supercollider):
     install(resources)
     copy_examples(resources / "examples")
     shutil.copy2(ROOT / "README.md", resources)
+    shutil.copy2(ROOT / "GUIDE.md", resources)
     shutil.copy2(ROOT / "LANGUAGE.md", resources)
     shutil.copytree(MAC / "notices", resources / "Notices")
     shutil.copy2(stdlib / "LICENSE.txt", resources / "Notices/Python.txt")
