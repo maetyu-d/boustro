@@ -892,5 +892,6 @@ If a name you did set is "not called" anything yet, check which part set it. Eac
 ### Where to go next
 
 - **File → Examples → Start here** has five small scores to take apart. The other groups cover one topic each.
+- **Routing and flows → Trapdoor** builds a whole piece from names, detours, `jump` and `if`, with no arrangement.
 - **Use template…** in the cell editor writes many of these instructions for you to edit.
 - [LANGUAGE.md](LANGUAGE.md) is the full technical reference, with every option and limit.

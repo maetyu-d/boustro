@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.15](https://github.com/maetyu-d/boustro/releases/tag/v0.1.15) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.16](https://github.com/maetyu-d/boustro/releases/tag/v0.1.16) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -90,6 +90,14 @@ In **Inside rail**, listen just before the barline at beat 128. The final three-
 
 In Arrangement, the first two lists in `striker`’s `warp` cell give the eight step lengths for its outward and return passes. Each unit is a sixteenth note at the transport tempo. The last value in the mallet’s entry sets its output gain. In **Chalk mark**, it lowers the riff by 6 dB. For the organ and 303, the first two values are total pass durations in beats. The next value sets the starting level, ending level and four gain multipliers, one per four-bar phrase. In Grid, the `skin`, `wire` and `spring` rows contain the snare, hi-hat and mallet ratchets. The last value in `spring`’s `coil` entry selects the same pickup pattern as the snare. [Editable score](examples/showcases/false-landing.json)
 
+## Trapdoor
+
+Open **File → Examples → Routing and flows → Trapdoor** for a piece of 2:22 at 122 BPM that has no arrangement. Its form is written in the Grid. Six playheads start on their own set-up rows, then drop through named rows when a question comes true. At beat 96, `if(t == 384 || t == 768, { jump(lift) })` sends the choir from `verse` to `lift`. The bass drops from `roots` to `climb` and the melody from `call` to `soar` on the same beat. The drums leave at beat 128 and return at 160. The second chorus lasts twice as long.
+
+Smaller choices use chance. Every fourth bar the drums flip a coin between two fills, `roll` and `tumble`. The melody answers itself with `rise` or `settle`. These are flows without a length, so each returns when its row runs out. Keep a new fill to four beats, or the drums will miss their next exit. The hats and the plucked part jump to `flutter` and `glint`, which jump back.
+
+Turn on **Follow** for the melody and watch it move. To change the form, edit the numbers in the `if` cells: `t` counts quarter-beats, so 384 is beat 96. Change the melody, bass, choir and pluck together, or let one part arrive late. [Editable score](examples/showcases/trapdoor.json)
+
 ## Vinegar Engine
 
 Open **File → Examples → Full pieces → Vinegar Engine** for an acid track with chopped breakbeats at 152 BPM. The kick, snare and hats play a two-bar break in **Cut the plate**. The `spool` part records the second pass as `\plate`, and nearly every break after that is cut from the recording. The slices are reordered, reversed, slowed down and repeated as rolls. No outside samples are used.
@@ -114,7 +122,7 @@ Choose demo **05 Acid Circuit** for a 126 BPM 303 quartet. Each row has its own 
 
 For a three-stroke Gutter figure, try `note(48, hits:3, step:1/2, hardness:[0.3,0.6,0.9], amp:[0.10,0.06,0.08])` on a `gutterBody` playhead. To swell a Galdr chord, place `ramp(\amp, from:0, to:0.12, beats:2)` immediately before `note([48,55,63], hold:3, step:4)`. The synth renders the fade between sequencer events.
 
-All 40 examples use the standard Acid, GutterSynth and Galdr instruments. **Full pieces** includes **Slip Casting**, **The Kite String** and **Rooms Left Lit** with new parts voiced for these banks. A portable project carries its own compiled voices. Additional definitions can be opened with **Instruments → Import SynthDefs…**.
+All 42 examples use the standard Acid, GutterSynth and Galdr instruments. **Full pieces** includes **Slip Casting**, **The Kite String** and **Rooms Left Lit** with new parts voiced for these banks. A portable project carries its own compiled voices. Additional definitions can be opened with **Instruments → Import SynthDefs…**.
 
 ## GutterSynth
 

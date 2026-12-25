@@ -32,6 +32,7 @@ GROUPS = (
         Example("Copper Return · Phrase Answers", "copper-return-phrase-answers.json"),
     )),
     ("Routing and flows", (
+        Example("Trapdoor · Names, jumps and choices", "showcases/trapdoor.json", "grid"),
         Example("Switchback · Four-direction routing", "switchback.json", "grid"),
         Example("Timed Flows · Launch and return", "showcases/timed-flows.json", "grid"),
         Example("Compass Rose · Four-way flows", "showcases/compass-rose.json", "flows"),
