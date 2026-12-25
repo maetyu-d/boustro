@@ -57,8 +57,16 @@ class PhraseEditor(unittest.TestCase):
         self.assertTrue(needs_step([(0, parse("rest()"))]) and not needs_step([(0, parse("rest(1)"))]))
 
     def test_convert_shares_common_values(self):
-        _, changes = self.convert("note(1,step:1/4,amp:0.1)", "note(2,step:1/4,amp:0.1)", "note(3,step:1/2,amp:0.3)")
-        self.assertEqual(changes[1][2], "def riff = phrase([0, 1], [0.25, 2], [0.5, 3, amp: 0.3], beats: 1, amp: 0.1)")
+        _, changes = self.convert("note(1,step:1/4,amp:0.1)", "note(2,step:1/4,amp:0.1)", "note(3,step:1/2,amp:0.3)", "rest(9/4)")
+        self.assertEqual(changes[1][2], "def riff = phrase([0, 1], [0.25, 2], [0.5, 3, amp: 0.3], beats: 3.25, amp: 0.1)")
+
+    def test_convert_writes_even_rows_as_steps(self):
+        cells = ["note(1,step:1/2,amp:0.2,hold:0.1)", "rest(1/2)", "note(4,step:1/2,amp:0.1,hold:0.1)", "rest(1/2)"] * 2
+        _, changes = self.convert(*cells)
+        self.assertEqual(changes[1][2], "def riff = steps([1, 4, 1, 4], step: 1, amp: [0.2, 0.1], hold: 0.1)")
+
+        _, changes = self.convert("note(1,step:1/2)", "note(4,step:1/2)", "rest(1)", "note(5,step:1/2)", "rest(3/2)")
+        self.assertEqual(changes[1][2], "def riff = phrase([0, 1], [0.5, 4], [2, 5], beats: 4)")
 
     def test_convert_refuses_other_cells(self):
         for text in ("note(t)", "note(rand(3))", "stop()", ">", "x = 1", "play(riff)", "emit(1)", "transpose(2,{note(1)})", "rest(t)"):

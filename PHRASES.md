@@ -1,6 +1,6 @@
 # Written phrases: design
 
-Status: all four steps are done. `without`, `with` and named variations were added afterwards. The language is described in LANGUAGE.md under **Written phrases**.
+Status: all four steps are done. `without`, `with`, named variations and `steps` were added afterwards. The language is described in LANGUAGE.md under **Written phrases**.
 
 ## Goal
 
@@ -143,6 +143,18 @@ What writing it showed:
 - **Figures that change pitch suit a function that builds a phrase**, such as `def parisBass(root) {play(phrase([0,root],[1,root,accent:0.14],beats:2))}`. The bass becomes a row of `parisBass(38)` cells.
 - **Loops with a dropped or doubled note are repetitive.** The two wheel parts needed ten definitions that are nearly alike. This led to `without` and `with`, which reduce them to two.
 
+### Step patterns
+
+`steps([38, _, 45, _], step:1/2, amp:[0.1, 0.06])` is a shorter way to write a phrase whose notes share a step. It was added because every note has the same step length in 1,378 of the 2,000 fixed rows in the full pieces, and loudness in most rows takes only a few values.
+
+| Check on all 2,000 rows | Result |
+| --- | --- |
+| Same notes, times and values after conversion | 2,000 |
+| Shorter as `steps` than as `phrase` | 1,297 |
+| Text in those 1,297 rows | 781,069 characters as `phrase`, 445,185 as `steps` (43% less) |
+
+Lists follow the notes, not the steps, so a rest never uses up a value.
+
 ## Building it
 
 1. **Core:** `phrase(…)`, `def name =`, voice rule, token limit, snapshots. Done when converted copies of all 15 pieces match the originals event for event.
@@ -152,7 +164,6 @@ What writing it showed:
 
 ## Left out for now
 
-- **A compact form for steady rhythms**, such as a list of pitches with one step length. Add it if hand-written phrases prove repetitive.
 - **Tempo curves on `play`.** Put the phrase in a cell and use `flow(…, curve:)`.
 - **Effects and gain inside phrases.** These belong to mix presets.
 - **Phrases that contain phrases.** Use `interleaveX` or `repeat`.

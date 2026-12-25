@@ -102,7 +102,7 @@ def notation(n):
             detail = field.args[0] if field.op == "symbol" else detail
         return method.title(), detail, (), None, False
     if n.op == "phrase":
-        events, options = n.args
+        events, options = n.args[:2]
         length = short(dict(options)["beats"])
         return "Phrase", f"{len(events)} note{'s' * (len(events) != 1)} · {length} beat{'s' * (length != '1')}", (), None, False
     if n.op == "definition" and n.args[1] is None:

@@ -6,10 +6,30 @@ from boustro.core import Engine, ControlChange, RampStart
 from boustro.files import EXAMPLES, load
 from boustro.instruments import binding_timing, controls
 from boustro.render import Score, frame_timetag
+from boustro.sampling import AudioReplay
 from boustro.server import BLOCK_SIZES, DEFAULT_BLOCK_SIZE, Transport, bundle, decode, live_resources, synth_resources
 
 
 class SampleTiming(unittest.TestCase):
+    def test_vinegar_engine_breaks_fill_every_section(self):
+        engine = load(EXAMPLES / "showcases/vinegar-engine.json")
+        cuts = []
+        while engine.next_due() is not None and engine.next_due() <= engine.song.end:
+            events = engine.advance(audio=True)
+            self.assertFalse([h.error for h in engine.heads.values() if h.error])
+            cuts.extend(e for e in events if isinstance(e, AudioReplay) and e.head == 3)
+        starts = list(engine.song.starts)
+        self.assertTrue(all(start % 16 == 0 for start in starts))
+        for name, start, end in zip(engine.song.names, starts, [*starts[1:], engine.song.end]):
+            if name in ("Cut the plate", "Soft hands"):
+                continue
+            now = start
+            for cut in (c for c in cuts if start <= c.start < end):
+                self.assertEqual(cut.start, now, name)
+                now = cut.start + cut.beats
+            # The outro stops cutting twelve beats before the end.
+            self.assertEqual(now, end - 12 if name == "Rinse" else end, name)
+
     def test_nrt_stamp_selects_exact_block_and_sample(self):
         for rate in (44100, 48000, 96000):
             for size in BLOCK_SIZES:

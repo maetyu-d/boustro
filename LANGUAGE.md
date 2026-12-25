@@ -856,6 +856,16 @@ Each event gives its beat within the phrase, its pitch, then any named note para
 
 A definition with an equals sign names a constant phrase for the whole project, even before a playhead visits it. A phrase built inside another cell can use expressions, read once when the cell runs. A variable with the same name takes priority on its own playhead.
 
+When the notes fall on equal steps, write the phrase with steps instead of numbering each beat.
+
+~~~supercollider
+def pulse = steps([38,_,38,_,45,_,[38,41],_],step:1/2,amp:[0.1,0.06],hold:1/8)
+play(pulse,beats:16)
+def roll = steps([60,60,67],step:1/4,hits:[_,3,_])
+~~~
+
+An underscore is a rest and an array of pitches is a chord. Step gives the length of every step, so eight steps of 1/2 make a four-beat phrase. Any other parameter takes one value for the whole phrase, or a list that gives each note the next value and starts again when it runs out. Rests do not use up a value. An underscore in the list leaves that note on its default. A list cannot be longer than the number of notes. With hits, strokes are spread over the step, and a list inside the list gives one value per stroke, as in amp:[[0.1,0.05],0.08]. The result is an ordinary phrase, so everything below applies to it. A score that already defines its own steps function keeps using that function.
+
 The part that plays a phrase supplies its instrument, defaults and scale. An event's own value comes first, then the phrase's shared value, then the part's set value, then the instrument's default. A phrase with one lane uses the part's own voice, so a persistent instrument can slide into it from a note. Several lanes, for example from interleaveY, use separate voices, as captured phrases do. Hits spread over the event's step, and strokes at or past the phrase end are dropped.
 
 Playing a phrase counts as one timed step for flowStep and masks. With beats, play loops the phrase and cuts it off to fill exactly that length. All its notes are read when it starts, so edits are heard the next time it plays. The transpose method returns a new phrase shifted in semitones. Raw and variant instruments keep their written values. Both work on captured phrases too.
@@ -868,7 +878,7 @@ In an arrangement entry, use play(riff,beats:sectionLength). It starts on the se
 
 A phrase holds up to 1,024 events, and a score up to 1,024 named phrases.
 
-In the editor, a phrase cell shows its name, note count and length. A named variation shows its name and how it is made. The commands in the Phrase menu that inspect, audition, save and export accept a selected phrase cell. Convert Row to Phrase writes a row of constant note, rest and wait cells as one definition.
+In the editor, a phrase cell shows its name, note count and length. A named variation shows its name and how it is made. The commands in the Phrase menu that inspect, audition, save and export accept a selected phrase cell. Convert Row to Phrase writes a row of constant note, rest and wait cells as one definition, using steps when that is shorter.
 
 ### 11. Structured randomness
 

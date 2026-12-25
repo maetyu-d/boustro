@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.8](https://github.com/maetyu-d/boustro/releases/tag/v0.1.8) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.9](https://github.com/maetyu-d/boustro/releases/tag/v0.1.9) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 ## Standalone macOS app
 
@@ -87,6 +87,14 @@ In **Inside rail**, the snare and struck Gutter feed **Break Smash** hardest. Th
 In **Inside rail**, listen just before the barline at beat 128. The final three-stroke Gutter pickup excites **Tuned Body** on the riff's current root. Its return rings across the downbeat. The send and tuning cells are on the **spring** row.
 
 In Arrangement, the first two lists in `striker`’s `warp` cell give the eight step lengths for its outward and return passes. Each unit is a sixteenth note at the transport tempo. The last value in the mallet’s entry sets its output gain. In **Chalk mark**, it lowers the riff by 6 dB. For the organ and 303, the first two values are total pass durations in beats. The next value sets the starting level, ending level and four gain multipliers, one per four-bar phrase. In Grid, the `skin`, `wire` and `spring` rows contain the snare, hi-hat and mallet ratchets. The last value in `spring`’s `coil` entry selects the same pickup pattern as the snare. [Editable score](examples/showcases/false-landing.json)
+
+## Vinegar Engine
+
+Open **File → Examples → Full pieces → Vinegar Engine** for an acid track with chopped breakbeats at 152 BPM. The kick, snare and hats play a two-bar break in **Cut the plate**. The `spool` part records the second pass as `\plate`, and nearly every break after that is cut from the recording. The slices are reordered, reversed, slowed down and repeated as rolls. No outside samples are used.
+
+Two sliding 303s run over the breaks. `vinegar` carries the line and `solvent` answers with a higher squeal. The instrument cells in Arrangement hold the filter ramps, so change `to:2600` in the last **Vinegar engine** section to hear how far it opens. **Soft hands** leaves the breaks out for a slow tune, and **Wrong speed** plays them at about half speed.
+
+The 303 lines and drum patterns are written with `steps(…)` in the first rows below the parts. The rows under them hold the cuts. Try changing the slice order in one `chop` cell. Play the piece from the start, because the later breaks need the recording made in the opening.
 
 ## Acid techno instruments
 

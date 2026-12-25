@@ -56,7 +56,7 @@ class Parser:
             end = m.end()
             if not m[0].isspace():
                 self.ts.append(m[0])
-        phrase = any(pair == ("phrase", "(") for pair in zip(self.ts, self.ts[1:]))
+        phrase = any(pair in (("phrase", "("), ("steps", "(")) for pair in zip(self.ts, self.ts[1:]))
         require(end == len(s) and len(self.ts) <= (MAX_PHRASE_TOKENS if phrase else MAX_CELL_TOKENS),
                 "invalid or oversized cell")
         self.ts += ["", ""]
@@ -145,6 +145,33 @@ class Parser:
         require("beats" in dict(options), "phrase needs a length, such as beats:4")
         return node("phrase", tuple(events), tuple(options))
 
+    def steps(self):
+        """Read pitches, a step length and parameters after steps(."""
+        usage = "write steps as steps([pitch, _, pitch], step: 1/2)"
+
+        def items(name):
+            values = []
+            while not self.eat("]"):
+                if values:
+                    self.need(",")
+                value = self.expr()
+                values.append(None if value == node("id", "_") else value)
+            require(values, f"{name} needs at least one value")
+            return tuple(values)
+
+        require(self.eat("["), usage)
+        pitches = items("steps")
+        options = {}
+        while not self.eat(")"):
+            self.need(",")
+            key = self.take()
+            require(ident.fullmatch(key) and self.eat(":"), usage)
+            require(key not in options, "duplicate " + key)
+            require(key not in ("at", "degree"), f"{key} does not belong in steps")
+            require(key != "beats", "steps sets its own length. Use play(name, beats: 8) to fill a time")
+            options[key] = items(key) if self.eat("[") else self.expr()
+        return stepped(pitches, tuple(options.items()))
+
     def cell(self):
         if self.peek()=="def" and ident.fullmatch(self.peek(1)) and self.peek(2)=="=":
             self.take()
@@ -154,7 +181,7 @@ class Parser:
                     "reserved name " + name)
             body = self.expr()
             require(body.op in ("phrase", "vary", "method", "id"),
-                    "def name = expects phrase(...) or a variation of a named phrase, such as riff.without(1)")
+                    "def name = expects phrase(...), steps(...) or a variation of a named phrase, such as riff.without(1)")
             return node("definition", name, None, body)
         if self.peek()=="def" and ident.fullmatch(self.peek(1)):
             self.take()
@@ -233,6 +260,9 @@ class Parser:
                 if n == node("id", "phrase"):
                     n = self.phrase()
                     continue
+                if n == node("id", "steps") and "steps" not in self.custom:
+                    n = self.steps()
+                    continue
                 require(n.op == "id" and (n.args[0] in functions or n.args[0] in self.custom), "unknown function")
                 if n.args[0] in self.custom:
                     n = node("invoke",n.args[0],self.args(")"))
@@ -256,6 +286,37 @@ class Parser:
                 n = node("binary", op, n, self.expr(rank[op]))
             else:
                 return n
+
+
+def stepped(pitches, options):
+    """A phrase written as equal steps. None is a rest, and a tuple holds one value per note.
+
+    The phrase keeps the written form as a third part, so it is printed as it was typed.
+    """
+    fields = dict(options)
+    require("step" in fields and isinstance(fields["step"], Node), "steps needs one step length, such as step: 1/2")
+    require("column" not in fields or isinstance(fields["column"], Node), "column takes one value")
+    require(len(pitches) <= MAX_PHRASE_EVENTS, f"steps holds at most {MAX_PHRASE_EVENTS} steps")
+    step = fields["step"]
+    fixed = None
+    if step.op == "number":
+        fixed = F(step.args[0])
+    elif step.op == "binary" and step.args[0] == "/" and all(v.op == "number" for v in step.args[1:]) and step.args[2].args[0]:
+        fixed = F(step.args[1].args[0]) / F(step.args[2].args[0])
+
+    def time(count):
+        return node("binary", "*", node("number", F(count)), step) if fixed is None else node("number", fixed * count)
+
+    notes = [(i, pitch) for i, pitch in enumerate(pitches) if pitch is not None]
+    lists = {k: v for k, v in options if not isinstance(v, Node)}
+    for key, values in lists.items():
+        require(len(values) <= len(notes), f"{key} has {len(values)} values for {len(notes)} note{'s' * (len(notes) != 1)}")
+    events = tuple(
+        (("at", time(i)), ("degree", pitch),
+         *((k, v) for k, values in lists.items() if (v := values[n % len(values)]) is not None))
+        for n, (i, pitch) in enumerate(notes))
+    shared = tuple((k, v) for k, v in options if isinstance(v, Node))
+    return node("phrase", events, (("beats", time(len(pitches))), *shared), (tuple(pitches), tuple(options)))
 
 
 def declarations(texts):
@@ -517,6 +578,13 @@ def source(n):
         return f"{source(a[0])}.{a[1]}(" + ", ".join(map(write, decimals(a[2]))) + ")"
     if op == "phrase":
         a = decimals(a)
+        if len(a) > 2:
+            def items(values):
+                return "[" + ", ".join("_" if v is None else source(v) for v in values) + "]"
+
+            pitches, options = a[2]
+            return "steps(" + ", ".join([items(pitches), *(
+                k + ": " + (source(v) if isinstance(v, Node) else items(v)) for k, v in options)]) + ")"
         events = list(map(event_source, a[0]))
         return "phrase(" + ", ".join(events + [k + ": " + source(v) for k, v in a[1]]) + ")"
     if op == "definition" and a[1] is None:

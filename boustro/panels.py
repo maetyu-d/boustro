@@ -25,7 +25,7 @@ class CodeBox(tk.Text):
             return
         for match in token.finditer(text):
             word = match[0]
-            if word in functions or word in methods:
+            if word in functions or word in methods or word == "steps":
                 tag = "command"
             elif word in read_only_names or word.startswith(('"', "\\")):
                 tag = "literal"

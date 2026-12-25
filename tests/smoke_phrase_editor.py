@@ -37,7 +37,7 @@ def main():
         assert [source(ui.e.grid[x, 0]) for x in range(3)] == before and "Name" in str(invoke("Convert Row to Phrase…").call_args)
         invoke("Convert Row to Phrase…", {"Name": "riff"})
         assert source(ui.e.grid[0, 0]) == "play(riff)", ui.message.get()
-        assert source(ui.e.grid[1, 0]).startswith("def riff = phrase(") and source(ui.e.grid.get((2, 0), EMPTY)) == ""
+        assert source(ui.e.grid[1, 0]).startswith("def riff = steps(") and source(ui.e.grid.get((2, 0), EMPTY)) == ""
         ui.reverse(False)
         assert [source(ui.e.grid[x, 0]) for x in range(3)] == before
         ui.reverse(True)

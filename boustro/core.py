@@ -2078,11 +2078,16 @@ class Engine:
         def ev(value):
             return self.value(value, h)
 
-        events, options = n.args
+        events, options, *steps = n.args
         shared = dict(options)
         beats = positive(num(ev(shared.pop("beats"))))
         span = positive(num(ev(shared.pop("column")))) if "column" in shared else self.tick
         width = beats / span
+        if steps and "column" not in dict(options) and width.denominator != 1:
+            # An odd count of triplets can end between ticks. Use the largest column that fits both.
+            span = F(math.gcd(beats.numerator * span.denominator, span.numerator * beats.denominator),
+                     beats.denominator * span.denominator)
+            width = beats / span
         require(width.denominator == 1, f"a {beats}-beat phrase needs a column that divides it, not {span}")
         width = int(width)
         require(width <= 65536, "too many phrase columns")

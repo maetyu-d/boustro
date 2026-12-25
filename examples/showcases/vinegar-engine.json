@@ -1,0 +1,1612 @@
+{
+ "version": 1,
+ "tempo": 152,
+ "seed": 303,
+ "defaultStep": 1,
+ "bindings": [
+  {
+   "id": "accent303",
+   "synthDef": "boustroAccent303",
+   "file": "../synthdefs/acid/boustroAccent303.scsyndef",
+   "policy": "persistent",
+   "pitch": {
+    "mode": "midi",
+    "control": "freq"
+   },
+   "defaults": {
+    "amp": 0.1,
+    "hit": 1,
+    "accent": 0,
+    "slide": 0,
+    "open": 1,
+    "cutoff": 420,
+    "decay": 0.16
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "hit": {
+     "min": 0,
+     "max": 1,
+     "control": "t_hit"
+    },
+    "accent": {
+     "min": 0,
+     "max": 1,
+     "control": "t_accent"
+    },
+    "slide": {
+     "min": 0,
+     "max": 1
+    },
+    "cutoff": {
+     "min": 40,
+     "max": 10000
+    },
+    "sweep": {
+     "min": 0,
+     "max": 10000
+    },
+    "rq": {
+     "min": 0.08,
+     "max": 1
+    },
+    "decay": {
+     "min": 0.01,
+     "max": 1
+    },
+    "shape": {
+     "min": 0,
+     "max": 1
+    },
+    "open": {
+     "min": 0,
+     "max": 1
+    }
+   },
+   "stop": {
+    "control": "gate",
+    "value": 0
+   }
+  },
+  {
+   "id": "slide303",
+   "synthDef": "boustroSlide303",
+   "file": "../synthdefs/acid/boustroSlide303.scsyndef",
+   "policy": "persistent",
+   "pitch": {
+    "mode": "midi",
+    "control": "freq"
+   },
+   "defaults": {
+    "amp": 0.1,
+    "hit": 1,
+    "accent": 0,
+    "slide": 0.04
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "hit": {
+     "min": 0,
+     "max": 1,
+     "control": "t_hit"
+    },
+    "accent": {
+     "min": 0,
+     "max": 1
+    },
+    "slide": {
+     "min": 0,
+     "max": 1
+    },
+    "cutoff": {
+     "min": 40,
+     "max": 10000
+    },
+    "sweep": {
+     "min": 0,
+     "max": 10000
+    },
+    "rq": {
+     "min": 0.08,
+     "max": 1
+    },
+    "decay": {
+     "min": 0.01,
+     "max": 1
+    },
+    "shape": {
+     "min": 0,
+     "max": 1
+    }
+   },
+   "stop": {
+    "control": "gate",
+    "value": 0
+   }
+  },
+  {
+   "id": "kick309",
+   "synthDef": "kick_oto309",
+   "file": "../synthdefs/acid/kick_oto309.scsyndef",
+   "policy": "oneShot",
+   "pitch": {
+    "mode": "raw",
+    "control": "filterHarmonic"
+   },
+   "defaults": {
+    "amp": 0.3
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "preamp": {
+     "min": 0.1,
+     "max": 3
+    },
+    "rel": {
+     "min": 0.03,
+     "max": 1
+    }
+   }
+  },
+  {
+   "id": "snare309",
+   "synthDef": "snareOto309",
+   "file": "../synthdefs/acid/snareOto309.scsyndef",
+   "policy": "oneShot",
+   "pitch": {
+    "mode": "midi",
+    "control": "freq"
+   },
+   "defaults": {
+    "amp": 0.15
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "noiseAmp": {
+     "min": 0,
+     "max": 2
+    },
+    "rel": {
+     "min": 0.02,
+     "max": 1
+    }
+   }
+  },
+  {
+   "id": "hat",
+   "synthDef": "hihatElectro",
+   "file": "../synthdefs/acid/hihatElectro.scsyndef",
+   "policy": "oneShot",
+   "pitch": {
+    "mode": "raw",
+    "control": "filterFreq"
+   },
+   "defaults": {
+    "amp": 0.16
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "rel": {
+     "min": 0.01,
+     "max": 1
+    },
+    "rq": {
+     "min": 0.1,
+     "max": 1
+    }
+   }
+  },
+  {
+   "id": "hotrod309",
+   "synthDef": "boustroHotrod309",
+   "file": "../synthdefs/acid/boustroHotrod309.scsyndef",
+   "policy": "gated",
+   "pitch": {
+    "mode": "midi",
+    "control": "freq"
+   },
+   "defaults": {
+    "amp": 0.09
+   },
+   "controls": {
+    "amp": {
+     "min": 0,
+     "max": 1
+    },
+    "cutoff": {
+     "min": 40,
+     "max": 10000
+    },
+    "wander": {
+     "min": 0,
+     "max": 2000
+    },
+    "drive": {
+     "min": 1,
+     "max": 8
+    },
+    "resonance": {
+     "min": 0,
+     "max": 3.9
+    },
+    "pan": {
+     "min": -1,
+     "max": 1
+    },
+    "attack": {
+     "min": 0.001,
+     "max": 8
+    },
+    "release": {
+     "min": 0.005,
+     "max": 12
+    }
+   },
+   "gate": {
+    "control": "gate",
+    "start": 1,
+    "release": 0
+   }
+  },
+  {
+   "id": "galdrFrozenChoir",
+   "synthDef": "galdrFrozenChoir",
+   "file": "../synthdefs/collections/galdr/galdrFrozenChoir.scsyndef",
+   "pitch": {
+    "mode": "midi",
+    "control": "freq"
+   },
+   "policy": "gated",
+   "defaults": {
+    "amp": 0.1,
+    "pan": 0
+   },
+   "controls": {
+    "amp": {},
+    "pan": {},
+    "bpm": {},
+    "attack": {},
+    "decay": {},
+    "sustain": {},
+    "release": {},
+    "fAttack": {},
+    "fDecay": {},
+    "fSustain": {},
+    "fRelease": {},
+    "env3A": {},
+    "env3D": {},
+    "env3S": {},
+    "env3R": {},
+    "lfo1Sync": {},
+    "lfo1Rate": {},
+    "lfo1Shape": {},
+    "lfo2Sync": {},
+    "lfo2Rate": {},
+    "lfo2Shape": {},
+    "velocity": {},
+    "pressure": {},
+    "wheel": {},
+    "modSrc1": {},
+    "modAmt1": {},
+    "modDst1": {},
+    "modSrc2": {},
+    "modAmt2": {},
+    "modDst2": {},
+    "modSrc3": {},
+    "modAmt3": {},
+    "modDst3": {},
+    "modSrc4": {},
+    "modAmt4": {},
+    "modDst4": {},
+    "modSrc5": {},
+    "modAmt5": {},
+    "modDst5": {},
+    "modSrc6": {},
+    "modAmt6": {},
+    "modDst6": {},
+    "modSrc7": {},
+    "modAmt7": {},
+    "modDst7": {},
+    "modSrc8": {},
+    "modAmt8": {},
+    "modDst8": {},
+    "glide": {},
+    "driftAmt": {},
+    "bend": {},
+    "lfo1Depth": {},
+    "osc1Oct": {},
+    "osc1Wave": {},
+    "osc1Uni": {},
+    "osc1Det": {},
+    "osc1Spread": {},
+    "osc1PW": {},
+    "osc1Morph": {},
+    "osc1Lvl": {},
+    "osc2Semi": {},
+    "osc2Oct": {},
+    "osc2Wave": {},
+    "osc2Uni": {},
+    "osc2Det": {},
+    "osc2Spread": {},
+    "osc2PW": {},
+    "osc2Morph": {},
+    "osc2Lvl": {},
+    "fmAmt": {},
+    "oscSync": {},
+    "subOct": {},
+    "subWave": {},
+    "subLvl": {},
+    "noiseType": {},
+    "noiseLvl": {},
+    "resonance": {},
+    "keytrack": {},
+    "fEnvAmt": {},
+    "lfo2Depth": {},
+    "cutoff": {},
+    "filterType": {},
+    "vowel": {},
+    "distType": {},
+    "distDrive": {},
+    "distTone": {},
+    "distMix": {},
+    "crushBits": {},
+    "crushRate": {},
+    "rmFreq": {},
+    "tremSync": {},
+    "tremRate": {},
+    "tremShape": {},
+    "delayMix": {},
+    "revMix": {},
+    "delaySync": {},
+    "delayTime": {},
+    "revSize": {},
+    "revPre": {},
+    "revWidth": {},
+    "revShimmer": {},
+    "filterDrive": {},
+    "bzDensity": {},
+    "bzSize": {},
+    "bzPitch": {},
+    "bzSpread": {},
+    "bzLvl": {},
+    "crushMix": {},
+    "rmMix": {},
+    "chorusRate": {},
+    "chorusDepth": {},
+    "chorusMix": {},
+    "tremDepth": {},
+    "delayFb": {},
+    "delayMax": {
+     "rate": "initial"
+    },
+    "revDamp": {},
+    "gain": {}
+   },
+   "gate": {
+    "control": "gate",
+    "start": 1,
+    "release": 0
+   },
+   "tempoControl": "bpm"
+  }
+ ],
+ "sequences": [
+  {
+   "id": "thud",
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "crack",
+   "x": 0,
+   "y": 1,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "tin",
+   "x": 0,
+   "y": 2,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "cuts",
+   "x": 0,
+   "y": 3,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "spool",
+   "x": 0,
+   "y": 4,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "vinegar",
+   "x": 0,
+   "y": 5,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "solvent",
+   "x": 0,
+   "y": 6,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "undertow",
+   "x": 0,
+   "y": 7,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "breath",
+   "x": 0,
+   "y": 8,
+   "width": 1,
+   "height": 1
+  },
+  {
+   "id": "tune",
+   "x": 0,
+   "y": 9,
+   "width": 1,
+   "height": 1
+  }
+ ],
+ "playheads": [
+  {
+   "id": 0,
+   "x": 0,
+   "y": 0,
+   "direction": "right",
+   "sequence": "thud",
+   "instrument": "kick309"
+  },
+  {
+   "id": 1,
+   "x": 0,
+   "y": 1,
+   "direction": "right",
+   "sequence": "crack",
+   "instrument": "snare309"
+  },
+  {
+   "id": 2,
+   "x": 0,
+   "y": 2,
+   "direction": "right",
+   "sequence": "tin",
+   "instrument": "hat"
+  },
+  {
+   "id": 3,
+   "x": 0,
+   "y": 3,
+   "direction": "right",
+   "sequence": "cuts",
+   "instrument": "hat"
+  },
+  {
+   "id": 4,
+   "x": 0,
+   "y": 4,
+   "direction": "right",
+   "sequence": "spool",
+   "instrument": "hat"
+  },
+  {
+   "id": 5,
+   "x": 0,
+   "y": 5,
+   "direction": "right",
+   "sequence": "vinegar",
+   "instrument": "accent303"
+  },
+  {
+   "id": 6,
+   "x": 0,
+   "y": 6,
+   "direction": "right",
+   "sequence": "solvent",
+   "instrument": "slide303"
+  },
+  {
+   "id": 7,
+   "x": 0,
+   "y": 7,
+   "direction": "right",
+   "sequence": "undertow",
+   "instrument": "hotrod309"
+  },
+  {
+   "id": 8,
+   "x": 0,
+   "y": 8,
+   "direction": "right",
+   "sequence": "breath",
+   "instrument": "galdrFrozenChoir"
+  },
+  {
+   "id": 9,
+   "x": 0,
+   "y": 9,
+   "direction": "right",
+   "sequence": "tune",
+   "instrument": "hotrod309"
+  }
+ ],
+ "cells": [
+  {
+   "x": 0,
+   "y": 0,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 4,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 5,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 6,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 7,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 8,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 9,
+   "source": "stop()"
+  },
+  {
+   "x": 0,
+   "y": 10,
+   "source": "def kicks = steps([1,_,1.5,_,_,_,_,_,_,_,1,1.5,_,_,_,_,1,_,_,1.5,_,_,_,_,_,1,_,1.5,_,_,_,_],step:1/4,amp:[0.34,0.2,0.3,0.24])"
+  },
+  {
+   "x": 1,
+   "y": 10,
+   "source": "def snares = steps([_,_,_,_,49,_,_,52,_,52,_,_,49,_,_,52,_,_,_,_,49,_,_,52,_,_,_,_,_,_,49,52],step:1/4,amp:[0.26,0.055,0.07,0.26,0.06,0.26,0.07,0.28,0.1],rel:[0.16,0.05,0.05,0.18,0.05])"
+  },
+  {
+   "x": 2,
+   "y": 10,
+   "source": "def tins = steps([7800,_,9400,_,7800,_,9400,8600],step:1/4,amp:[0.09,0.05,0.08,0.055,0.035],rel:[0.05,0.035,0.05,0.09,0.03])"
+  },
+  {
+   "x": 3,
+   "y": 10,
+   "source": "def march = steps([1,_,_,_,1,_,_,_],step:1/2,amp:[0.27,0.23])"
+  },
+  {
+   "x": 0,
+   "y": 11,
+   "source": "def ask = steps([33,33,45,_,33,48,45,_,33,31,33,43,_,45,51,48],step:1/4,column:1/4,hit:[1,1,0,1,1,0,1,1,1,0,1,1,0],slide:[0,0,0.09,0,0,0.12,0,0,0,0.08,0,0,0.14],accent:[0.3,0,0.8,0,1,0,0,0.5,0,0.7,0,1,0.3])"
+  },
+  {
+   "x": 1,
+   "y": 11,
+   "source": "def reply = steps([33,_,57,45,33,33,36,_,31,43,31,_,40,52,50,45],step:1/4,column:1/4,hit:[1,1,0,1,1,0,1,0,1,1,0,1,0],slide:[0,0,0.16,0,0,0.07,0,0.1,0,0,0.12,0,0.09],accent:[0.4,1,0,0,0.6,0,0,0.8,0,0.3,1,0,0.6])"
+  },
+  {
+   "x": 2,
+   "y": 11,
+   "source": "def acid = [ask,reply].interleaveX(strip:16)"
+  },
+  {
+   "x": 3,
+   "y": 11,
+   "source": "def bent = [ask.with([5/4,49,accent:1]),reply.with([1/2,58],[13/4,53])].interleaveX(strip:16)"
+  },
+  {
+   "x": 4,
+   "y": 11,
+   "source": "def squeal = steps([_,_,_,_,69,_,67,64,_,_,_,72,71,_,64,_,_,_,69,_,76,_,72,71,_,_,_,_,67,69,_,_],step:1/4,hit:[1,1,0,1,0,1,1,1,1,0,1,0],slide:[0,0,0.1,0,0.07,0],accent:[0.4,0.9,0])"
+  },
+  {
+   "x": 0,
+   "y": 12,
+   "source": "def sighs = phrase([0,[53,60,64,69]],[8,[55,59,62,69]],[16,[57,60,64,71]],[24,[52,59,62,67]],beats:32,hold:15/2)"
+  },
+  {
+   "x": 1,
+   "y": 12,
+   "source": "def tune = phrase([0,76,hold:5/2],[3,72],[4,74,hold:5/4],[11/2,76],[13/2,79,hold:3/2],[8,74,hold:3],[11,71],[12,69,hold:3],[16,72],[35/2,76],[19,71,hold:4],[24,67],[26,71],[27,74],[28,71,hold:7/2],beats:32,hold:3/4)"
+  },
+  {
+   "x": 2,
+   "y": 12,
+   "source": "def floor = phrase([0,29],[5/2,29],[6,29],[8,31],[21/2,31],[14,31],[16,33],[37/2,33],[22,33],[24,28],[53/2,28],[30,28],beats:32,hold:5/4)"
+  },
+  {
+   "x": 3,
+   "y": 12,
+   "source": "def pedal = phrase([0,33],[5/2,33],[19/4,33],[6,36],[7,31],beats:8,hold:3/4)"
+  },
+  {
+   "x": 0,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 1,
+   "y": 13,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 2,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 3,
+   "y": 13,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 4,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 5,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 6,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 7,
+   "y": 13,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,10,11,12,13],1/4)"
+  },
+  {
+   "x": 8,
+   "y": 13,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:4,step:1/2)"
+  },
+  {
+   "x": 9,
+   "y": 13,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 10,
+   "y": 13,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 0,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 1,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 2,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 3,
+   "y": 14,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,0,1,2,3,30,31,30,30,30,30],1/4)"
+  },
+  {
+   "x": 4,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 5,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 6,
+   "y": 14,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 7,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,10,11,12,13],1/4)"
+  },
+  {
+   "x": 8,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:4,step:1/2)"
+  },
+  {
+   "x": 9,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 10,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 11,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 12,
+   "y": 14,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 13,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 14,
+   "y": 14,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,0,1,2,3,30,31,30,30,30,30],1/4)"
+  },
+  {
+   "x": 15,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5],1/3)"
+  },
+  {
+   "x": 16,
+   "y": 14,
+   "source": "chop(\\plate,32,[12,13,10,11,30,31,4,5],1/4)"
+  },
+  {
+   "x": 17,
+   "y": 14,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 18,
+   "y": 14,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 19,
+   "y": 14,
+   "source": "chop(\\plate,32,[16,17,18,19],1/4)"
+  },
+  {
+   "x": 20,
+   "y": 14,
+   "source": "chop(\\plate,32,[20,21,30,31],1/4,reverse:true)"
+  },
+  {
+   "x": 21,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1)"
+  },
+  {
+   "x": 22,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:0,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 23,
+   "y": 14,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 0,
+   "y": 15,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 1,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 2,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 3,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5],1/4)"
+  },
+  {
+   "x": 4,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:3,step:1/2)"
+  },
+  {
+   "x": 5,
+   "y": 15,
+   "source": "chop(\\plate,32,[10,11,12,13],1/4)"
+  },
+  {
+   "x": 6,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:60,slices:64,hits:12,step:1)"
+  },
+  {
+   "x": 7,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 8,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 9,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5],1/3)"
+  },
+  {
+   "x": 10,
+   "y": 15,
+   "source": "chop(\\plate,32,[12,13,10,11,30,31,4,5],1/4)"
+  },
+  {
+   "x": 11,
+   "y": 15,
+   "source": "chop(\\plate,32,[16,17,18,19],1/4)"
+  },
+  {
+   "x": 12,
+   "y": 15,
+   "source": "chop(\\plate,32,[20,21,30,31],1/4,reverse:true)"
+  },
+  {
+   "x": 13,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1)"
+  },
+  {
+   "x": 14,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:0,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 15,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 16,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 17,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 18,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5],1/4)"
+  },
+  {
+   "x": 19,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:3,step:1/2)"
+  },
+  {
+   "x": 20,
+   "y": 15,
+   "source": "chop(\\plate,32,[10,11,12,13],1/4)"
+  },
+  {
+   "x": 21,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:60,slices:64,hits:12,step:1)"
+  },
+  {
+   "x": 22,
+   "y": 15,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,0,1,2,3,30,31,30,30,30,30],1/4)"
+  },
+  {
+   "x": 23,
+   "y": 15,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 24,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5],1/3)"
+  },
+  {
+   "x": 25,
+   "y": 15,
+   "source": "chop(\\plate,32,[12,13,10,11,30,31,4,5],1/4)"
+  },
+  {
+   "x": 26,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 27,
+   "y": 15,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,10,11,12,13],1/4)"
+  },
+  {
+   "x": 28,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:4,step:1/2)"
+  },
+  {
+   "x": 29,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 30,
+   "y": 15,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 0,
+   "y": 16,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7],1/2)"
+  },
+  {
+   "x": 1,
+   "y": 16,
+   "source": "chop(\\plate,32,[2,3,20,21,10,11],3/8)"
+  },
+  {
+   "x": 2,
+   "y": 16,
+   "source": "chop(\\plate,32,[12,13,30,31],7/16)"
+  },
+  {
+   "x": 3,
+   "y": 16,
+   "source": "chop(\\plate,32,[0,1,2,3,12,13,30,31],1/2)"
+  },
+  {
+   "x": 4,
+   "y": 16,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:2)"
+  },
+  {
+   "x": 5,
+   "y": 16,
+   "source": "chop(\\plate,32,[4,5,12,13],1/2,reverse:true)"
+  },
+  {
+   "x": 6,
+   "y": 16,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7],1/2)"
+  },
+  {
+   "x": 7,
+   "y": 16,
+   "source": "chop(\\plate,32,[2,3,20,21,10,11],3/8)"
+  },
+  {
+   "x": 8,
+   "y": 16,
+   "source": "chop(\\plate,32,[12,13,30,31],7/16)"
+  },
+  {
+   "x": 9,
+   "y": 16,
+   "source": "chop(\\plate,32,[0,1,2,3,12,13,30,31],1/2)"
+  },
+  {
+   "x": 10,
+   "y": 16,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:2)"
+  },
+  {
+   "x": 11,
+   "y": 16,
+   "source": "chop(\\plate,32,[4,5,12,13],1/2,reverse:true)"
+  },
+  {
+   "x": 0,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 1,
+   "y": 17,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 2,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5,6,7,0,9,12,12,12,13,14,15],1/4)"
+  },
+  {
+   "x": 3,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,10,11,4,5],1/4)"
+  },
+  {
+   "x": 4,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:3,step:1/2)"
+  },
+  {
+   "x": 5,
+   "y": 17,
+   "source": "chop(\\plate,32,[10,11,12,13],1/4)"
+  },
+  {
+   "x": 6,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:60,slices:64,hits:12,step:1)"
+  },
+  {
+   "x": 7,
+   "y": 17,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 8,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 9,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5],1/3)"
+  },
+  {
+   "x": 10,
+   "y": 17,
+   "source": "chop(\\plate,32,[12,13,10,11,30,31,4,5],1/4)"
+  },
+  {
+   "x": 11,
+   "y": 17,
+   "source": "chop(\\plate,32,[16,17,18,19],1/4)"
+  },
+  {
+   "x": 12,
+   "y": 17,
+   "source": "chop(\\plate,32,[20,21,30,31],1/4,reverse:true)"
+  },
+  {
+   "x": 13,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1)"
+  },
+  {
+   "x": 14,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:0,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 15,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 16,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 17,
+   "y": 17,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 18,
+   "y": 17,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,0,1,2,3,30,31,30,30,30,30],1/4)"
+  },
+  {
+   "x": 19,
+   "y": 17,
+   "source": "chop(\\plate,32,[16,17,18,19],1/4)"
+  },
+  {
+   "x": 20,
+   "y": 17,
+   "source": "chop(\\plate,32,[20,21,30,31],1/4,reverse:true)"
+  },
+  {
+   "x": 21,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1)"
+  },
+  {
+   "x": 22,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:0,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 23,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:24,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 24,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,0,2,3,4,7,9,15,10,11,10,11,12,13,12,12],1/4)"
+  },
+  {
+   "x": 25,
+   "y": 17,
+   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+  },
+  {
+   "x": 26,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 27,
+   "y": 17,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,10,11,12,13],1/4)"
+  },
+  {
+   "x": 28,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:4,step:1/2)"
+  },
+  {
+   "x": 29,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:6,step:1/2)"
+  },
+  {
+   "x": 30,
+   "y": 17,
+   "source": "replayAudio(\\plate,slice:8,slices:64,hits:8,step:1/2)"
+  },
+  {
+   "x": 0,
+   "y": 18,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+  },
+  {
+   "x": 1,
+   "y": 18,
+   "source": "chop(\\plate,32,[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],1/4)"
+  },
+  {
+   "x": 2,
+   "y": 18,
+   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+  },
+  {
+   "x": 3,
+   "y": 18,
+   "source": "chop(\\plate,32,[4,5,12,13,20,21,30,31],1/2)"
+  },
+  {
+   "x": 4,
+   "y": 18,
+   "source": "chop(\\plate,32,[4,5],1)"
+  },
+  {
+   "x": 5,
+   "y": 18,
+   "source": "chop(\\plate,32,[12],2,reverse:true)"
+  },
+  {
+   "x": 6,
+   "y": 18,
+   "source": "wait(12)"
+  },
+  {
+   "x": 0,
+   "y": 19,
+   "source": "wait(8)"
+  },
+  {
+   "x": 1,
+   "y": 19,
+   "source": "recordAudio(\\plate,beats:8)"
+  },
+  {
+   "x": 2,
+   "y": 19,
+   "source": "wait(8)"
+  },
+  {
+   "x": 0,
+   "y": 20,
+   "source": "wait(30)"
+  },
+  {
+   "x": 1,
+   "y": 20,
+   "source": "replayAudio(\\plate,from:3/4,to:1,speed:-1)"
+  },
+  {
+   "x": 0,
+   "y": 21,
+   "source": "wait(62)"
+  },
+  {
+   "x": 1,
+   "y": 21,
+   "source": "replayAudio(\\plate,from:3/4,to:1,speed:-1)"
+  },
+  {
+   "x": 0,
+   "y": 22,
+   "source": "wait(56)"
+  },
+  {
+   "x": 1,
+   "y": 22,
+   "source": "recordAudio(\\spill,beats:4)"
+  },
+  {
+   "x": 2,
+   "y": 22,
+   "source": "wait(6)"
+  },
+  {
+   "x": 3,
+   "y": 22,
+   "source": "replayAudio(\\plate,from:3/4,to:1,speed:-1)"
+  },
+  {
+   "x": 0,
+   "y": 23,
+   "source": "wait(28)"
+  },
+  {
+   "x": 1,
+   "y": 23,
+   "source": "replayAudio(\\spill,from:0,to:1/8,hits:4,step:1)"
+  },
+  {
+   "x": 2,
+   "y": 23,
+   "source": "replayAudio(\\spill,from:0,to:1/16,hits:6,step:1)"
+  },
+  {
+   "x": 3,
+   "y": 23,
+   "source": "replayAudio(\\spill,from:1/2,to:1,speed:-1)"
+  },
+  {
+   "x": 4,
+   "y": 23,
+   "source": "wait(28)"
+  },
+  {
+   "x": 5,
+   "y": 23,
+   "source": "replayAudio(\\spill,from:1/4,to:3/8,hits:8,step:1)"
+  },
+  {
+   "x": 6,
+   "y": 23,
+   "source": "wait(1)"
+  }
+ ],
+ "grid": {
+  "width": 31,
+  "height": 24
+ },
+ "effects": [
+  {
+   "id": "hall",
+   "synthDef": "boustroLongHall",
+   "file": "../synthdefs/effects/boustroLongHall.scsyndef",
+   "controls": {
+    "decay": {
+     "min": 0.1,
+     "max": 60
+    },
+    "damp": {
+     "min": 0,
+     "max": 0.999
+    },
+    "size": {
+     "min": 0.5,
+     "max": 3
+    },
+    "diffusion": {
+     "min": 0,
+     "max": 0.99
+    },
+    "depth": {
+     "min": 0,
+     "max": 1
+    },
+    "rate": {
+     "min": 0,
+     "max": 10
+    },
+    "low": {
+     "min": 0,
+     "max": 1
+    },
+    "mid": {
+     "min": 0,
+     "max": 1
+    },
+    "high": {
+     "min": 0,
+     "max": 1
+    },
+    "lowcut": {
+     "min": 100,
+     "max": 6000
+    },
+    "highcut": {
+     "min": 1000,
+     "max": 10000
+    }
+   }
+  },
+  {
+   "id": "dub",
+   "synthDef": "boustroEcho",
+   "file": "../synthdefs/effects/boustroEcho.scsyndef",
+   "controls": {
+    "time": {
+     "min": 0,
+     "control": "delaySeconds",
+     "unit": "beats"
+    },
+    "decay": {
+     "min": 0,
+     "control": "decaySeconds"
+    }
+   },
+   "defaults": {
+    "time": "3/4",
+    "decay": 2
+   }
+  },
+  {
+   "id": "smash",
+   "synthDef": "boustroBreakSmash",
+   "file": "../synthdefs/effects/boustroBreakSmash.scsyndef",
+   "controls": {
+    "crush": {
+     "min": 0,
+     "max": 36
+    },
+    "crunch": {
+     "min": 0,
+     "max": 24
+    },
+    "attack": {
+     "min": 0.0002,
+     "max": 0.05
+    },
+    "release": {
+     "min": 0.015,
+     "max": 1
+    },
+    "tone": {
+     "min": 500,
+     "max": 18000
+    },
+    "trim": {
+     "min": -36,
+     "max": 6
+    }
+   }
+  }
+ ],
+ "song": {
+  "beatsPerBar": 4,
+  "timeline": [
+   {
+    "scene": "Cut the plate",
+    "beats": 16
+   },
+   {
+    "scene": "Vinegar",
+    "beats": 32
+   },
+   {
+    "scene": "Engine",
+    "beats": 64
+   },
+   {
+    "scene": "Soft hands",
+    "beats": 32
+   },
+   {
+    "scene": "Teeth",
+    "beats": 64
+   },
+   {
+    "scene": "Wrong speed",
+    "beats": 32
+   },
+   {
+    "scene": "Vinegar engine",
+    "beats": 64
+   },
+   {
+    "scene": "Rinse",
+    "beats": 32
+   }
+  ],
+  "scenes": {
+   "Cut the plate": [
+    0,
+    1,
+    2,
+    4
+   ],
+   "Vinegar": [
+    3,
+    4,
+    5
+   ],
+   "Engine": [
+    0,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "Soft hands": [
+    2,
+    4,
+    5,
+    7,
+    8,
+    9
+   ],
+   "Teeth": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    8
+   ],
+   "Wrong speed": [
+    3,
+    4,
+    5,
+    8
+   ],
+   "Vinegar engine": [
+    0,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "Rinse": [
+    3,
+    5,
+    8,
+    9
+   ]
+  },
+  "entryCells": {
+   "Cut the plate": {
+    "0": "send(\\smash,0.3); play(kicks,beats:16)",
+    "1": "send(\\smash,0.35); send(\\hall,0.05); play(snares,beats:16)",
+    "2": "play(tins,beats:16)",
+    "4": "fx(\\smash,crush:14,crunch:7,attack:0.006,release:0.11,tone:8200,trim:-9); fx(\\hall,decay:3.6,damp:0.4,low:0.5); fx(\\dub,time:3/4,decay:1.8); flow(from:world.cell(0,19),direction:\\right,beats:16)"
+   },
+   "Vinegar": {
+    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.0); flow(from:world.cell(0,13),direction:\\right,beats:32)",
+    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,20),direction:\\right,beats:32)",
+    "5": "set(amp:0.46,rq:0.17,decay:0.18,sweep:1500,open:1); send(\\dub,0.06); ramp(\\cutoff,from:160,to:900,beats:32); play(acid,beats:32)"
+   },
+   "Engine": {
+    "0": "play(march,beats:64)",
+    "3": "gain(-5); send(\\smash,0.18); send(\\dub,0.03); flow(from:world.cell(0,14),direction:\\right,beats:64)",
+    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,21),direction:\\right,beats:64)",
+    "5": "set(amp:0.46,rq:0.14,decay:0.2,sweep:2200); send(\\dub,0.08); ramp(\\cutoff,from:420,to:1500,beats:64); play(bent,beats:64)",
+    "6": "set(amp:0.2,cutoff:900,sweep:2600,rq:0.16,decay:0.16); send(\\dub,0.3); send(\\hall,0.12); play(squeal,beats:64)",
+    "7": "set(amp:0.26,cutoff:240,resonance:0.2,drive:1.4,release:0.08); play(pedal,beats:64)"
+   },
+   "Soft hands": {
+    "2": "gain(-3); send(\\hall,0.1); play(tins,beats:32)",
+    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,20),direction:\\right,beats:32)",
+    "5": "set(amp:0.3,rq:0.2,decay:0.12,sweep:700); send(\\dub,0.2); ramp(\\cutoff,from:700,to:190,beats:32); play(ask,beats:32)",
+    "7": "set(amp:0.26,cutoff:220,resonance:0.2,release:0.3); play(floor,beats:32)",
+    "8": "set(amp:0.075); send(\\hall,0.45); play(sighs,beats:32)",
+    "9": "set(amp:0.1,cutoff:1500,resonance:0.8,drive:1.2,attack:0.012,release:0.5,pan:0.12); send(\\dub,0.25); send(\\hall,0.3); play(tune,beats:32)"
+   },
+   "Teeth": {
+    "0": "play(march,beats:64)",
+    "3": "gain(-5); send(\\smash,0.22); send(\\dub,0.03); flow(from:world.cell(0,15),direction:\\right,beats:64)",
+    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,22),direction:\\right,beats:64)",
+    "5": "set(amp:0.46,rq:0.12,decay:0.24,sweep:2800); send(\\dub,0.08); ramp(\\cutoff,from:500,to:2100,beats:64); play(acid,beats:64)",
+    "7": "set(amp:0.26,cutoff:240,resonance:0.2,release:0.1); play(floor,beats:64)",
+    "8": "set(amp:0.035); send(\\hall,0.4); play(sighs,beats:64)"
+   },
+   "Wrong speed": {
+    "3": "gain(-3); send(\\smash,0.25); send(\\dub,0.12); flow(from:world.cell(0,16),direction:\\right,beats:32)",
+    "4": "gain(-6); send(\\hall,0.4); flow(from:world.cell(0,20),direction:\\right,beats:32)",
+    "5": "set(amp:0.4,rq:0.13,decay:0.5,sweep:1800); send(\\dub,0.2); ramp(\\cutoff,from:1500,to:300,beats:32); play(reply.transpose(-2),beats:32)",
+    "8": "set(amp:0.03); send(\\hall,0.5); play(sighs,beats:32)"
+   },
+   "Vinegar engine": {
+    "0": "play(march,beats:64)",
+    "3": "gain(-5); send(\\smash,0.25); send(\\dub,0.03); flow(from:world.cell(0,17),direction:\\right,beats:64)",
+    "4": "gain(-12); send(\\hall,0.12); flow(from:world.cell(0,23),direction:\\right,beats:64)",
+    "5": "set(amp:0.46,rq:0.11,decay:0.26,sweep:3200); send(\\dub,0.08); ramp(\\cutoff,from:700,to:2600,beats:64); play(bent,beats:64)",
+    "6": "set(amp:0.19,cutoff:1300,sweep:3000,rq:0.14,decay:0.2); send(\\dub,0.3); send(\\hall,0.12); play(squeal,beats:64)",
+    "7": "set(amp:0.26,cutoff:250,resonance:0.2,release:0.1); play(floor,beats:64)",
+    "8": "set(amp:0.032); send(\\hall,0.4); play(sighs,beats:64)",
+    "9": "set(amp:0.1,cutoff:2000,resonance:0.8,attack:0.008,release:0.4,pan:0.1); send(\\dub,0.25); send(\\hall,0.25); play(tune,beats:64)"
+   },
+   "Rinse": {
+    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.15); send(\\hall,0.12); gain(to:-20,beats:24); flow(from:world.cell(0,18),direction:\\right,beats:32)",
+    "5": "set(amp:0.4,rq:0.15,decay:0.16,sweep:900); send(\\dub,0.3); ramp(\\cutoff,from:1600,to:120,beats:28); gain(to:-24,beats:32); play(acid,beats:32)",
+    "8": "set(amp:0.05); send(\\hall,0.5); play(sighs,beats:32)",
+    "9": "set(amp:0.05,cutoff:1100,attack:0.03,release:0.8); send(\\dub,0.3); send(\\hall,0.4); play(tune,beats:24)"
+   }
+  }
+ }
+}

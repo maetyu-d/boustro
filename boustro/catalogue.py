@@ -69,6 +69,7 @@ GROUPS = (
         Example("The Kite String", "showcases/the-kite-string.json"),
         Example("The Sticking Point", "showcases/the-sticking-point.json"),
         Example("Vacancy Light", "showcases/vacancy-light.json"),
+        Example("Vinegar Engine", "showcases/vinegar-engine.json"),
     )),
 )
 

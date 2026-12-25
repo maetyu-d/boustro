@@ -376,6 +376,7 @@ class Editor:
             ("Split and merge", r"splitFlow([\left,\right], beats:2, collision:\merge)"),
             ("Evolve a variable", "evolve(over:8, intensity:[0,1])"),
             ("Write a phrase", "def riff = phrase([0, 0], [1, 4], [3/2, 7], beats:2)"),
+            ("Write a step pattern", "def pulse = steps([0, _, 0, 4], step:1/2, amp:[0.1, 0.06])"),
             ("Play a phrase", "play(riff)"),
             ("Name a variation", "def fill = riff.with([3/2, hits:2])"),
             ("Change notes in a phrase", "play(riff.without(1).with([3/2, hits:2]))"),

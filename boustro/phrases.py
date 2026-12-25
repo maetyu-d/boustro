@@ -5,7 +5,7 @@ from math import gcd, lcm
 
 from .core import F, is_constant, num, positive
 from .material import Material
-from .syntax import bind, ident, node, require, source
+from .syntax import MAX_PHRASE_EVENTS, bind, ident, node, require, source, stepped
 
 
 def cell_phrase(engine, head, n):
@@ -90,7 +90,31 @@ def row_phrase(engine, cells, step):
     if (beat / engine.tick).denominator != 1:
         denominator = lcm(beat.denominator, engine.tick.denominator)
         options.append(("column", node("number", F(gcd(int(beat * denominator), int(engine.tick * denominator)), denominator))))
-    return node("phrase", written_events, (*options, *shared.items()))
+    phrase = node("phrase", written_events, (*options, *shared.items()))
+    steps = row_steps(events, beat)
+    return steps if steps and len(source(steps)) < len(source(phrase)) else phrase
+
+
+def row_steps(events, beats):
+    """The same row as a step pattern, or None when its notes do not share a step."""
+    if any(fields.keys() & {"column", "beats"} for *_, fields in events):
+        return None
+    times = [beats, *(at for at, *_ in events)]
+    denominator = lcm(*(t.denominator for t in times))
+    step = F(gcd(*(int(t * denominator) for t in times)), denominator)
+    if beats / step > MAX_PHRASE_EVENTS or any(
+            fields.get("step", node("number", step)) != node("number", step) for *_, fields in events):
+        return None
+    pitches = [None] * int(beats / step)
+    for at, degree, _ in events:
+        pitches[int(at / step)] = degree
+    options = [("step", node("number", step))]
+    for key in dict.fromkeys(k for *_, fields in events for k in fields if k != "step"):
+        values = [fields.get(key) for *_, fields in events]
+        size = next(n for n in range(1, len(values) + 1) if all(v == values[i % n] for i, v in enumerate(values)))
+        # A value that is itself a list means strokes, so it stays inside the list of notes.
+        options.append((key, values[0] if size == 1 and values[0].op != "array" else tuple(values[:size])))
+    return stepped(tuple(pitches), tuple(options))
 
 
 def converted_row(engine, cells, name, step):

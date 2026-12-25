@@ -360,3 +360,68 @@ class NamedVariations(unittest.TestCase):
             write(path, snapshot(e))
             copy = load(path)
         self.assertEqual(heard(play(copy, 9)), heard(play(e, 9)))
+
+
+class StepPatterns(unittest.TestCase):
+    def same(self, steps, phrase, setup=()):
+        a, b = (engine([*setup, f"play({text})", "stop()"]) for text in (steps, phrase))
+        self.assertEqual(heard(play(a, 20)), heard(play(b, 20)))
+        self.assertTrue(play(engine([*setup, f"play({steps})", "stop()"]), 20) or "[_" in steps)
+
+    def test_round_trip_keeps_the_written_form(self):
+        for text in (r"def pulse = steps([38, _, [41, 45], _], step: 1/2, amp: [0.1, _], hold: 1/8, instrument: \bass)",
+                     "p = steps([t % 7, _], step: 1 / t)", "play(steps([0, 1], step: 1, amp: [[0.1, 0.2], 0.3], hits: [2, _]))"):
+            tree = parse(text)
+            self.assertEqual(parse(source(tree)), tree, source(tree))
+            self.assertIn("steps([", source(tree))
+
+    def test_steps_rests_chords_and_lists(self):
+        self.same("steps([0,_,[2,4],7,_], step:1/2, amp:[0.1,0.05], hold:1/8)",
+                  "phrase([0,0,amp:0.1],[1,[2,4],amp:0.05],[3/2,7,amp:0.1],beats:5/2,hold:1/8)")
+        self.same("steps([0,1,2], step:1, amp:[0.1,_])", "phrase([0,0,amp:0.1],[1,1],[2,2,amp:0.1],beats:3)", ("set(amp:0.03)",))
+        self.same("steps([_,_], step:1)", "phrase(beats:2)")
+
+    def test_strokes_fill_their_step(self):
+        self.same("steps([0,1], step:1/2, hits:[3,_], amp:[[0.1,0.05,0.02],0.2])",
+                  "phrase([0,0,hits:3,step:1/2,amp:[0.1,0.05,0.02]],[1/2,1,amp:0.2],beats:1)")
+        self.same("steps([0,1], step:1/2, amp:0.1).with([1/2,hits:2])",
+                  "phrase([0,0],[1/2,1,hits:2,step:1/2],beats:1,amp:0.1)")
+
+    def test_step_can_be_an_expression_and_need_not_fit_the_tick(self):
+        self.same("steps([0,_,1], step:1/n)", "phrase([0,0],[1/2,1],beats:3/4)", ("n = 4",))
+        for count in (1, 5, 7):
+            self.same(f"steps([{','.join(['0'] * count)}], step:1/7)",
+                      "phrase(" + "".join(f"[{i}/7,0]," for i in range(count)) + f"beats:{count}/7,column:1/7)")
+
+    def test_works_as_a_named_phrase_in_functions_and_variations(self):
+        e = engine(["play(fill)", "bass(3)", "stop()"],
+                   ["def pulse = steps([0,_,1,_], step:1/2)", "def fill = pulse.without(1).with([3/2,5]).transpose(2)",
+                    "def bass(root) { play(steps([root,_,root+4,_], step:1/4)) }"])
+        self.assertEqual([(v.beat, v.degree + v.semitones) for v in play(e, 9)], [(0, 2), (F(3, 2), 7), (2, 3), (F(5, 2), 7)])
+        title, detail, *_ = notation(e.grid[0, 1])
+        self.assertEqual((title, detail), ("♫ pulse", "2 notes · 2 beats"))
+
+    def test_snapshot(self):
+        e = engine(["p = steps([0,_,1,_], step:1/2, amp:[0.1,0.2])", "wait(1)", "play(p)", "stop()"])
+        play(e, F(1, 2))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "saved.json"
+            write(path, snapshot(e))
+            copy = load(path)
+        self.assertEqual(heard(play(copy, 9)), heard(play(e, 9)))
+
+    def test_mistakes(self):
+        for text, message in (("steps([0,1])", "step length"), ("steps([], step:1)", "at least one"),
+                              ("steps([0,_], step:1, amp:[0.1,0.2])", "2 values for 1 note"),
+                              ("steps([0], step:1, beats:4)", "its own length"), ("steps([0], step:[1,2])", "one step length"),
+                              ("steps(0, 1)", "write steps as"), ("steps([0], step:1, step:2)", "duplicate")):
+            with self.assertRaisesRegex(ValueError, message):
+                parse(f"play({text})")
+        with self.assertRaises(ValueError):
+            engine(["def pulse = steps([0], step:0)", "stop()"])
+        with self.assertRaises(ValueError):
+            engine(["def pulse = steps([0], step:1, wrong:2)", "stop()"])
+
+    def test_older_scores_can_keep_their_own_steps_function(self):
+        e = engine(["steps(3)", "stop()"], ["def steps(n) { note(n) }"])
+        self.assertEqual([v.degree for v in play(e, 4)], [3])
