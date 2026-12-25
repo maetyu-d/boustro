@@ -208,3 +208,47 @@ def draw_flows(canvas, box, grid, selected, preview, stacks, trails, beat, focus
                             canvas.create_line(marker, b-4, marker, b-1, fill=colour,
                                                tags="flow_curve_tick")
                             last = marker
+
+
+def passages(engine):
+    """The runs of cells that arrangement entries play, as {row: [passage, ...]}.
+
+    A run goes from the cell its flow starts on to the next start in that row.
+    Several sections can share one run, so it lists every section name once.
+    """
+    song = engine.project.get("song")
+    if not song:
+        return {}
+    from .song import entry_instruction
+
+    heads = {p["id"]: p for p in engine.project["playheads"]}
+    starts = {}
+    read = {}
+    for section in song["timeline"]:
+        scene = section["scene"]
+        sources = dict(song.get("entryCells", {}).get(scene, {}))
+        sources.update({k: v["source"] for k, v in section.get("overrides", {}).items()})
+        for part, source in sources.items():
+            head = heads.get(int(part))
+            if not head or not source.strip():
+                continue
+            if source not in read:
+                entry = entry_instruction(source)
+                read[source] = entry.args if entry.op == "entry_list" else (entry,)
+            for instruction in read[source]:
+                launch = preview_launch(instruction, (head["x"], head["y"]), engine.frames[head["sequence"]],
+                                        (engine.w, engine.h))
+                if launch and launch[1] == "right":
+                    sections = starts.setdefault(launch[0], {}).setdefault(head["id"], [])
+                    if scene not in sections:
+                        sections.append(scene)
+    rows = {}
+    for (x, y), parts in sorted(starts.items()):
+        part = next(iter(parts))
+        sections = list(dict.fromkeys(name for names in parts.values() for name in names))
+        more = f" + {len(sections) - 1} more" if len(sections) > 1 else ""
+        row = rows.setdefault(y, [])
+        if row:
+            row[-1]["end"] = x
+        row.append(dict(x=x, end=engine.w, id=part, part=heads[part]["sequence"], section=sections[0] + more))
+    return rows

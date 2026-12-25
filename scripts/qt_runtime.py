@@ -3,21 +3,16 @@ from pathlib import Path
 import re
 import subprocess
 from zipfile import ZipFile
-
-VERSION = "6.8.3"
+from dependencies import qt_wheels
 
 def run(*args):
     subprocess.run(args, check=True)
 
-def install(resources, wheels):
+def install(resources):
     qt = "PySide6/Qt/"
     framework_names = set()
     binaries = []
-    for pattern in ("shiboken6", "PySide6_Essentials"):
-        matches = list(wheels.glob(f"{pattern}-{VERSION}-*macosx*universal2.whl"))
-        if len(matches) != 1:
-            raise SystemExit(f"Missing {pattern} {VERSION} macOS wheel in {wheels}. See README build instructions.")
-        wheel, = matches
+    for wheel in qt_wheels():
         with ZipFile(wheel) as archive:
             def extract(member):
                 path = resources / member
@@ -45,7 +40,7 @@ def install(resources, wheels):
                         extract(member)
                 elif ".dist-info/" in member and ("license" in member.lower() or path.name == "METADATA"):
                     extract(member)
-            if pattern == "PySide6_Essentials":
+            if wheel.name.startswith("PySide6_Essentials"):
                 done = set()
                 while framework_names - done:
                     name = sorted(framework_names - done)[0]

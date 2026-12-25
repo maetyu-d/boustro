@@ -18,7 +18,6 @@ def run(*args):
 
 
 def build():
-    wheels = ROOT / "build/quick-wheels"
     with tempfile.TemporaryDirectory(dir=DIST) as temp:
         app = Path(temp) / (TITLE + ".app")
         shutil.copytree(DIST / "boustro.app", app, symlinks=True)
@@ -36,7 +35,7 @@ def build():
                     LSMinimumSystemVersion="12.0")
         info.write_bytes(plistlib.dumps(data))
         if not (resources / "PySide6").exists():
-            install(resources, wheels)
+            install(resources)
         run("codesign", "--force", "--sign", "-", app)
         run("codesign", "--verify", "--deep", "--strict", app)
         target = DIST / app.name

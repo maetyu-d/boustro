@@ -33,6 +33,23 @@ class Material:
         return len(self.rows)
 
 
+@dataclass(frozen=True)
+class WrittenPhrase(Material):
+    """Authored events. A one-lane written phrase sounds on its part's own voice."""
+    shared: tuple = ()  # Parameters for events added later by with(...).
+
+    @property
+    def pending(self):
+        return any(isinstance(event, WrittenEvent) for row in self.rows for bundle in row for _, event in bundle)
+
+
+@dataclass(frozen=True)
+class WrittenEvent:
+    """Note fields waiting for the instrument and defaults of the part that plays them."""
+    fields: tuple
+    semitones: F = F(0)
+
+
 def transformed(op, items, a, rng, charge, check_event=lambda e: None):
     m = items[0]
     span = m.span
@@ -54,8 +71,13 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
     w = m.w
     h = m.h
 
+    kind = WrittenPhrase if all(isinstance(p, WrittenPhrase) for p in items) else Material
+
     def make(rows):
-        return Material(tuple(tuple(r) for r in rows), span)
+        rows = tuple(tuple(r) for r in rows)
+        if kind is Material:
+            return Material(rows, span)
+        return WrittenPhrase(rows, span, m.shared if all(p.shared == m.shared for p in items) else ())
 
     def transpose(r):
         return tuple(zip(*r))

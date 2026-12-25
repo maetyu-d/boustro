@@ -30,6 +30,8 @@ from .core import (
     ramp_level,
     Symbol,
     Material,
+    WrittenEvent,
+    WrittenPhrase,
     Event,
     TransposedEvent,
     Head,
@@ -41,7 +43,7 @@ from .composition import Pattern, Wave, definitions
 from .core import LinearRamp
 from .sampling import AudioReplay
 
-classes = {c.__name__: c for c in (Pattern, Wave, LinearRamp, Rect, Cell, TimedRoute, ControlRamp, EffectSend, PartGain, CounterRamp, CounterReset, Material, Event, TransposedEvent, Head)}
+classes = {c.__name__: c for c in (Pattern, Wave, LinearRamp, Rect, Cell, TimedRoute, ControlRamp, EffectSend, PartGain, CounterRamp, CounterReset, Material, WrittenPhrase, WrittenEvent, Event, TransposedEvent, Head)}
 
 
 def pack(v):
@@ -149,6 +151,9 @@ def load(path):
     for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
         setattr(e, k, unpack(s[k]))
     e.definitions = definitions(e.grid)
+    for name, (params, _) in e.definitions.items():
+        if params is None:
+            e.named_phrase(name)
     for key in ("grooves","mods","evolution","automation"):
         if key in s:
             saved = unpack(s[key])

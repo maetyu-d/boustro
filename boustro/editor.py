@@ -29,8 +29,8 @@ from .server import playback_block, AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
 from .editor_transport import EditorTransport
 from .material import transformed
 from .history import EditHistory
-from .syntax import base_instruction, functions, methods, read_only_names, token
-from .panels import Panel
+from .syntax import base_instruction
+from .panels import CodeBox, Panel
 from .layout import GridLayout
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
 from .flow_monitor import FlowMonitor
@@ -39,6 +39,7 @@ from .arranger import ArrangementView, SongDialog
 from .dialogs import fields, show_phrase_events
 from .render import Exporter
 from .instruments import controls, standard_banks
+from .phrases import cell_phrase, converted_row, needs_step, unused_name
 from .audition import Audition, capture_head, phrase_events, vary_phrase
 from .voice_browser import VoiceBrowser
 
@@ -174,8 +175,10 @@ class Editor:
         command(regions_menu, "Redefine Region from Selection…", self.redefine_region)
 
         phrase_menu = submenu(menu, "Phrase")
+        command(phrase_menu, "Convert Row to Phrase…", self.convert_row)
+        phrase_menu.add_separator()
         command(phrase_menu, "Capture Phrase…", self.capture_phrase)
-        command(phrase_menu, "Inspect Captured Events…", self.inspect_phrase)
+        command(phrase_menu, "Inspect Phrase Events…", self.inspect_phrase)
         command(phrase_menu, "Edit Captured Phrase…", self.edit_phrase)
         phrase_menu.add_separator()
         command(phrase_menu, "Undo Phrase Edit", lambda: self.reverse_phrase(False))
@@ -183,14 +186,14 @@ class Editor:
         command(phrase_menu, "Restore Original Capture", self.restore_phrase)
         phrase_menu.add_separator()
         command(
-            phrase_menu, "Audition Captured Phrase", lambda: self.preview_phrase(False)
+            phrase_menu, "Audition Phrase", lambda: self.preview_phrase(False)
         )
         command(
             phrase_menu, "Audition Mirrored Phrase", lambda: self.preview_phrase(True)
         )
         phrase_menu.add_separator()
-        command(phrase_menu, "Save Captured Phrase as Project…", self.save_phrase)
-        command(phrase_menu, "Export Captured Phrase as WAV…", self.export_phrase_wav)
+        command(phrase_menu, "Save Phrase as Project…", self.save_phrase)
+        command(phrase_menu, "Export Phrase as WAV…", self.export_phrase_wav)
 
         instruments = submenu(menu, "Instruments")
         command(instruments, "Browse and Audition…", self.audition_instrument)
@@ -372,6 +375,10 @@ class Editor:
             ("Path flow", r"flow(path:[\right,\right,\down,\left], cells:4, beats:1)"),
             ("Split and merge", r"splitFlow([\left,\right], beats:2, collision:\merge)"),
             ("Evolve a variable", "evolve(over:8, intensity:[0,1])"),
+            ("Write a phrase", "def riff = phrase([0, 0], [1, 4], [3/2, 7], beats:2)"),
+            ("Play a phrase", "play(riff)"),
+            ("Name a variation", "def fill = riff.with([3/2, hits:2])"),
+            ("Change notes in a phrase", "play(riff.without(1).with([3/2, hits:2]))"),
             ("Define a function", "def bell(n) { note(n, step:1/4, hold:1/5) }"),
             ("Weighted choice", "note(choose([0,2,4,7], weights:[4,2,2,1]))"),
             ("Random walk", "note(walk(min:0,max:7,step:1))"),
@@ -422,13 +429,7 @@ class Editor:
                         lambda d=direction, c=curve: self.use_flow_template(d, c))
         templates.add_separator()
         template(templates, "Empty cell", "")
-        self.input = tk.Text(
-            cell.body, height=4, wrap="char", font=("Menlo", 12), padx=7, pady=6,
-            undo=True, foreground="#203642", background="#fafcfd", insertbackground="#203642",
-        )
-        for tag, color in (("command", "#005b74"), ("literal", "#784083"), ("number", "#a0441b")):
-            self.input.tag_configure(tag, foreground=color)
-        self.input.tag_raise("sel")
+        self.input = CodeBox(cell.body, height=4, wrap="char")
         self.draft_state = None
         self.draft_status = ttk.Label(cell.body, wraplength=222)
         self.draft_status.bind("<Configure>", lambda event:
@@ -627,20 +628,7 @@ class Editor:
         if state == self.draft_state:
             return
         self.draft_state = state
-        for tag in ("command", "literal", "number"):
-            self.input.tag_remove(tag, "1.0", "end")
-        if len(text) <= 8192:
-            for match in token.finditer(text):
-                word = match[0]
-                if word in functions or word in methods:
-                    tag = "command"
-                elif word in read_only_names or word.startswith(('"', "\\")):
-                    tag = "literal"
-                elif word[0].isdigit() or (word.startswith(".") and len(word) > 1):
-                    tag = "number"
-                else:
-                    continue
-                self.input.tag_add(tag, f"1.0+{match.start()}c", f"1.0+{match.end()}c")
+        self.input.colour()
         valid = True
         status = "No draft changes"
         if dirty:
@@ -694,6 +682,8 @@ class Editor:
         if not extend:
             self.anchor = self.sel
         self.refresh()
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.follow(*self.sel)
 
     def size(self):
         return 190 * self.zoom, self.row_scale * self.zoom
@@ -963,6 +953,7 @@ class Editor:
         self.views.select(self.arrangement)
 
     def edit_song(self):
+        self.arrangement.require_applied()
         result = SongDialog(self.root, self.e).result
         if result is not None:
             self.apply_song(result[0])
@@ -1258,6 +1249,7 @@ class Editor:
     def can_leave(self):
         if (
             not self.input.edit_modified()
+            and not self.arrangement.dirty()
             and authored_for_save(self.e) == self.saved_project
         ):
             return True
@@ -1281,6 +1273,7 @@ class Editor:
         self.row_scale = 60
         self.follow.set(False)
         self.saved_project = copy.deepcopy(engine.project)
+        self.arrangement.discard()
         self.arrangement.index = 0
         self.install(engine)
         self.views.select(self.arrangement if engine.song else self.grid_view)
@@ -1308,6 +1301,7 @@ class Editor:
     def save(self):
         if not self.is_project_folder():
             return self.save_as()
+        self.arrangement.apply_cell()
         if self.input.edit_modified():
             self.edit()
         document = authored_for_save(self.e)
@@ -1325,6 +1319,7 @@ class Editor:
         )
         if not name:
             return False
+        self.arrangement.apply_cell()
         if self.input.edit_modified():
             self.edit()
         folder = Path(name)
@@ -1469,10 +1464,46 @@ class Editor:
                 f"Captured {phrase.w * phrase.span} beats · choose an audition from Phrase"
             )
 
-    def inspect_phrase(self):
+    def current_phrase(self):
+        """The phrase in the selected cell, voiced by the selected playhead, else the latest capture."""
+        draft = self.edit_context()
+        found = cell_phrase(draft, self.edit_head_copy(), draft.grid.get(self.sel, EMPTY)) if self.selected.get() else None
+        if found:
+            name, phrase = found
+            return f"{name} on playhead {self.selected.get()}", phrase
         if self.phrase is None:
-            raise ValueError("Capture a completed phrase first")
-        show_phrase_events(self.root, self.phrase)
+            raise ValueError("Select a phrase cell, or capture a completed phrase first")
+        return "captured phrase", self.phrase
+
+    def convert_row(self):
+        if self.input.edit_modified():
+            raise ValueError("Commit or revert the current cell draft before converting a row")
+        r = self.rect()
+        if r.h != 1 or r.w < 2:
+            raise ValueError("Select at least two cells of one row")
+        draft = self.edit_context()
+        draft.work = 0
+        cells = [((x, r.y), draft.grid.get((x, r.y), EMPTY)) for x in range(r.x, r.x + r.w)]
+        if self.selected.get() and self.selected_head().direction == "left":
+            cells.reverse()  # Keep the order in which this playhead reads the row.
+        rows = [("Name", unused_name(draft), None)]
+        if needs_step(cells):
+            step = self.selected_head().step if self.selected.get() else 1
+            rows.append(("Default step (beats)", step, None))
+        # Report a cell that cannot be converted before asking for a name.
+        converted_row(draft, cells, unused_name(draft), F(1))
+        form = fields(self.root, "Convert row to phrase", *rows)
+        if not form:
+            return
+        step = positive(F(form.get("Default step (beats)", "1")))
+        changes = converted_row(draft, cells, form["Name"], step)
+        self.submit(changes)
+        self.sel = self.anchor = cells[0][0]
+        self.refresh()
+        self.message.set(f"Converted {r.w} cells to {form['Name']} · Undo Grid Edit restores them")
+
+    def inspect_phrase(self):
+        show_phrase_events(self.root, self.current_phrase()[1])
 
     def edit_phrase(self):
         if self.phrase is None:
@@ -1530,11 +1561,10 @@ class Editor:
         self.message.set("Restored original capture")
 
     def export_phrase_wav(self):
-        if self.phrase is None:
-            raise ValueError("Capture a completed phrase first")
+        name, phrase = self.current_phrase()
         form = fields(
             self.root,
-            "Export captured phrase",
+            f"Export {name}",
             ("Release tail (seconds)", 1, None),
             ("Sample rate", 48000, (44100, 48000, 96000)),
             ("Processing block (samples)", self.wav_block_size.get(), BLOCK_SIZES),
@@ -1546,20 +1576,19 @@ class Editor:
             raise ValueError("Release tail must be nonnegative")
         filename = filedialog.asksaveasfilename(
             parent=self.root,
-            title="Export captured phrase",
+            title=f"Export {name}",
             defaultextension=".wav",
             filetypes=[("Stereo WAV", "*.wav")],
         )
         if filename:
-            project = captured_project(self.e, self.phrase)
-            self.start_wav_export(filename, form, tail, project, 0, self.phrase.w * self.phrase.span)
+            project = captured_project(self.e, phrase)
+            self.start_wav_export(filename, form, tail, project, 0, phrase.w * phrase.span)
 
     def save_phrase(self):
-        if self.phrase is None:
-            raise ValueError("Capture a completed phrase first")
+        name, phrase = self.current_phrase()
         path = filedialog.asksaveasfilename(
             parent=self.root,
-            title="Save captured phrase as a new project",
+            title=f"Save {name} as a new project",
             initialfile="Phrase.boustro",
             defaultextension=".boustro",
         )
@@ -1568,14 +1597,12 @@ class Editor:
             if folder.suffix.lower() != ".boustro":
                 folder = folder.with_name(folder.name + ".boustro")
             save_project_folder(
-                folder, captured_project(self.e, self.phrase), self.asset_dir
+                folder, captured_project(self.e, phrase), self.asset_dir
             )
-            self.message.set(f"Saved captured phrase to {folder.name}")
+            self.message.set(f"Saved {name} to {folder.name}")
 
     def preview_phrase(self, mirror):
-        if self.phrase is None:
-            raise ValueError("Capture a completed phrase first")
-        phrase = self.phrase
+        name, phrase = self.current_phrase()
         self.audition.start(
             self.e.bindings,
             self.asset_dir,
@@ -1586,7 +1613,7 @@ class Editor:
             block_size=self.block_size.get(),
         )
         self.message.set(
-            "Auditioning mirrored phrase" if mirror else "Auditioning captured phrase"
+            f"Auditioning {name}" + (" · mirrored" if mirror else "")
         )
 
     def import_effect(self, stock):
@@ -1736,6 +1763,7 @@ class Editor:
         index = self.arrangement.index
         if not self.e.song or not 0 <= index < len(self.e.song.names):
             raise ValueError("Select a song section first")
+        self.arrangement.apply_cell()
         if self.input.edit_modified():
             self.edit()
         self.release_exited_audio()
@@ -1945,7 +1973,10 @@ class Editor:
         if state == getattr(self, "last_draw", None):
             return
         self.last_draw = state
-        self.grid_caption.configure(text=f"Score grid   ·   {self.e.w} × {self.e.h}")
+        passage = self.graphics.passage(self.sel) if self.graphics else None
+        self.grid_caption.configure(
+            text=f"{passage['part']}   ·   {passage['section']}" if passage
+            else f"Score grid   ·   {self.e.w} × {self.e.h}")
         w, h = self.size()
         sx, sy = self.scroll
         audible = self.t.audible

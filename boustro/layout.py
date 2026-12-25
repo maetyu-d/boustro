@@ -15,6 +15,24 @@ def preference_path():
     return base / "boustro" / "grid-layout.json"
 
 
+def load_code_side():
+    """Where Arrangement shows a cell's code: below the timeline or to its right."""
+    try:
+        side = json.loads(preference_path().with_name("arrangement-layout.json").read_text())
+    except (OSError, ValueError):
+        side = None
+    return side if side in ("below", "right") else "below"
+
+
+def save_code_side(side):
+    path = preference_path().with_name("arrangement-layout.json")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(side))
+    except OSError:
+        pass  # The panel still moves for this session.
+
+
 class GridLayout:
     def __init__(self, split, inspectors, cell):
         self.path = preference_path()

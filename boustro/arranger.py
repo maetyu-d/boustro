@@ -6,7 +6,8 @@ import tkinter as tk
 from tkinter import ttk, simpledialog
 
 from .song import Song, entry_instruction
-from .syntax import bind, require, source
+from .syntax import bind, require, source, token
+from .layout import load_code_side, save_code_side
 from .notation import ARROWS, SELECTION, ink, notation, part_colour, short
 
 
@@ -14,15 +15,39 @@ def entry_caption(text):
     if not text:
         return ""
     instr = entry_instruction(text)
+    if instr.op == "entry_list":
+        # Name what the part plays. Its settings are in the code panel.
+        playing = [n for n in instr.args if n.op == "call" and n.args[0] in ("play", "flow")]
+        if playing:
+            instr = playing[0]
     if instr.op == "call" and instr.args[0] == "set":
         fields = bind(*instr.args)
         label = " · ".join(f"{k[:1].upper()}{k[1:]} {short(v)}" for k, v in fields.items())
-    elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "ramp", "gain")):
+    elif instr.op == "transpose" or (instr.op == "call" and instr.args[0] in ("flow", "play", "ramp", "gain")):
         title, detail = notation(instr)[:2]
         label = f"{title} · {detail}" if detail else title
     else:
         label = notation(instr)[0] if instr.op == "dir" else source(instr)
     return label
+
+
+def entry_actions(text):
+    """Split entry code at the breaks between instructions, given as ; or a new line."""
+    actions, current, depth, end = [], "", 0, 0
+    for match in token.finditer(text):
+        if match.start() != end:
+            break
+        end = match.end()
+        word = match[0]
+        if word == ";" and depth <= 0 or word.isspace() and "\n" in word and depth <= 0:
+            actions.append(current)
+            current = ""
+            continue
+        depth += (word in ("(", "[", "{")) - (word in (")", "]", "}"))
+        current += " " if word.isspace() and "\n" in word else word
+    # Keep anything unreadable, so checking the code reports it.
+    actions.append(current + text[end:])
+    return [action.strip() for action in actions if action.strip()]
 
 
 def rows(text):
@@ -132,59 +157,7 @@ class SongDialog(simpledialog.Dialog):
         self.result = (self.value,)
 
 
-from .panels import Panel
-
-
-class EntryCellDialog(simpledialog.Dialog):
-    def __init__(self, parent, scene, part, shared, override):
-        self.active = "occurrence" if override else "scene"
-        self.scope = tk.StringVar(parent, value=self.active)
-        self.enabled = tk.BooleanVar(parent)
-        self.drafts = {"scene": shared, "occurrence": override or shared}
-        self.has_override = override is not None
-        super().__init__(parent, f"{scene} · Playhead {part}")
-
-    def switch_scope(self):
-        self.drafts[self.active] = self.enabled.get(), self.box.get("1.0", "end-1c")
-        self.active = self.scope.get()
-        self.load_scope()
-
-    def load_scope(self):
-        enabled, text = self.drafts[self.active]
-        self.enabled.set(enabled)
-        self.box.delete("1.0", "end")
-        self.box.insert("1.0", text)
-        self.box.edit_reset()
-
-    def revert(self):
-        self.result = ("revert", False, "")
-        self.cancel()
-
-    def body(self, parent):
-        for key, title in (("occurrence", "This occurrence"), ("scene", "All occurrences of this scene")):
-            ttk.Radiobutton(parent, text=title, variable=self.scope, value=key,
-                            command=self.switch_scope).pack(anchor="w")
-        ttk.Checkbutton(parent, text="Play this part", variable=self.enabled).pack(anchor="w", pady=(6, 0))
-        ttk.Label(parent, text="Run once on section entry").pack(anchor="w", pady=(8, 2))
-        self.box = tk.Text(parent, height=3, width=45, font="TkFixedFont", undo=True)
-        self.load_scope()
-        self.box.pack(fill="x")
-        self.feedback = ttk.Label(parent, text="Example: set(step: 1/2)   ·   Leave blank for ordinary playback.")
-        self.feedback.pack(anchor="w", pady=4)
-        if self.has_override:
-            ttk.Button(parent, text="Revert to scene", command=self.revert).pack(anchor="w")
-        return self.box
-
-    def validate(self):
-        try:
-            entry_instruction(self.box.get("1.0", "end-1c"))
-        except ValueError as exc:
-            self.feedback.configure(text=str(exc))
-            return False
-        return True
-
-    def apply(self):
-        self.result = self.scope.get(), self.enabled.get(), self.box.get("1.0", "end-1c").strip()
+from .panels import CodeBox, Panel
 
 
 class ArrangementView(ttk.Frame):
@@ -196,6 +169,7 @@ class ArrangementView(ttk.Frame):
         self.index = 0
         self.part = None
         self.signature = None
+        self.ruler, self.lane = 58, 30
         self.heading = tk.StringVar()
         timeline = Panel(self, "Song timeline")
         timeline.pack(fill="both", expand=True)
@@ -236,17 +210,16 @@ class ArrangementView(ttk.Frame):
             bar, text="Edit Song…", command=lambda: editor.guard(editor.edit_song)
         ).pack(side="right")
 
-        footer = ttk.Frame(timeline.body, padding=(5, 3))
-        footer.pack(side="bottom", fill="x")
-        self.play_section = ttk.Button(
-            footer, text="Play from Selected Section", command=lambda: editor.guard(editor.play_from_section)
-        )
-        self.play_section.pack(side="left")
-        self.cell_info = tk.StringVar()
-        ttk.Label(footer, textvariable=self.cell_info, anchor="w", padding=(7, 3)).pack(
-            side="left", fill="x", expand=True)
-        layout = ttk.Frame(timeline.body)
-        layout.pack(fill="both", expand=True)
+        split = tk.PanedWindow(timeline.body, orient="vertical", sashwidth=7, sashrelief="flat",
+                               opaqueresize=True, borderwidth=0, background="#d4dddd")
+        split.pack(fill="both", expand=True)
+        layout = ttk.Frame(split)
+        split.add(layout, stretch="always")
+        cell = ttk.Frame(split, padding=(5, 3))
+        split.add(cell, stretch="never")
+        self.split, self.timeline_pane, self.code_pane = split, layout, cell
+        self.build_cell_editor(cell)
+        self.place_code(load_code_side())
         layout.columnconfigure(1, weight=1)
         layout.rowconfigure(0, weight=1)
         self.labels = tk.Canvas(layout, width=158, bg="#e4ebeb", highlightthickness=0)
@@ -259,7 +232,14 @@ class ArrangementView(ttk.Frame):
         vertical = ttk.Scrollbar(layout, orient="vertical", command=self.scroll_rows)
         horizontal.grid(row=1, column=1, sticky="ew")
         vertical.grid(row=0, column=2, sticky="ns")
-        self.chart.configure(xscrollcommand=horizontal.set, yscrollcommand=vertical.set)
+        def show_horizontal(first, last):
+            horizontal.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                horizontal.grid_remove()
+            else:
+                horizontal.grid()
+
+        self.chart.configure(xscrollcommand=show_horizontal, yscrollcommand=vertical.set)
         self.chart.bind("<Configure>", lambda _: self.invalidate())
         self.chart.bind("<Button-1>", self.click)
         self.chart.bind("<Double-Button-1>", self.open_cell)
@@ -275,6 +255,176 @@ class ArrangementView(ttk.Frame):
                 lambda: editor.pause() if editor.t.playing else editor.play()
             ),
         )
+
+    def build_cell_editor(self, parent):
+        editor = self.editor
+        self.loaded = None
+        self.stored = {}
+        self.code_state = None
+        self.scope = tk.StringVar(self, value="scene")
+        self.enabled = tk.BooleanVar(self)
+        top = ttk.Frame(parent)
+        top.pack(fill="x")
+        self.cell_info = tk.StringVar()
+        self.cell_title = ttk.Label(top, textvariable=self.cell_info, anchor="w", font=("Helvetica Neue", -12, "bold"))
+        self.cell_options = [
+            *(ttk.Radiobutton(top, text=title, variable=self.scope, value=value, command=self.change_scope)
+              for value, title in (("scene", "Every use of this scene"), ("occurrence", "This section only"))),
+            ttk.Checkbutton(top, text="Play this part", variable=self.enabled)]
+        bottom = ttk.Frame(parent)
+        bottom.pack(side="bottom", fill="x")
+        def button(text, command, **options):
+            return ttk.Button(bottom, text=text, command=lambda: editor.guard(command), **options)
+
+        self.play_section = button("Play from Selected Section", editor.play_from_section)
+        self.side_button = button("", self.swap_code)
+        self.override_button = button("Remove Override", self.remove_override)
+        self.revert_button = button("Revert", self.discard, width=7)
+        self.apply_button = button("Apply", self.apply_cell, width=7)
+        self.code_status = ttk.Label(bottom, anchor="w", padding=(7, 3), width=1)
+        self.code_status.bind("<Configure>", lambda event: self.code_status.configure(
+            wraplength=max(1, event.width - 16)))
+        self.code_rows = top, bottom
+        self.code = CodeBox(parent, height=5, wrap="word")
+        scroll = ttk.Scrollbar(parent, orient="vertical", command=self.code.yview)
+        self.code.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y", pady=3)
+        self.code.pack(fill="both", expand=True, pady=3)
+        for key in ("Command-Return", "Control-Return") if self.tk.call("tk", "windowingsystem") == "aqua" else ("Control-Return",):
+            self.code.bind(f"<{key}>", lambda _: editor.guard(self.apply_cell) or "break")
+
+    def swap_code(self):
+        self.place_code("below" if self.code_side == "right" else "right")
+        save_code_side(self.code_side)
+
+    def place_code(self, side):
+        """Put the code under the timeline or beside it, stacking its controls to fit."""
+        self.code_side = side
+        right = side == "right"
+        self.side_button.configure(text="Move Below" if right else "Move to Right")
+        self.split.configure(orient="horizontal" if right else "vertical")
+        self.split.paneconfigure(self.timeline_pane, minsize=300 if right else 120)
+        self.split.paneconfigure(self.code_pane, minsize=250 if right else 130,
+                                 width=300 if right else "", height="" if right else 155)
+        top, bottom = self.code_rows
+        for frame, stretch in ((top, 0), (bottom, 0 if right else 1)):
+            for column in range(5):
+                frame.columnconfigure(column, weight=int(column == stretch or right and frame is bottom and column < 2))
+        self.cell_title.grid(row=0, column=0, sticky="ew")
+        for i, option in enumerate(self.cell_options):
+            option.grid(row=i + 1 if right else 0, column=0 if right else i + 1, sticky="w", padx=(0 if right else 10, 0))
+        layout = ((self.code_status, 0, 0, 2), (self.revert_button, 1, 0, 1), (self.apply_button, 1, 1, 1),
+                  (self.override_button, 2, 0, 1), (self.side_button, 2, 1, 1), (self.play_section, 3, 0, 2)) if right else (
+                 (self.play_section, 0, 0, 1), (self.code_status, 0, 1, 1), (self.side_button, 0, 2, 1),
+                 (self.override_button, 1, 2, 1), (self.revert_button, 0, 3, 1), (self.apply_button, 0, 4, 1))
+        for widget, row, column, span in layout:
+            widget.grid(row=row, column=column, columnspan=span, sticky="ew")
+        self.show_override_button()
+        self.invalidate()
+
+    def show_override_button(self):
+        if self.loaded and self.loaded[1] is not None and self.overridden:
+            self.override_button.grid()
+        else:
+            self.override_button.grid_remove()
+
+    def draft(self):
+        return self.enabled.get(), "; ".join(entry_actions(self.code.text()))
+
+    def dirty(self):
+        if self.loaded is None or self.loaded[1] is None:
+            return False
+        enabled, text = self.stored[self.scope.get()]
+        return self.draft() != (enabled, "; ".join(entry_actions(text)))
+
+    def blocks(self, index, part):
+        """Keep the selection on a cell whose code has not been applied."""
+        if (index, part) != (self.index, self.part) and self.dirty():
+            self.editor.message.set("Apply or revert this cell's code before moving to another.")
+            return True
+        return False
+
+    def require_applied(self):
+        require(not self.dirty(), "Apply or revert this cell's code first")
+
+    def show_code(self):
+        enabled, text = self.stored[self.scope.get()]
+        self.shown = self.scope.get()
+        self.enabled.set(enabled)
+        cursor = self.code.index("insert")
+        self.code.configure(state="normal")
+        self.code.replace("1.0", "end-1c", "\n".join(entry_actions(text)))
+        self.code.mark_set("insert", cursor)
+        self.code.edit_reset()
+        self.code_state = None
+
+    def change_scope(self):
+        # Edited code moves to the chosen scope. Untouched code is replaced by that scope's own.
+        enabled, text = self.stored[self.shown]
+        if self.draft() == (enabled, "; ".join(entry_actions(text))):
+            self.show_code()
+        self.shown = self.scope.get()
+        self.code_state = None
+
+    def discard(self):
+        if self.loaded is not None and self.loaded[1] is not None:
+            self.show_code()
+
+    def load_cell(self):
+        """Show the selected cell's code, keeping a draft while its cell stays selected."""
+        song = self.editor.e.song
+        name = song.names[self.index] if song else ""
+        if not song or self.part is None:
+            self.loaded = (self.index, None)
+            self.cell_info.set(name)
+            self.enabled.set(False)
+            self.code.configure(state="normal")
+            self.code.delete("1.0", "end")
+            self.code.configure(state="disabled")
+            self.code_state = None
+            return
+        data = self.editor.e.project["song"]
+        key = str(self.part)
+        override = data["timeline"][self.index].get("overrides", {}).get(key)
+        shared = self.part in data["scenes"][name], data.get("entryCells", {}).get(name, {}).get(key, "")
+        stored = {"scene": shared, "occurrence": (override["enabled"], override["source"]) if override else shared}
+        target = self.index, self.part
+        same = self.loaded == target
+        if same and (self.dirty() or stored == self.stored and self.overridden == bool(override)):
+            return
+        self.loaded, self.stored, self.overridden = target, stored, bool(override)
+        self.cell_info.set(f"{name} · {self.editor.e.heads[self.part].sequence}")
+        self.scope.set("occurrence" if override else "scene")
+        self.show_code()
+        if not same:
+            self.code.mark_set("insert", "1.0")
+            self.code.yview_moveto(0)
+
+    def update_code(self):
+        """Colour the code and report mistakes as it is typed."""
+        active = self.loaded is not None and self.loaded[1] is not None
+        state = active, self.code.text(), self.enabled.get(), self.scope.get()
+        if state == self.code_state:
+            return
+        self.code_state = state
+        self.code.colour()
+        dirty, valid = self.dirty(), True
+        status = "One instruction per line, run once when the section starts"
+        if not active:
+            status = "Select a part's cell to edit its code" if self.editor.e.song else ""
+        elif dirty:
+            shortcut = "⌘↩" if self.tk.call("tk", "windowingsystem") == "aqua" else "Ctrl+Enter"
+            status = f"Not applied yet · {shortcut} to apply"
+            try:
+                entry_instruction(self.draft()[1])
+            except ValueError as exc:
+                valid, status = False, str(exc)
+        self.code_status.configure(text=status)
+        self.show_override_button()
+        for button, on in ((self.apply_button, dirty and valid), (self.revert_button, dirty),
+                           (self.override_button, active and self.overridden and not dirty),
+                           *((b, active) for b in self.cell_options)):
+            button.state(["!disabled" if on else "disabled"])
 
     def zoom_factor(self):
         value = self.zoom.get()
@@ -301,7 +451,7 @@ class ArrangementView(ttk.Frame):
 
     def select(self, index):
         song = self.editor.e.song
-        if song and 0 <= index < len(song.names):
+        if song and 0 <= index < len(song.names) and not self.blocks(index, self.part):
             self.index = index
             self.invalidate()
             self.draw()
@@ -323,14 +473,15 @@ class ArrangementView(ttk.Frame):
         i = bisect_right(self.edges, self.chart.canvasx(event.x)) - 1
         if not 0 <= i < len(self.edges) - 1:
             return
+        row = int((self.chart.canvasy(event.y) - self.ruler) // self.lane)
+        part = self.parts[row]["id"] if 0 <= row < len(self.parts) else None
+        if self.blocks(i, part):
+            return
         self.index = i
-        row = int((self.chart.canvasy(event.y) - 58) // 30)
-        if 0 <= row < len(self.parts):
-            self.part = self.parts[row]["id"]
+        self.part = part
+        if part is not None:
             if event.state & 1:
                 self.editor.guard(lambda: self.toggle(self.part))
-        else:
-            self.part = None
         self.invalidate()
         self.draw()
 
@@ -339,15 +490,18 @@ class ArrangementView(ttk.Frame):
             ids = [p["id"] for p in self.parts]
             index = ids.index(self.part) if self.part in ids else -1
             index = max(-1, min(len(ids) - 1, index + delta))
-            self.part = ids[index] if index >= 0 else None
+            part = ids[index] if index >= 0 else None
+            if self.blocks(self.index, part):
+                return
+            self.part = part
             self.draw()
             if self.part is not None:
-                top = 58 + 30 * index
+                top = self.ruler + self.lane * index
                 visible = self.chart.canvasy(0)
                 height = self.chart.winfo_height()
-                if top < visible or top + 30 > visible + height:
-                    offset = top if top < visible else top + 30 - height
-                    self.scroll_rows("moveto", offset / (60 + 30 * len(ids)))
+                if top < visible or top + self.lane > visible + height:
+                    offset = top if top < visible else top + self.lane - height
+                    self.scroll_rows("moveto", offset / (self.ruler + 2 + self.lane * len(ids)))
 
     def open_cell(self, event):
         self.click(event)
@@ -355,27 +509,41 @@ class ArrangementView(ttk.Frame):
             self.editor.guard(self.edit_cell)
 
     def edit_cell(self):
-        data = self.data()
-        scene = data["timeline"][self.index]["scene"]
-        members = data["scenes"][scene]
-        key = str(self.part)
-        section = data["timeline"][self.index]
-        override = section.get("overrides", {}).get(key)
-        shared = self.part in members, data.get("entryCells", {}).get(scene, {}).get(key, "")
-        result = EntryCellDialog(self, scene, self.part, shared,
-                                 (override["enabled"], override["source"]) if override else None).result
-        if result is None:
+        self.draw()
+        self.code.focus_set()
+
+    def apply_cell(self):
+        if not self.dirty():
             return
-        scope, enabled, text = result
-        if scope == "revert":
-            del section["overrides"][key]
-            if not section["overrides"]:
-                del section["overrides"]
-        elif scope == "occurrence":
+        enabled, text = self.draft()
+        entry_instruction(text)
+        data = self.song_copy()
+        section = data["timeline"][self.index]
+        key = str(self.part)
+        if self.scope.get() == "occurrence":
             section.setdefault("overrides", {})[key] = {"enabled": enabled, "source": text}
         else:
-            self.set_scene_cell(data, scene, key, enabled, text)
-        self.editor.apply_song(data)
+            self.set_scene_cell(data, section["scene"], key, enabled, text)
+        self.finish_cell(data)
+
+    def remove_override(self):
+        data = self.data()
+        section = data["timeline"][self.index]
+        del section["overrides"][str(self.part)]
+        if not section["overrides"]:
+            del section["overrides"]
+        self.finish_cell(data)
+
+    def finish_cell(self, data):
+        # Let the applied code replace the draft. Put the draft back if the song is refused.
+        loaded, self.loaded = self.loaded, None
+        try:
+            self.editor.apply_song(data)
+        except Exception:
+            self.loaded = loaded
+            raise
+        self.invalidate()
+        self.draw()
 
     def set_scene_cell(self, data, scene, key, enabled, text):
         cells = data.setdefault("entryCells", {}).setdefault(scene, {})
@@ -394,6 +562,10 @@ class ArrangementView(ttk.Frame):
             members.remove(self.part)
 
     def data(self):
+        self.require_applied()
+        return self.song_copy()
+
+    def song_copy(self):
         import copy
 
         return copy.deepcopy(self.editor.e.project["song"])
@@ -507,7 +679,8 @@ class ArrangementView(ttk.Frame):
                 b.state(["!disabled" if enabled else "disabled"])
             if not song:
                 self.part = None
-                self.cell_info.set("")
+                self.load_cell()
+                self.update_code()
                 self.heading.set("No arrangement")
                 c.configure(scrollregion=(0, 0, 1, 1))
                 self.labels.configure(scrollregion=(0, 0, 158, 1))
@@ -528,37 +701,33 @@ class ArrangementView(ttk.Frame):
                 song.starts[self.index + 1] - song.starts[self.index]
             ) / song.meter
             self.heading.set(
-                f"{song.names[self.index]} · {length} bars    /    {bars} bars total"
+                f"{song.names[self.index]} · from bar {1 + song.starts[self.index] / song.meter} · {length} bars"
+                f"    /    {bars} bars total"
             )
-            self.cell_info.set("Double-click to edit  ·  Shift-click to toggle  ·  Gold marks overrides  ·  Edits reset playback")
+            self.load_cell()
             factor = self.zoom_factor()
             self.scale = max(1, c.winfo_width() - 2) * factor / float(song.end)
             self.edges = [float(v) * self.scale for v in song.starts]
-            bottom = 58 + 30 * len(parts)
+            # Turn the names of narrow sections upright, and shrink the rows to show more parts.
+            narrow = min(b - a for a, b in zip(self.edges, self.edges[1:])) < 62
+            self.ruler = 96 if narrow else 58
+            self.lane = max(20, min(30, (c.winfo_height() - self.ruler - 2) // max(1, len(parts))))
+            ruler, lane = self.ruler, self.lane
+            bottom = ruler + lane * len(parts)
             c.configure(scrollregion=(0, 0, self.edges[-1] + 1, bottom + 2))
             self.labels.configure(scrollregion=(0, 0, 158, bottom + 2))
-            if native:
-                if self.part is not None:
-                    name = song.names[self.index]
-                    data = e.project["song"]
-                    k = str(self.part)
-                    override = data["timeline"][self.index].get("overrides",{}).get(k)
-                    on = override["enabled"] if override else self.part in song.scenes[name]
-                    text = override["source"] if override else data.get("entryCells",{}).get(name,{}).get(k,"")
-                    scope = "This occurrence" if override else "Scene"
-                    self.cell_info.set(f"{name} · {e.heads[self.part].sequence} · {scope}    {text or ('Play' if on else 'Off')}")
-            else:
+            if not native:
                 self.labels.create_text(
                     12, 39, text="Playhead / part", anchor="w", font="TkHeadingFont", fill="#395553"
                 )
                 for j, p in enumerate(parts):
-                    y = 58 + j * 30
+                    y = ruler + j * lane
                     label = p["sequence"] if p["sequence"] != "main" else p["instrument"]
-                    self.labels.create_rectangle(5, y + 5, 38, y + 25,
+                    self.labels.create_rectangle(5, y + 2, 38, y + lane - 2,
                                                  fill=part_colour(p["id"]), outline="")
-                    self.labels.create_text(21, y + 15, text=f"{p['id']}{ARROWS[p['direction']]}", font=("Menlo", -10, "bold"), fill=ink(part_colour(p["id"])))
-                    self.labels.create_text(44, y + 15, text=label, anchor="w", width=112, fill="#192f36")
-                    self.labels.create_line(0, y + 30, 158, y + 30, fill="#d6ddda")
+                    self.labels.create_text(21, y + lane / 2, text=f"{p['id']}{ARROWS[p['direction']]}", font=("Menlo", -10, "bold"), fill=ink(part_colour(p["id"])))
+                    self.labels.create_text(44, y + lane / 2, text=label, anchor="w", width=112, fill="#192f36")
+                    self.labels.create_line(0, y + lane, 158, y + lane, fill="#d6ddda")
                 for i, name in enumerate(song.names):
                     x, r = self.edges[i : i + 2]
                     active = i == self.index
@@ -566,12 +735,16 @@ class ArrangementView(ttk.Frame):
                         x,
                         0,
                         r,
-                        58,
+                        ruler,
                         fill="#c8e3de" if active else "#eef3f3",
                         outline="white",
                     )
                     fg = "#193c3a"
-                    if r - x >= 32:
+                    if 8 <= r - x < 62:
+                        title, font = self.editor.fit_label(name, ruler - 12, min(11, int(r - x)), "bold")
+                        c.create_text((x + r) / 2, ruler - 6, text=title, anchor="w", angle=90, font=font, fill=fg,
+                                      tags="section_name")
+                    elif r - x >= 62:
                         c.create_text(
                             x + 5,
                             12,
@@ -582,23 +755,23 @@ class ArrangementView(ttk.Frame):
                         title, font = self.editor.fit_label(name, int(r-x-8), 13, "bold")
                         c.create_text(x + 4, 37, text=title, anchor="w", font=font, fill=fg)
                     for j, p in enumerate(parts):
-                        y = 58 + j * 30
+                        y = ruler + j * lane
                         override = e.project["song"]["timeline"][i].get("overrides", {}).get(str(p["id"]))
                         on = override["enabled"] if override else p["id"] in song.scenes[name]
                         c.create_rectangle(
                             x,
                             y,
                             r,
-                            y + 30,
+                            y + lane,
                             fill="#f0f6f3" if active else "white",
                             outline="#dbe2de",
                         )
                         if on:
                             c.create_rectangle(
                                 x + 1,
-                                y + 5,
+                                y + 3,
                                 max(x + 2, r - 1),
-                                y + 25,
+                                y + lane - 3,
                                 fill=part_colour(p["id"]),
                                 outline="",
                             )
@@ -608,24 +781,22 @@ class ArrangementView(ttk.Frame):
                             corner = min(9, r - x)
                             c.create_polygon(r-corner, y+1, r-1, y+1, r-1, y+corner,
                                              fill="#e5a21e", outline="#745418", tags="occurrence_override")
-                        if text and r - x >= 20:
+                        if text and r - x >= 44:
                             label = entry_caption(text)
                             summary, font = self.editor.fit_label(label, int(r-x-10), 12, "normal")
-                            c.create_text(x + 4, y + 15, anchor="w", font=font, text=summary,
+                            c.create_text(x + 4, y + lane / 2, anchor="w", font=font, text=summary,
                                           fill=ink(part_colour(p["id"])) if on else "#172e35", tags="entry_summary")
                         if active and self.part == p["id"]:
-                            scope = "This occurrence" if override else "Scene"
-                            self.cell_info.set(f"{name} · {p['sequence']} · {scope}    "
-                                               + (text or ("Play" if on else "Off")))
-                            c.create_rectangle(x + 1, y + 1, r - 1, y + 29,
+                            c.create_rectangle(x + 1, y + 1, r - 1, y + lane - 1,
                                                outline=SELECTION, width=2)
                     if active:
-                        c.create_line(x, 56, r, 56, fill=SELECTION, width=3)
+                        c.create_line(x, ruler - 2, r, ruler - 2, fill=SELECTION, width=3)
                 self.cursor = c.create_line(0, 0, 0, bottom, fill="#c73c3c", width=2)
+        self.update_code()
         if song:
             x = min(float(song.end), self.editor.t.audible) * self.scale
             if not native:
-                self.chart.coords(self.cursor, x, 0, x, 58 + 30 * len(parts))
+                self.chart.coords(self.cursor, x, 0, x, self.ruler + self.lane * len(parts))
             if self.follow.get() and self.editor.t.playing:
                 left = self.chart.canvasx(0)
                 if x < left or x > left + self.chart.winfo_width() - 2:

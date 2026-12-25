@@ -1,6 +1,40 @@
 import tkinter as tk
 from tkinter import ttk
 
+from .syntax import functions, methods, read_only_names, token
+
+
+class CodeBox(tk.Text):
+    """A text box that colours boustro instructions."""
+
+    def __init__(self, parent, **options):
+        super().__init__(parent, font=("Menlo", 12), padx=7, pady=6, undo=True, foreground="#203642",
+                         background="#fafcfd", insertbackground="#203642", **options)
+        for tag, color in (("command", "#005b74"), ("literal", "#784083"), ("number", "#a0441b")):
+            self.tag_configure(tag, foreground=color)
+        self.tag_raise("sel")
+
+    def text(self):
+        return self.get("1.0", "end-1c")
+
+    def colour(self):
+        text = self.text()
+        for tag in ("command", "literal", "number"):
+            self.tag_remove(tag, "1.0", "end")
+        if len(text) > 8192:
+            return
+        for match in token.finditer(text):
+            word = match[0]
+            if word in functions or word in methods:
+                tag = "command"
+            elif word in read_only_names or word.startswith(('"', "\\")):
+                tag = "literal"
+            elif word[0].isdigit() or (word.startswith(".") and len(word) > 1):
+                tag = "number"
+            else:
+                continue
+            self.tag_add(tag, f"1.0+{match.start()}c", f"1.0+{match.end()}c")
+
 
 class Panel(tk.Frame):
     """A titled workspace with a persistent outline and a native control surface."""

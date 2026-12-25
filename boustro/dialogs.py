@@ -39,7 +39,7 @@ def fields(parent, title, *rows):
 
 def show_phrase_events(parent, phrase):
     window = tk.Toplevel(parent)
-    window.title("Captured phrase events")
+    window.title("Phrase events")
     window.transient(parent)
     window.columnconfigure(0, weight=1)
     window.rowconfigure(1, weight=1)

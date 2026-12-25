@@ -9,9 +9,21 @@ import subprocess
 import tempfile
 import time
 
-from boustro.server import decode, message
+from boustro.server import MANAGED_START_SECONDS, decode, message
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def window_check():
+    """Compile the window check once; reuse it until its source changes."""
+    source = ROOT / "tests/macos_window.swift"
+    cache = ROOT / "build/macos"
+    binary = cache / "macos_window"
+    if not binary.exists() or binary.stat().st_mtime <= source.stat().st_mtime:
+        cache.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["xcrun", "swiftc", "-module-cache-path", cache / "swift-cache",
+                        source, "-o", binary], check=True)
+    return binary
 
 
 def check_audio(binary, scratch, env):
@@ -31,7 +43,8 @@ def check_audio(binary, scratch, env):
         text=True,
     ) as player:
         try:
-            deadline = time.monotonic() + 10
+            # Allow the app's full startup limit plus playback; the loops end as soon as it exits.
+            deadline = time.monotonic() + MANAGED_START_SECONDS + 10
             while time.monotonic() < deadline:
                 children = subprocess.run(
                     ["pgrep", "-P", str(player.pid)],
@@ -111,17 +124,7 @@ def main():
         assert [
             int(json.loads(line)["degree"]) for line in result.splitlines()
         ] == [0, 2, 4, 4, 2, 1, 0]
-        subprocess.run(
-            [
-                "xcrun",
-                "swift",
-                "-module-cache-path",
-                ROOT / "build/macos/swift-cache",
-                ROOT / "tests/macos_window.swift",
-                app,
-            ],
-            check=True,
-        )
+        subprocess.run([window_check(), app], check=True)
         check_audio(binary, directory, env)
         subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
 

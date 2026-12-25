@@ -837,7 +837,40 @@ acid(36,1/4,0.15)
 
 A definition occupies one grid cell and is available throughout the project, even before a playhead visits it. Each body contains one instruction. Arguments can be positional or named. Parameters are local to the invocation. Calls can nest up to 16 levels. Recursive calls are rejected. Use at most 128 unique definitions and 32 parameters per function.
 
-### 10. Structured randomness
+### 10. Written phrases
+
+~~~supercollider
+def riff = phrase([0,36],[3/2,43,accent:0.7],[2,[41,48],hold:1/2],beats:4,amp:0.12)
+play(riff)
+play(riff,beats:16)
+play(riff.transpose(5))
+play(riff.mirror(axis:\x))
+p = phrase([0,t%7],[1/2,4],beats:1)
+play(riff.without(3/2))
+play(riff.with([0,38],[2,hits:3,step:1/2],[3,46]))
+def fill = riff.with([3,46]).transpose(5)
+play(fill)
+~~~
+
+Each event gives its beat within the phrase, its pitch, then any named note parameters. An array of pitches is a chord. Events can be in any order and can overlap. Gaps are silent. Beats sets the length. Parameters after the events apply to every event that has no value of its own. Column sets the column width for slicing and mirroring, and defaults to the project tick. The length must be a whole number of columns.
+
+A definition with an equals sign names a constant phrase for the whole project, even before a playhead visits it. A phrase built inside another cell can use expressions, read once when the cell runs. A variable with the same name takes priority on its own playhead.
+
+The part that plays a phrase supplies its instrument, defaults and scale. An event's own value comes first, then the phrase's shared value, then the part's set value, then the instrument's default. A phrase with one lane uses the part's own voice, so a persistent instrument can slide into it from a note. Several lanes, for example from interleaveY, use separate voices, as captured phrases do. Hits spread over the event's step, and strokes at or past the phrase end are dropped.
+
+Playing a phrase counts as one timed step for flowStep and masks. With beats, play loops the phrase and cuts it off to fill exactly that length. All its notes are read when it starts, so edits are heard the next time it plays. The transpose method returns a new phrase shifted in semitones. Raw and variant instruments keep their written values. Both work on captured phrases too.
+
+Use without and with to vary a phrase without writing it out again. Both return a new phrase and leave the original alone. The without method drops the notes on the beats it lists. The with method takes events in the same form as phrase, and applies them in order. On a beat that already has a note, it changes only the values given, so [2,hits:3] keeps the pitch. A new pitch replaces the whole beat, chord included. On an empty beat it adds a note, which needs a pitch and takes the phrase's shared values. Beats must match exactly, and a beat with nothing to drop or change is an error. A pitch given after transpose is the pitch you hear. The without method also works on captured phrases. The with method needs a written one, and can only add notes to a phrase with one lane.
+
+A definition can also name a variation of another named phrase, or combine several, as in def pair = [riff,fill].interleaveX(strip:16). It can use without, with, transpose, duplicate, sliceX, sliceY, interleaveX, interleaveY, mirror and repeat, with constant arguments. Methods that depend on the playing part or on chance, such as reharmonise and randomise, belong in the cell that plays the phrase. Definitions can be in any order. Editing a phrase also changes every variation of it, from the next time each one plays. An edit that would break a variation is refused and names it. Variations can build on each other up to 16 deep.
+
+In an arrangement entry, use play(riff,beats:sectionLength). It starts on the section downbeat and replaces the part's active flows and queued notes, as a flow does. When it ends, the part resumes its pending grid cell. Put settings such as set and use before play, because the phrase reads them when it starts. If the next section leaves the part out, or gives it a new play or flow, the remaining notes are cancelled.
+
+A phrase holds up to 1,024 events, and a score up to 1,024 named phrases.
+
+In the editor, a phrase cell shows its name, note count and length. A named variation shows its name and how it is made. The commands in the Phrase menu that inspect, audition, save and export accept a selected phrase cell. Convert Row to Phrase writes a row of constant note, rest and wait cells as one definition.
+
+### 11. Structured randomness
 
 ~~~supercollider
 note(choose([0,2,4,7],weights:[5,2,3,1],avoidRepeat:true))

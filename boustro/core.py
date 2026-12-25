@@ -12,7 +12,7 @@ from .syntax import declarations, Error, Node, node, parse, source, bind, valida
 from .sampling import AudioReplay, SampleBank
 from .song import Song
 from . import harmony, composition, vocoder
-from .material import Material, transformed, integer
+from .material import Material, WrittenEvent, WrittenPhrase, transformed, integer
 
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
 ARROW = dict(zip("><^v", DIR))
@@ -89,6 +89,7 @@ def is_constant(value):
             "unary",
             "array",
             "record",
+            "phrase",
         ) and is_constant(value.args)
     return not isinstance(value, tuple) or all(is_constant(x) for x in value)
 
@@ -517,6 +518,7 @@ class Engine:
             require(p not in self.grid, "duplicate cell")
             self.grid[p] = parse(c["source"],custom=custom)
         self.definitions = composition.definitions(self.grid)
+        self.named_phrases = {}
         for h in project["playheads"]:
             known(h, "id sequence x y direction instrument audible")
             require(h["id"] not in self.heads, "duplicate playhead")
@@ -528,6 +530,7 @@ class Engine:
         for instr in self.grid.values():
             self.work = 0
             self.check_authored_instruction(instr)
+        self.check_variations()
         self.work = 0
 
     def _make_head(self, h):
@@ -662,7 +665,41 @@ class Engine:
         return Spectral(self.now, head, mode, source,
                         num(amount), num(decay), num(after))
 
+    def check_phrases(self, value, keep=False):
+        """Validate constant phrases, accepting any instrument that can play every event."""
+        if isinstance(value, Node) and value.op == "phrase":
+            if not is_constant(value):
+                return
+            self.check_playable(self.constant_phrase(value) if keep else self.build_phrase(value, None))
+            return
+        if isinstance(value, tuple):
+            for item in value:
+                self.check_phrases(item, keep)
+
+    def check_playable(self, phrase):
+        failures = []
+        for b in self.bindings:
+            part = SimpleNamespace(binding=b, sequence="", id=0, audible=False,
+                                   defaults={}, scale=None, step=F(1))
+            try:
+                for _, _, event in phrase.strokes():
+                    self.written_strokes(part, event)
+                return
+            except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
+                failures.append(str(exc))
+        raise Error("invalid phrase: " + ", ".join(dict.fromkeys(failures)))
+
+    def check_variations(self):
+        """Build phrases derived from other named phrases, so mistakes show before playback."""
+        for name, (params, body) in self.definitions.items():
+            if params is None and body.op != "phrase":
+                try:
+                    self.check_playable(self.named_phrase(name))
+                except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
+                    raise Error(f"phrase {name}: {exc}") from exc
+
     def check_authored_instruction(self, instr):
+        self.check_phrases(instr, keep=instr.op == "definition")
         base = base_instruction(instr)
         if base.op == "call" and base.args[0] in ("chord", "note", "emit", "set", "use", "ramp", "send", "fx", "spectral", "vocode"):
             # A shared cell may execute under any configured binding.
@@ -769,6 +806,9 @@ class Engine:
 
     def measure(self, value):
         """Count logical references, including nested arrays sharing the same values."""
+        if isinstance(value, Node) and value.op == "phrase":
+            self.charge(1 + len(value.args[0]))
+            return
         self.charge(1)
         if isinstance(value, composition.Pattern):
             self.measure(value.values)
@@ -829,6 +869,9 @@ class Engine:
         previous = {p: self.grid.get(p, EMPTY) for p in changes}
         if any(n.op=="definition" or previous[p].op=="definition" for p,n in changes.items()):
             self.definitions = composition.definitions({**self.grid,**changes})
+            # A variation is rebuilt, because a phrase it is based on may have changed.
+            live = {id(body) for params, body in self.definitions.values() if params is None and body.op == "phrase"}
+            self.named_phrases = {k: v for k, v in self.named_phrases.items() if k in live}
         self.grid.update(changes)
         self.grid_revision += 1
         self.trace.append((self.now, owner, "write", previous))
@@ -911,8 +954,12 @@ class Engine:
             sources[pos] = s
             self.measure(changes[pos])
             self.check_authored_instruction(changes[pos])
-        if custom or self.definitions:
-            composition.definitions({**self.grid,**changes})
+        if custom or self.definitions or any(n.op == "definition" for n in changes.values()):
+            draft = copy.copy(self)
+            draft.definitions = composition.definitions({**self.grid,**changes})
+            if any(n.op == "definition" or self.grid.get(p, EMPTY).op == "definition" for p, n in changes.items()):
+                draft.named_phrases = {k: v for k, v in self.named_phrases.items() if v[0].op == "phrase"}
+                draft.check_variations()
         require(len(self.edits) < 256, "pending edit limit")
         due = self.now if beat is None else F(beat)
         require(due >= self.now, "edit behind frontier")
@@ -983,11 +1030,12 @@ class Engine:
                 head = self.heads[i]
                 if instruction and head.status == "running":
                     self.work = 0
+                    self.immediate = 0
                     rng = head.rng.getstate()
                     try:
                         actions = instruction.args if instruction.op == "entry_list" else (instruction,)
                         for action in actions:
-                            route = self.eval(action, head)
+                            route = self.entry_action(action, head)
                             if isinstance(route, TimedRoute):
                                 self.enter_flow(head, route, section_entry=True)
                     except (ValueError, KeyError, ArithmeticError, TypeError, IndexError, RecursionError) as exc:
@@ -1176,6 +1224,25 @@ class Engine:
                     break
         return self.batch
 
+    def entry_action(self, action, h):
+        """Run one section entry instruction. Playing a phrase redirects the part, as a flow does."""
+        base = base_instruction(action)
+        if base.op != "call" or base.args[0] != "play":
+            return self.eval(action, h)
+        step = h.step_index
+        if h.flow_returns:
+            resume = h.flow_returns[0]
+            self.trace.append((self.now, h.id, "flow", tuple(h.flow_returns)))
+            h.x, h.y, h.direction = resume.cell.x, resume.cell.y, resume.direction
+            step = resume.resume_step
+            h.clear_flows()
+        self.cancel_queued_onsets(h.id)
+        h.step_index = 0
+        try:
+            self.eval(action, h)
+        finally:
+            h.step_index = step
+
     def enter_flow(self, h, route, *, section_entry=False):
         end = route.end
         direction = h.direction
@@ -1318,12 +1385,21 @@ class Engine:
         else:
             h.locals[target] = F(0)
 
+    def value(self, n, h):
+        """Evaluate an argument. Here transpose returns a new phrase and may not rewrite a cell."""
+        if n.op == "method" and n.args[1] == "transpose":
+            self.charge(1)
+            phrase = self.value(n.args[0], h)
+            require(isinstance(phrase, Material) and phrase.span, "expected a phrase to transpose")
+            return self.transposed_phrase(phrase, num(self.value(bind("transpose", n.args[2], True)["semitones"], h)))
+        return self.eval(n, h)
+
     def eval(self, n, h, *, semitones=F(0), sounding=True):
         self.charge(1)
         op, a = n
 
         def ev(child):
-            return self.eval(child, h)
+            return self.value(child, h)
 
         if op == "transpose":
             return self.eval(a[1], h, semitones=num(semitones + num(ev(a[0]))), sounding=sounding)
@@ -1367,6 +1443,8 @@ class Engine:
             return
         if op == "id":
             k = a[0]
+            if h is None:
+                return self.named_phrase(k)  # A definition reads other definitions, never a part's variables.
             if h.counter_ramps:
                 ramp = h.counter_ramps.get(h.counter_key(k))
                 if ramp:
@@ -1393,6 +1471,8 @@ class Engine:
                 return num(h.counter_bases.get(k, 0) + (self.now - max(start, h.counter_origins.get(k, 0))) / (end - start))
             if k in h.locals:
                 return h.locals[k]
+            if k in self.definitions and self.definitions[k][0] is None:
+                return self.named_phrase(k)
             if k in self.evolution:
                 return self.evolution[k].value(min(self.now,self.evolution[k].end))
             if k in self.mods:
@@ -1411,6 +1491,12 @@ class Engine:
             h.counter_ramps.pop(a[0], None)
             h.locals[a[0]] = copy.copy(value) if isinstance(value,composition.Pattern) else value
             return
+        if op == "vary":
+            phrase = ev(a[0])
+            require(isinstance(phrase, Material) and phrase.span, f"{a[1]} expects a phrase")
+            return self.varied_phrase(phrase, a[1], a[2], h)
+        if op == "phrase":
+            return self.build_phrase(n, h)
         if op == "array":
             return tuple(map(ev, a))
         if op == "record":
@@ -1507,6 +1593,10 @@ class Engine:
             require(self.song and 0<self.song_index<=len(self.song.names),"section needs an arrangement")
             scene = self.song.names[self.song_index-1]
             require(p.get("name",scene)==scene,"section name mismatch")
+            # Set these first: an inherited entry may play a phrase at once.
+            density = num(p.get("density",1))
+            require(0<=density<=4,"density must be 0–4")
+            h.section_shift,h.section_density = num(p.get("transpose",0)),density
             parent = p.get("inherit")
             route = None
             if parent is not None:
@@ -1515,12 +1605,9 @@ class Engine:
                 if entry:
                     for command in entry.args if entry.op=="entry_list" else (entry,):
                         require(not (command.op=="call" and command.args[0]=="section"),"nested section inheritance")
-                        result = self.eval(command,h)
+                        result = self.entry_action(command,h)
                         if isinstance(result,TimedRoute):
                             route = result
-            density = num(p.get("density",1))
-            require(0<=density<=4,"density must be 0–4")
-            h.section_shift,h.section_density = num(p.get("transpose",0)),density
             return route
         if name == "evolve":
             span = p.pop("over",None)
@@ -1549,6 +1636,7 @@ class Engine:
                 return num(midi+pull(midi))
             require(isinstance(receiver,Material) and receiver.span,"expected a phrase")
             self.measure(receiver)
+            receiver = self.resolved_phrase(h,receiver)
             def retune(event):
                 binding = self.bindings[event.binding]
                 if binding["pitch"]["mode"] in ("raw","variant"):
@@ -1559,7 +1647,7 @@ class Engine:
                 result = event.transposed(pull(midi))
                 self.validate_event(result)
                 return result
-            return Material(tuple(tuple(tuple((off,retune(v)) for off,v in bundle)
+            return type(receiver)(tuple(tuple(tuple((off,retune(v)) for off,v in bundle)
                                          for bundle in row) for row in receiver.rows),receiver.span)
         if name in ("choose","walk","markov"):
             return composition.draw(h,name,p)
@@ -1604,6 +1692,8 @@ class Engine:
                 if name == "cell"
                 else self.rect(f.x + x, f.y + y, w, hgt)
             )
+        if op == "method" and name == "transpose" and isinstance(receiver, Material) and receiver.span:
+            return self.transposed_phrase(receiver, num(p["semitones"]))
         if op == "method" and name in ("instruction", "get", "replace", "set", "transpose"):
             require(isinstance(receiver, Cell), "expected cell")
             receiver = (receiver.x, receiver.y)
@@ -1651,25 +1741,31 @@ class Engine:
             )
             require(items, "empty materials")
             materials = [self.material(i) for i in items]
+            event_target = name == "randomise" and p["target"] in ("pitch", "hold", "instrument", "parameter")
+            if event_target or not all(isinstance(m, WrittenPhrase) for m in materials):
+                materials = [self.resolved_phrase(h, m) for m in materials]
             if (
                 name == "randomise"
                 and "values" in p
                 and p["target"] in ("columns", "rows", "bundles")
             ):
                 p["values"] = tuple(self.material(v) for v in p["values"])
-            m = transformed(name, materials, p, h.rng, self.charge, self.validate_event)
+                if any(isinstance(m, WrittenPhrase) for m in (*materials, *p["values"])):
+                    materials = [self.resolved_phrase(h, m) for m in materials]
+                    p["values"] = tuple(self.resolved_phrase(h, m) for m in p["values"])
+            m = transformed(name, materials, p, h and h.rng, self.charge, self.validate_event)
             if name == "randomise" and not m.span:
                 for row in m.rows:
                     for instr in row:
                         self.check_instruction(instr, h)
-            if name == "randomise" and m.span:
+            if name == "randomise" and m.span and not getattr(m, "pending", False):
 
                 def resolved(e):
                     self.validate_event(e)
                     b = self.bindings[e.binding]
                     return replace(e, policy=b["policy"], version=b.get("version", 1))
 
-                m = Material(
+                m = type(m)(
                     tuple(
                         tuple(
                             tuple((off, resolved(e)) for off, e in bundle)
@@ -1857,27 +1953,36 @@ class Engine:
         if name == "play":
             m = p["phrase"]
             require(isinstance(m, Material) and m.span, "expected phrase")
+            length = m.w * m.span
+            duration = positive(num(p["beats"])) if "beats" in p else length
             if not sounding:
-                self.schedule_cell(h, m.w * m.span)
+                self.schedule_cell(h, duration)
                 return
+            own_voice = isinstance(m, WrittenPhrase) and m.h == 1
+            m = self.resolved_phrase(h, m)
             self.charge(m.w * m.h)
             pending = []
-            for y, row in enumerate(m.rows):
-                for x, b in enumerate(row):
-                    for off, e in b:
+            strokes = [(x * m.span + off, y, e) for y, row in enumerate(m.rows)
+                       for x, b in enumerate(row) for off, e in b]
+            loops = -(-duration // length) if strokes else 0
+            self.charge(loops)
+            for cycle in range(loops):
+                for onset, y, e in strokes:
+                    onset += cycle * length
+                    if onset < duration:
                         self.charge(1)
                         pending.append(
                             replace(
                                 e,
-                                beat=self.now + x * m.span + off,
+                                beat=self.now + onset,
                                 sequence=h.sequence,
-                                lane=(h.id, y),
+                                lane=(h.id,) if own_voice else (h.id, y),
                                 audible=h.audible,
                                 policy=self.bindings[e.binding]["policy"],
                                 version=self.bindings[e.binding].get("version", 1),
                             )
                         )
-            self.schedule_cell(h, m.w * m.span, pending, semitones=semitones)
+            self.schedule_cell(h, duration, pending, semitones=semitones)
             return
         scale = h.scale
         voiced = None
@@ -1925,6 +2030,15 @@ class Engine:
             if prior:
                 degree = prior.degree
                 semitones += interval
+        events = self.note_strokes(h, b, degree, defaults, scale, step, count if ratchet else None)
+        self.schedule_cell(h, step if name == "note" else 0, events if sounding else (), semitones=semitones)
+
+        if voiced and sounding and h.audible and self.bindings[b]["pitch"]["mode"] not in ("raw", "variant"):
+            h.last_chord = voiced
+
+    def note_strokes(self, h, b, degree, fields, scale, step, count=None):
+        """Resolve a note's chord tones and ratchet strokes, starting now."""
+        controls = self.bindings[b].get("controls", {})
         chord = degree if type(degree) is tuple else (degree,)
         if isinstance(scale, str):
             require(scale in self.harmonies, f"undefined harmony {scale}")
@@ -1948,20 +2062,147 @@ class Engine:
             self.validate_event(event)
             return event
 
-        if ratchet:
-            self.charge(count * max(1, len(chord)))
-            spacing = num(step / count)
-            events = []
-            for index, params in enumerate(stroke_parameters(defaults, controls, count)):
-                onset = num(self.now + index * spacing)
-                for d in chord:
-                    events.append(replace(sound(d, params), beat=onset))
-        else:
-            events = [sound(d, defaults) for d in chord]
-        self.schedule_cell(h, step if name == "note" else 0, events if sounding else (), semitones=semitones)
+        if count is None:
+            return [sound(d, fields) for d in chord]
+        self.charge(count * max(1, len(chord)))
+        spacing = num(step / count)
+        events = []
+        for index, params in enumerate(stroke_parameters(fields, controls, count)):
+            onset = num(self.now + index * spacing)
+            for d in chord:
+                events.append(replace(sound(d, params), beat=onset))
+        return events
 
-        if voiced and sounding and h.audible and self.bindings[b]["pitch"]["mode"] not in ("raw", "variant"):
-            h.last_chord = voiced
+    def build_phrase(self, n, h):
+        """Place written events in columns. Their instrument is chosen when a part plays them."""
+        def ev(value):
+            return self.value(value, h)
+
+        events, options = n.args
+        shared = dict(options)
+        beats = positive(num(ev(shared.pop("beats"))))
+        span = positive(num(ev(shared.pop("column")))) if "column" in shared else self.tick
+        width = beats / span
+        require(width.denominator == 1, f"a {beats}-beat phrase needs a column that divides it, not {span}")
+        width = int(width)
+        require(width <= 65536, "too many phrase columns")
+        shared = {k: ev(v) for k, v in shared.items()}
+        row = [[] for _ in range(width)]
+        for event in events:
+            fields = {k: ev(v) for k, v in event}
+            at = num(fields.pop("at"))
+            require(0 <= at < beats, f"phrase event at beat {at} is outside 0 to {beats}")
+            column, offset = divmod(at, span)
+            row[int(column)].append((offset, WrittenEvent(tuple({**shared, **fields}.items()))))
+        # Keep simultaneous events in written order.
+        return WrittenPhrase((tuple(tuple(sorted(b, key=lambda e: e[0])) for b in row),), span, tuple(shared.items()))
+
+    def varied_phrase(self, phrase, method, changes, h):
+        """Drop, change or add events at given beats, returning a new phrase."""
+        self.measure(phrase)
+        written = isinstance(phrase, WrittenPhrase) and all(isinstance(e, WrittenEvent) for _, _, e in phrase.strokes())
+        require(method == "without" or written, "with needs a written phrase, before any reharmonise, follow or sustain")
+        length = phrase.w * phrase.span
+        rows = [list(row) for row in phrase.rows]
+        for change in changes:
+            fields = {} if method == "without" else {k: self.value(v, h) for k, v in change}
+            at = num(self.value(change, h) if method == "without" else fields.pop("at"))
+            require(0 <= at < length, f"beat {at} is outside 0 to {length}")
+            column, offset = divmod(at, phrase.span)
+            column = int(column)
+            found = False
+            for row in rows:
+                hits = [i for i, (off, _) in enumerate(row[column]) if off == offset]
+                if not hits:
+                    continue
+                found = True
+                bundle = list(row[column])
+                if method == "without":
+                    bundle = [item for item in bundle if item[0] != offset]
+                elif "degree" in fields:
+                    # A new pitch replaces everything on this beat, and is already the sounding pitch.
+                    old = bundle[hits[0]][1]
+                    bundle[hits[0]] = offset, WrittenEvent(tuple({**dict(old.fields), **fields}.items()))
+                    bundle = [item for i, item in enumerate(bundle) if i not in hits[1:]]
+                else:
+                    for i in hits:
+                        old = bundle[i][1]
+                        bundle[i] = offset, replace(old, fields=tuple({**dict(old.fields), **fields}.items()))
+                row[column] = tuple(bundle)
+            if found:
+                continue
+            require(method == "with", f"the phrase has no note at beat {at}")
+            require("degree" in fields, f"the phrase has no note at beat {at}. Give a pitch to add one")
+            require(len(rows) == 1, "add notes before combining phrases with interleaveY or repeat")
+            event = offset, WrittenEvent(tuple({**dict(phrase.shared), **fields}.items()))
+            rows[0][column] = tuple(sorted((*rows[0][column], event), key=lambda e: e[0]))
+        return replace(phrase, rows=tuple(map(tuple, rows)))
+
+    def transposed_phrase(self, phrase, interval):
+        """Shift pitched events. Raw and variant instruments keep their written values."""
+        self.measure(phrase)
+
+        def shift(event):
+            if isinstance(event, WrittenEvent):
+                return replace(event, semitones=num(event.semitones + interval))
+            if self.bindings[event.binding]["pitch"]["mode"] in ("raw", "variant"):
+                return event
+            event = event.transposed(interval)
+            self.validate_event(event)
+            return event
+
+        return replace(phrase, rows=tuple(tuple(tuple((off, shift(e)) for off, e in bundle) for bundle in row)
+                                          for row in phrase.rows))
+
+    def named_phrase(self, name):
+        return self.constant_phrase(self.definitions[name][1])
+
+    def constant_phrase(self, body):
+        """Build a definition once, ahead of playback, without charging its first reader."""
+        cached = self.named_phrases.get(id(body))
+        if cached is None:
+            work = self.work
+            try:
+                self.work = 0
+                cached = self.named_phrases[id(body)] = body, self.value(body, None)
+            finally:
+                self.work = work
+        return cached[1]
+
+    def written_strokes(self, h, event):
+        """Give a written event the part's instrument, defaults and scale."""
+        fields = dict(event.fields)
+        b = fields.get("instrument", h.binding)
+        controls = self.bindings[b].get("controls", {}) if b in self.bindings else {}
+        ratchet = "hits" in fields and "hits" not in controls
+        count = stroke_count(fields.pop("hits")) if ratchet else None
+        self.check_fields(h, fields)
+        step = positive(fields.get("step", h.step))
+        strokes = self.note_strokes(h, b, fields["degree"], {**h.defaults.get(b, {}), **fields}, h.scale, step, count)
+        if event.semitones and self.bindings[b]["pitch"]["mode"] not in ("raw", "variant"):
+            strokes = [stroke.transposed(event.semitones) for stroke in strokes]
+            for stroke in strokes:
+                self.validate_event(stroke)
+        return strokes
+
+    def resolved_phrase(self, h, phrase):
+        if not getattr(phrase, "pending", False):
+            return phrase
+        rows = []
+        for row in phrase.rows:
+            columns = [[] for _ in row]
+            for x, bundle in enumerate(row):
+                for offset, event in bundle:
+                    self.charge(1)
+                    strokes = self.written_strokes(h, event) if isinstance(event, WrittenEvent) else [event]
+                    for stroke in strokes:
+                        # A ratchet can cross columns. Strokes past the phrase end do not play.
+                        shift = stroke.beat - self.now if isinstance(event, WrittenEvent) else 0
+                        column, inside = divmod(x * phrase.span + offset + shift, phrase.span)
+                        if column < phrase.w:
+                            columns[int(column)].append((inside, stroke))
+            rows.append(tuple(tuple(sorted(b, key=lambda e: e[0])) for b in columns))
+        return WrittenPhrase(tuple(rows), phrase.span)
 
     def schedule_cell(self, h, duration, pending=(), *, semitones=0):
         semitones += h.section_shift
@@ -2170,7 +2411,8 @@ class Engine:
             set(p)
             <= set(self.bindings[b].get("controls", {}))
             | {"hold", "step", "degree", "instrument", "params"},
-            "unknown event field",
+            "unknown event field "
+            + ", ".join(sorted(set(p) - set(self.bindings[b].get("controls", {})) - {"hold", "step", "degree", "instrument", "params"})),
         )
         if syntax:
             for k in ("step", "hold", "degree"):
@@ -2236,8 +2478,9 @@ class Engine:
             )
 
     def phrase_answer(self, phrase, method, args, head):
-        require(isinstance(phrase, Material) and phrase.span, "expected captured phrase")
+        require(isinstance(phrase, Material) and phrase.span, "expected a phrase")
         self.measure(phrase)
+        phrase = self.resolved_phrase(head, phrase)
         defaults = head.defaults.get(head.binding, {})
         columns = [[] for _ in range(phrase.w)]
         strokes = phrase.strokes()
@@ -2271,7 +2514,7 @@ class Engine:
                     require(args["from"] in controls, "missing source control " + args["from"])
                     params["params"] = {**params.get("params", {}), args["to"]: controls[args["from"]]}
                 add(onset, pitches[index % len(pitches)], params)
-        return Material((tuple(tuple(bundle) for bundle in columns),), phrase.span)
+        return type(phrase)((tuple(tuple(bundle) for bundle in columns),), phrase.span)
 
     def capture(self, p, *, owner=None):
         s = p["source"]

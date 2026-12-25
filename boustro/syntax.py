@@ -33,13 +33,16 @@ token = re.compile(
 ident = re.compile(r"[A-Za-z_]\w*\Z", re.ASCII)
 directions = (">", "<", "^", "v")
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
+MAX_CELL_TOKENS = 512
+MAX_PHRASE_TOKENS = 4096
+MAX_PHRASE_EVENTS = 1024
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
 effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send spectral vocode fx rampCounter resetCounter cancelReset turn branch flow stop place play replace transpose mask".split())
 methods = {"reharmonise","next","reverse","rotate","shuffle","palindrome","stutter","every"} | set(
-    "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow".split()
+    "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow with without".split()
 )
-functions = effects - {"replace"} | {"last","density","silent","attract","choose","walk","markov","sine","triangle","smoothRandom","pattern", "rand", "cell", "region", "capture"}
+functions = effects - {"replace"} | {"last","density","silent","attract","choose","walk","markov","sine","triangle","smoothRandom","pattern", "rand", "cell", "region", "capture", "phrase"}
 
 
 class Parser:
@@ -53,7 +56,9 @@ class Parser:
             end = m.end()
             if not m[0].isspace():
                 self.ts.append(m[0])
-        require(end == len(s) and len(self.ts) <= 512, "invalid or oversized cell")
+        phrase = any(pair == ("phrase", "(") for pair in zip(self.ts, self.ts[1:]))
+        require(end == len(s) and len(self.ts) <= (MAX_PHRASE_TOKENS if phrase else MAX_CELL_TOKENS),
+                "invalid or oversized cell")
         self.ts += ["", ""]
         self.i = 0
 
@@ -94,7 +99,63 @@ class Parser:
                 self.need(",")
         return tuple(out)
 
+    def phrase_event(self, usage, *, pitch=True):
+        """Read [beat, pitch, name: value] after its opening bracket."""
+        fields = self.args("]")
+        count = next((i for i, (k, _) in enumerate(fields) if k), len(fields))
+        require(count == 2 or count == 1 and not pitch and len(fields) > 1, usage)
+        for key, _ in fields:
+            require(key not in ("at", "degree"), f"{key} belongs at the start of a phrase event")
+            require(key not in ("beats", "column"), "beats and column belong to the whole phrase")
+        return tuple(zip(("at", "degree"), (v for _, v in fields[:count]))) + fields[count:]
+
+    def phrase_changes(self, method):
+        """Read the events of with(...) or the beats of without(...)."""
+        if method == "without":
+            beats = self.args(")")
+            require(beats and not any(k for k, _ in beats), "write the beats to drop, such as without(4, 6)")
+            return tuple(v for _, v in beats)
+        events = []
+        usage = "write changes as [beat, pitch] or [beat, name: value]"
+        while not self.eat(")"):
+            if events:
+                self.need(",")
+            require(self.eat("["), usage)
+            events.append(self.phrase_event(usage, pitch=False))
+        require(events, usage)
+        return tuple(events)
+
+    def phrase(self):
+        """Read events and shared parameters after phrase(."""
+        events, options = [], []
+        while not self.eat(")"):
+            if events or options:
+                self.need(",")
+            if self.eat("["):
+                require(not options, "phrase events come before beats and shared parameters")
+                events.append(self.phrase_event("write phrase events as [beat, pitch, name: value]"))
+                require(len(events) <= MAX_PHRASE_EVENTS, f"a phrase holds at most {MAX_PHRASE_EVENTS} events")
+            else:
+                key = self.take()
+                require(ident.fullmatch(key) and self.eat(":"),
+                        "write phrase events as [beat, pitch, name: value]")
+                require(key not in dict(options), "duplicate " + key)
+                require(key not in ("at", "degree"), f"{key} belongs at the start of a phrase event")
+                options.append((key, self.expr()))
+        require("beats" in dict(options), "phrase needs a length, such as beats:4")
+        return node("phrase", tuple(events), tuple(options))
+
     def cell(self):
+        if self.peek()=="def" and ident.fullmatch(self.peek(1)) and self.peek(2)=="=":
+            self.take()
+            name = self.take()
+            self.take()
+            require(name not in functions and name not in read_only_names and name not in ("v", "here", "def"),
+                    "reserved name " + name)
+            body = self.expr()
+            require(body.op in ("phrase", "vary", "method", "id"),
+                    "def name = expects phrase(...) or a variation of a named phrase, such as riff.without(1)")
+            return node("definition", name, None, body)
         if self.peek()=="def" and ident.fullmatch(self.peek(1)):
             self.take()
             name = self.take()
@@ -163,8 +224,15 @@ class Parser:
             if self.eat("."):
                 k = self.take()
                 require(k in methods, "unknown method " + k)
+                if k in ("with", "without"):
+                    self.need("(")
+                    n = node("vary", n, k, self.phrase_changes(k))
+                    continue
                 n = node("method", n, k, self.args(")") if self.eat("(") else ())
             elif self.eat("("):
+                if n == node("id", "phrase"):
+                    n = self.phrase()
+                    continue
                 require(n.op == "id" and (n.args[0] in functions or n.args[0] in self.custom), "unknown function")
                 if n.args[0] in self.custom:
                     n = node("invoke",n.args[0],self.args(")"))
@@ -223,7 +291,7 @@ def validate(n, outer=False):
     if isinstance(n, Node):
         if n.op == "definition":
             require(outer and n.args[2].op!="definition","invalid function body")
-            validate(n.args[2],True)
+            validate(n.args[2],n.args[1] is not None)
             return
         if n.op == "invoke":
             require(outer,"user functions are cell instructions")
@@ -242,7 +310,10 @@ def validate(n, outer=False):
             return
         if n.op in ("call", "method"):
             name, args = n.args[-2:]
-            require(outer or name not in effects or (name=="follow" and n.op=="method"), "nested action " + name)
+            # A phrase can be transposed inside an expression. Rewriting a cell is an action.
+            value = n.op == "method" and (name == "follow" or name == "transpose" and not (
+                n.args[0].op in ("call", "method") and n.args[0].args[-2] in ("cell", "offset")))
+            require(outer or name not in effects or value, "nested action " + name)
             bind(name, args, n.op == "method")
         for a in n.args:
             validate(a)
@@ -298,7 +369,7 @@ schemas = {
     "flow": "from direction beats curve path cells transpose reverse",
     "splitFlow":"directions beats from curve transpose cells collision",
     "stop": "",
-    "play": "phrase",
+    "play": "phrase beats",
     "place": "patch into clear",
     "capture": "source start end lanes column",
     "set": "step hold params",
@@ -421,8 +492,35 @@ def base_instruction(n):
     return n
 
 
+def decimals(n):
+    """Print exact decimals inside phrases, so long ones stay within the cell limits."""
+    if isinstance(n, Node) and n.op == "number":
+        value = F(n.args[0])
+        for places in range(1, 31):
+            if value.denominator > 1 and 10 ** places % value.denominator == 0:
+                digits = str(int(value * 10 ** places)).zfill(places + 1)
+                return node("id", digits[:-places] + "." + digits[-places:])
+        return n
+    if isinstance(n, Node):
+        return Node(n.op, decimals(n.args))
+    return tuple(map(decimals, n)) if isinstance(n, tuple) else n
+
+
+def event_source(event):
+    return "[" + ", ".join(("" if k in ("at", "degree") else k + ": ") + source(v) for k, v in event) + "]"
+
+
 def source(n):
     op, a = n
+    if op == "vary":
+        write = source if a[1] == "without" else event_source
+        return f"{source(a[0])}.{a[1]}(" + ", ".join(map(write, decimals(a[2]))) + ")"
+    if op == "phrase":
+        a = decimals(a)
+        events = list(map(event_source, a[0]))
+        return "phrase(" + ", ".join(events + [k + ": " + source(v) for k, v in a[1]]) + ")"
+    if op == "definition" and a[1] is None:
+        return f"def {a[0]} = {source(a[2])}"
     if op == "definition":
         return "def "+a[0]+"("+", ".join(a[1])+") { "+source(a[2])+" }"
     if op == "entry_list":

@@ -23,6 +23,10 @@ AUTO_LIVE_BLOCK = 0
 LIVE_BLOCK_SIZES = BLOCK_SIZES
 CONTROL_BUSES = 16384
 AUDIO_BUSES = 4096
+# A cold first launch can wait on macOS code checks and CoreAudio. An exited
+# private server is still reported at once.
+MANAGED_START_SECONDS = 20
+CONNECT_SECONDS = 6
 
 
 def synth_resources(block_size, *, memory_kib=65536):
@@ -803,7 +807,7 @@ class Server(VoiceCommands):
                 self.process = subprocess.Popen(
                     [*host, *command], stdin=subprocess.PIPE, start_new_session=True
                 )
-            deadline = time.monotonic() + 6
+            deadline = time.monotonic() + (MANAGED_START_SECONDS if managed else CONNECT_SECONDS)
             while time.monotonic() < deadline:
                 self.send(message("/status"))
                 address, args = self.receive()

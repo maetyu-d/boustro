@@ -11,12 +11,10 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from boustro import __build__, __version__
 from boustro.files import DEMOS, SHOWCASES
 
 MAC = ROOT / "packaging/macos"
-DEFAULT_PYTHON = (
-    Path.home() / ".cache/codex-runtimes/codex-primary-runtime/dependencies/python"
-)
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
 
 
@@ -77,7 +75,7 @@ def build(work, python, supercollider):
         shutil.copy2(lib / library, frameworks / library)
     shutil.copytree(ROOT / "boustro", resources / "boustro", ignore=IGNORE)
     from qt_runtime import install
-    install(resources, ROOT / "build/quick-wheels")
+    install(resources)
     copy_examples(resources / "examples")
     shutil.copy2(ROOT / "README.md", resources)
     shutil.copy2(ROOT / "LANGUAGE.md", resources)
@@ -140,8 +138,8 @@ def build(work, python, supercollider):
         CFBundleIdentifier="music.boustro.editor",
         CFBundlePackageType="APPL",
         CFBundleIconFile="boustro.icns",
-        CFBundleShortVersionString="0.1.7",
-        CFBundleVersion="8",
+        CFBundleShortVersionString=__version__,
+        CFBundleVersion=__build__,
         LSMinimumSystemVersion="12.0",
         NSHighResolutionCapable=True,
     )
@@ -163,16 +161,21 @@ def build(work, python, supercollider):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--python-prefix", type=Path, default=DEFAULT_PYTHON)
+    parser.add_argument("--python-prefix", type=Path,
+                        help="use this CPython 3.12 prefix instead of the pinned download")
     parser.add_argument(
         "--supercollider", type=Path, default=Path("/Applications/SuperCollider.app")
     )
     args = parser.parse_args()
+    if not args.supercollider.is_dir():
+        parser.error(f"SuperCollider not found at {args.supercollider}")
+    from dependencies import python_prefix
+    python = args.python_prefix or python_prefix()
     dist = ROOT / "dist"
     dist.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dist) as stage:
         work = Path(stage)
-        app = build(work, args.python_prefix.resolve(), args.supercollider.resolve())
+        app = build(work, python.resolve(), args.supercollider.resolve())
         target = dist / app.name
         # Preserve the previous build until the replacement has passed verification.
         backup = work / "previous.app"

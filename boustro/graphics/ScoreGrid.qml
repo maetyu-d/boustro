@@ -25,42 +25,74 @@ Rectangle {
     property int launchY: -1
     property string launchHeading: ""
     property real zoom: 1
+    property var passages: ({})
+    property string picture: ""
+    // Until the user moves the view, keep the opening position as the window settles.
+    property bool opening: false
+    property int openCol: 0
+    property int openRow: 0
+    readonly property bool named: sparse && Object.keys(passages).length>0
+    readonly property real gutter: named && height/Math.max(1,rows)*zoom>=13 && width>420 ? 148 : 0
+    // Cells this small cannot hold text. Show the painted score instead.
+    readonly property bool overview: field.cellW<20 || field.cellH<13
+    onOverviewChanged: Qt.callLater(updateViewport)
+    onWidthChanged: if(opening) Qt.callLater(open)
+    onHeightChanged: if(opening) Qt.callLater(open)
 
     ListModel { id: cells }
-    function document(w,h,items,parts) {
+    function document(w,h,items,parts,stay,col,row) {
         cols=w; rows=h; heads=parts; tracks=[]
         replaceTiles(items)
+        if(stay) return
         fit()
+        openCol=col; openRow=row; opening=true
+        Qt.callLater(open)
+    }
+    // Large scores open zoomed in on their first music, at a size that can be read.
+    function open() {
+        if(!opening || width<2 || height<2) return
+        zoom=1
+        if(overview) read(openCol,openRow)
+    }
+    function read(col,row) {
+        zoom=Math.max(1,74*cols/(width-(named && width>420 ? 148 : 0)),34*rows/height)
+        field.contentX=Math.max(0,Math.min(field.contentWidth-field.width,col*field.cellW))
+        field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,row*field.cellH))
     }
     function replaceTiles(items) {
         cells.clear()
         for(let item of items) cells.append(item)
     }
     function updateViewport() {
-        if(sparse && field.cellW>0 && field.cellH>0) {
+        if(sparse && overview) cells.clear()
+        if(sparse && !overview && field.cellW>0 && field.cellH>0) {
             host.visibleTiles(field.contentX/field.cellW, field.contentY/field.cellH,
-                              (field.contentX+width)/field.cellW,(field.contentY+field.height)/field.cellH,field.cellW,field.cellH)
-            divisions.requestPaint()
+                              (field.contentX+field.width)/field.cellW,(field.contentY+field.height)/field.cellH,field.cellW,field.cellH)
         }
+        divisions.requestPaint()
     }
     function patch(items) { for (let item of items) cells.set(item.idx,item) }
-    function fit() { zoom=1; field.contentX=0; field.contentY=0 }
+    function fit() { opening=false; zoom=1; field.contentX=0; field.contentY=0 }
+    // x and y are measured from the corner of the view, as the pointer reports them.
     function zoomAt(factor,x,y) {
+        opening=false
+        x=Math.max(0,x-field.x); y-=field.y
         let u=(field.contentX+x)/field.cellW, v=(field.contentY+y)/field.cellH
         zoom=Math.max(1,Math.min(Math.max(32,cols,rows)*200,zoom*factor))
         field.contentX=Math.max(0,Math.min(field.contentWidth-field.width,u*field.cellW-x))
         field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,v*field.cellH-y))
     }
-    function zoomCentre(factor) {zoomAt(factor,width/2,height/2)}
+    function zoomCentre(factor) {zoomAt(factor,field.x+field.width/2,height/2)}
     function follow(x,y) {
         if(zoom===1) return
-        if(x*field.cellW<field.contentX || (x+1)*field.cellW>field.contentX+width)
-            field.contentX=Math.max(0,Math.min(field.contentWidth-width,(x+.5)*field.cellW-width/2))
+        if(x*field.cellW<field.contentX || (x+1)*field.cellW>field.contentX+field.width)
+            field.contentX=Math.max(0,Math.min(field.contentWidth-field.width,(x+.5)*field.cellW-field.width/2))
         if(y*field.cellH<field.contentY || (y+1)*field.cellH>field.contentY+field.height)
             field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,(y+.5)*field.cellH-field.height/2))
     }
     function scroll(dx,dy) {
-        field.contentX=Math.max(0,Math.min(field.contentWidth-width,field.contentX+dx*field.cellW))
+        opening=false
+        field.contentX=Math.max(0,Math.min(field.contentWidth-field.width,field.contentX+dx*field.cellW))
         field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,field.contentY+dy*field.cellH))
     }
     function clock(beat,bpm,active) {
@@ -86,7 +118,7 @@ Rectangle {
         return [a[1]+(f ? (b[1]-a[1])*f : 0),a[2]+(f ? (b[2]-a[2])*f : 0),a[3],a[4]]
     }
     Canvas {
-        id:divisions;anchors.fill:field;visible:win.sparse
+        id:divisions;anchors.fill:field;visible:win.sparse && !win.overview
         onPaint:{
             const ctx=getContext("2d");ctx.clearRect(0,0,width,height)
             ctx.strokeStyle="#30393b";ctx.lineWidth=1;ctx.beginPath()
@@ -97,7 +129,8 @@ Rectangle {
     }
     Flickable {
         id: field
-        width: parent.width
+        x: win.gutter
+        width: parent.width-x
         height: Math.min(parent.height, win.rows * 128)
         anchors.verticalCenter: parent.verticalCenter
         clip: true
@@ -107,8 +140,13 @@ Rectangle {
         onCellWChanged:if(win.sparse)Qt.callLater(win.updateViewport)
         onCellHChanged:if(win.sparse)Qt.callLater(win.updateViewport)
         readonly property real cellW:Math.min(Math.max(190,width/win.cols),width/Math.max(1,win.cols)*win.zoom)
-        readonly property real cellH:Math.min(Math.max(100,height/win.rows),height/Math.max(1,win.rows)*win.zoom)
+        readonly property real cellH:Math.min(Math.max(win.sparse?44:100,height/win.rows),height/Math.max(1,win.rows)*win.zoom)
         contentWidth:win.cols*cellW;contentHeight:win.rows*cellH
+        Image {
+            visible:win.overview;source:win.picture;cache:false
+            width:parent.width;height:parent.height;fillMode:Image.Stretch
+            smooth:field.cellW<8;mipmap:smooth
+        }
         Repeater {
             model:cells
             delegate:Rectangle {
@@ -125,9 +163,11 @@ Rectangle {
                 readonly property bool roomy: width>=64 && height>=82
                 readonly property bool wide: width>=70 && height>=35
                 readonly property bool selected: win.selectedCol===idx%win.cols && win.selectedRow===Math.floor(idx/win.cols)
+                readonly property bool silent: kind==="rest" || kind==="wait"
+                visible:!win.overview
                 x:(idx%win.cols)*field.cellW;y:Math.floor(idx/win.cols)*field.cellH
                 width:Math.max(1,field.cellW-1);height:Math.max(1,field.cellH-1)
-                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.32)) : kind==="flow" ? "#25403d" : filled ? "#293134" : "#1a2022"
+                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.32)) : kind==="flow" ? "#25403d" : silent && win.sparse ? "#161c1e" : filled ? "#293134" : "#1a2022"
                 radius: roomy ? 6 : 0
                 Mono {
                     visible: tile.roomy
@@ -144,8 +184,9 @@ Rectangle {
                     anchors.verticalCenterOffset:tile.wide && tile.detail ? -7 : 1
                     horizontalAlignment:tile.wide && !tile.roomy ? Text.AlignLeft : Text.AlignHCenter
                     text:tile.filled ? (tile.wide ? tile.caption : tile.mark) : ""
-                    color:tile.hue ? Qt.tint("#ffffff",Qt.alpha(tile.hue,.38)) : win.paper
+                    color:tile.hue ? Qt.tint("#ffffff",Qt.alpha(tile.hue,.38)) : tile.silent ? "#8b9694" : win.paper
                     font.pixelSize:Math.max(8,Math.min(tile.roomy?21:tile.wide?17:12,heightLimit));property real heightLimit:tile.height*.48
+                    fontSizeMode:Text.HorizontalFit;minimumPixelSize:Math.min(11,font.pixelSize)
                     font.weight:Font.DemiBold
                 }
                 Mono {visible:tile.wide && !!tile.detail;horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:win.quiet}
@@ -155,6 +196,25 @@ Rectangle {
                 }
                 Mono {visible:tile.slide && tile.height>23;anchors.right:parent.right;anchors.top:parent.top;anchors.rightMargin:4;anchors.topMargin:tile.roomy?22:0;text:"↝";color:win.accent}
 
+            }
+        }
+        Repeater {
+            // A coloured edge runs along the top of each passage, with a bar where it starts.
+            model:win.named && !win.overview ? Math.ceil(field.height/field.cellH)+1 : 0
+            delegate:Item {
+                id: strip
+                required property int index
+                readonly property int line:Math.floor(field.contentY/field.cellH)+index
+                Repeater {
+                    model:win.passages[strip.line] || []
+                    delegate:Item {
+                        required property var modelData
+                        x:modelData.x*field.cellW;y:strip.line*field.cellH
+                        width:(modelData.end-modelData.x)*field.cellW-1
+                        Rectangle {width:parent.width;height:2;color:modelData.colour}
+                        Rectangle {width:4;height:field.cellH-1;color:modelData.colour}
+                    }
+                }
             }
         }
         Item {
@@ -202,6 +262,11 @@ Rectangle {
                     }
                 }
                 Rectangle {
+                    visible:win.overview;x:cursor.col*field.cellW;y:cursor.row*field.cellH;width:7;height:Math.max(4,field.cellH);radius:2
+                    color:cursor.modelData.colour;border.color:win.paper;border.width:1
+                }
+                Rectangle {
+                    visible:!win.overview
                     x:cursor.col*field.cellW+2;y:cursor.row*field.cellH+2
                     height:Math.max(8,Math.min(17,field.cellH*.35));width:Math.min(field.cellW-3,tag.implicitWidth+5)
                     radius:3;color:cursor.modelData.colour
@@ -224,17 +289,66 @@ Rectangle {
         function select(x,y,extend) {
             host.cell(Math.floor((field.contentX+x)/field.cellW),Math.floor((field.contentY+y)/field.cellH),extend)
         }
-        onPressed:(m)=>{px=m.x;py=m.y;if(m.button===Qt.LeftButton)select(m.x,m.y,!!(m.modifiers&Qt.ShiftModifier))}
+        onDoubleClicked:(m)=>{if(win.overview && m.button===Qt.LeftButton){win.opening=false;win.read(Math.max(0,Math.floor((field.contentX+m.x)/field.cellW)-2),Math.max(0,Math.floor((field.contentY+m.y)/field.cellH)-3))}}
+        onPressed:(m)=>{win.opening=false;px=m.x;py=m.y;if(m.button===Qt.LeftButton)select(m.x,m.y,!!(m.modifiers&Qt.ShiftModifier))}
         onPositionChanged:(m)=>{
             if(pressedButtons&Qt.LeftButton) select(m.x,m.y,true)
             else if(pressedButtons) win.scroll((px-m.x)/field.cellW,(py-m.y)/field.cellH)
             px=m.x;py=m.y
         }
-        onWheel:(e)=>{win.zoomAt(Math.exp(e.angleDelta.y*.0015),e.x,e.y);e.accepted=true}
+        // As in Arrangement: scroll to move around, hold Control or Command to zoom.
+        onWheel:(e)=>{
+            const dx=e.pixelDelta.x||e.angleDelta.x/3, dy=e.pixelDelta.y||e.angleDelta.y/3
+            if(e.modifiers&(Qt.ControlModifier|Qt.MetaModifier)) win.zoomAt(Math.exp(dy*.0045),e.x+field.x,e.y+field.y)
+            else if(e.modifiers&Qt.ShiftModifier) win.scroll(-(dy+dx)/field.cellW,0)
+            else win.scroll(-dx/field.cellW,-dy/field.cellH)
+            e.accepted=true
+        }
+    }
+    Rectangle {
+        // The section and part at the left edge of each row stay in view while the notes scroll.
+        width:win.gutter;height:parent.height;visible:win.gutter>0;color:"#202729";clip:true
+        Repeater {
+            model:win.gutter>0 ? Math.ceil(field.height/field.cellH)+1 : 0
+            delegate:Rectangle {
+                id: heading
+                required property int index
+                readonly property int line:Math.floor(field.contentY/field.cellH)+index
+                readonly property real edge:field.contentX/field.cellW
+                readonly property var runs:win.passages[line] || []
+                readonly property var run:runs.find(p=>p.end>edge+.5) || runs[runs.length-1] || null
+                readonly property var home:run ? null : win.heads.find(h=>h.y===line) || null
+                readonly property var part:run || home
+                readonly property bool tall:height>=30
+                y:field.y+line*field.cellH-field.contentY;width:parent.width;height:field.cellH-1
+                visible:line<win.rows
+                color:line===win.selectedRow ? "#34413c" : line%2 ? "#202729" : "#252d30"
+                Rectangle {width:4;height:parent.height;visible:!!heading.part;color:heading.part ? heading.part.colour : "transparent"}
+                Label {
+                    x:11;y:heading.tall?3:0;width:parent.width-15;height:heading.tall?parent.height/2-1:parent.height
+                    font.pixelSize:Math.min(12,parent.height-2);font.weight:Font.DemiBold
+                    text:!heading.part ? "" : !heading.run ? heading.home.title : heading.tall ? heading.run.section : heading.run.section+" · "+heading.run.part
+                }
+                Label {
+                    visible:heading.tall && !!heading.part;x:11;y:parent.height/2;width:parent.width-15;height:parent.height/2-2
+                    font.pixelSize:11;color:win.quiet;text:heading.run ? heading.run.part : "playhead starts here"
+                }
+            }
+        }
+    }
+    Rectangle {
+        visible:field.contentWidth>field.width+1;color:"#8b9694";opacity:.65;radius:2;height:4
+        y:field.y+field.height-6;width:Math.max(24,field.width*field.width/field.contentWidth)
+        x:field.x+(field.width-width)*field.contentX/Math.max(1,field.contentWidth-field.width)
+    }
+    Rectangle {
+        visible:field.contentHeight>field.height+1;color:"#8b9694";opacity:.65;radius:2;width:4
+        x:field.x+field.width-6;height:Math.max(24,field.height*field.height/field.contentHeight)
+        y:field.y+(field.height-height)*field.contentY/Math.max(1,field.contentHeight-field.height)
     }
     PinchHandler {
         target:null;property real previous:1
         onActiveChanged:previous=1
-        onActiveScaleChanged:if(active){win.zoomAt(activeScale/previous,centroid.position.x,centroid.position.y-field.y);previous=activeScale}
+        onActiveScaleChanged:if(active){win.zoomAt(activeScale/previous,centroid.position.x,centroid.position.y);previous=activeScale}
     }
 }

@@ -1,7 +1,7 @@
 """Score tile notation shared by the embedded view and the standalone study."""
 from ..core import EMPTY
 from ..notation import ARROWS, PITCH_NAMES, WHEEL, literal, notation, pitch_colours, written_interval
-from ..syntax import base_instruction, bind
+from ..syntax import base_instruction, bind, functions
 
 def describe(engine, pos, node, owners):
     title, detail, degrees, explicit, arrow = notation(node)
@@ -12,7 +12,10 @@ def describe(engine, pos, node, owners):
     colours = pitch_colours(degrees, b, written_interval(node))
     ink = colours[0] if colours else ""
     kind = base.args[0] if base.op == "call" else base.op
-    mark = {"rest":"–", "wait":"·", "assign":"≔", "set":"=", "stop":"■", "branch":"⑂"}.get(kind, "·")
+    mark = {"rest":"–", "wait":"·", "assign":"≔", "set":"=", "stop":"■", "branch":"⑂", "play":"♫", "def":"ƒ"}.get(
+        kind, "ƒ" if base.op == "call" and kind not in functions else "·")
+    if title.startswith("♫"):
+        mark = "♫"
     if degrees and b and b["pitch"]["mode"] in ("raw", "variant"):
         detail = title if not detail else title + " · " + detail
         title = b["id"]

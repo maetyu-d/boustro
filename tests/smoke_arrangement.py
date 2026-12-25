@@ -10,7 +10,6 @@ from types import SimpleNamespace
 resources = Path(__file__).resolve().parents[1] / "dist/boustro.app/Contents/Resources"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(resources))
-from boustro.arranger import EntryCellDialog
 from boustro.editor import Editor
 from boustro.files import load
 
@@ -43,13 +42,20 @@ def main():
             SimpleNamespace(
                 x=(view.edges[first] + view.edges[first + 1]) / 2
                 - view.chart.canvasx(0),
-                y=72, state=1,
+                y=view.ruler + view.lane / 2, state=1,
             )
         )
         assert 0 not in ui.e.song.scenes["Pressure"]
-        with patch("boustro.arranger.EntryCellDialog") as dialog:
-            dialog.return_value.result = "scene", True, "set(step: 1/2)"
+        def write(text, scope="scene", enabled=True):
             view.edit_cell()
+            view.scope.set(scope)
+            view.change_scope()
+            view.enabled.set(enabled)
+            view.code.replace("1.0", "end-1c", text)
+            view.update_code()
+
+        write("set(step: 1/2)")
+        view.apply_button.invoke()
         assert ui.e.project["song"]["entryCells"]["Pressure"]["0"] == "set(step: 1/2)"
         second = len(ui.e.song.names) - 1 - ui.e.song.names[::-1].index("Pressure")
         view.select(second)
@@ -71,31 +77,42 @@ def main():
         view.part = 8
         original_count = overrides()
         assert original_count > 0
-        def operate(command):
-            dialog, = (child for child in view.winfo_children() if isinstance(child, EntryCellDialog))
-            try:
-                command(dialog)
-            finally:
-                if dialog.winfo_exists():
-                    dialog.cancel()
-
-        root.after(80, lambda: operate(lambda dialog: dialog.revert()))
-        view.edit_cell()
+        view.invalidate()
+        view.draw()
+        assert view.scope.get() == "occurrence" and view.override_button.winfo_manager()
+        view.override_button.invoke()
         assert overrides() == original_count - 1
         assert "8" not in ui.e.project["song"]["timeline"][second].get("overrides", {})
 
-        def set_override(dialog):
-            dialog.scope.set("occurrence")
-            dialog.switch_scope()
-            dialog.box.delete("1.0", "end")
-            dialog.box.insert("1.0", "set(drive: 5, cutoff: 1450)")
-            dialog.ok()
-
-        root.after(80, lambda: operate(set_override))
-        view.edit_cell()
+        write("set(drive: 5, cutoff: 1450)", "occurrence")
+        view.apply_button.invoke()
         assert overrides() == original_count
         assert "8" in ui.e.project["song"]["timeline"][second]["overrides"]
         assert "overrides" not in ui.e.project["song"]["timeline"][first]
+        # Several instructions show one per line. A draft holds its cell until applied or reverted.
+        write("gain(-3); set(drive: 5,\n  cutoff: 1450)\n\nset(step: 1/2)")
+        view.apply_button.invoke()
+        stored = ui.e.project["song"]["entryCells"]["Pressure"]["8"]
+        assert stored == "gain(-3); set(drive: 5, cutoff: 1450); set(step: 1/2)", stored
+        view.select(first)
+        assert view.code.text().count("\n") == 2 and not view.dirty() and view.apply_button.instate(["disabled"])
+        view.code.insert("end", "\nnote(")
+        view.update_code()
+        assert view.dirty() and view.apply_button.instate(["disabled"])
+        view.select(first + 1)
+        view.select_part(1)
+        assert (view.index, view.part) == (first, 8) and "Apply or revert" in ui.message.get()
+        ui.guard(view.duplicate)
+        assert len(ui.e.song.names) == 10
+        for expected in (("right", "below") if view.code_side == "below" else ("below", "right")):
+            view.place_code(expected)
+            root.update()
+            for widget in (view.code, view.apply_button, view.play_section, *view.cell_options):
+                assert widget.winfo_ismapped() and widget.winfo_rootx() + widget.winfo_width() <= view.winfo_rootx() + view.winfo_width()
+            assert (view.code.winfo_rootx() > view.chart.winfo_rootx() + 200) == (expected == "right")
+            assert view.dirty() and view.chart.winfo_height() > 100
+        view.revert_button.invoke()
+        assert not view.dirty()
         view.select(first)
         view.duplicate()
         assert ui.e.song.names[first : first + 2] == ["Pressure", "Pressure"]

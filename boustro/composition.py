@@ -4,7 +4,7 @@ from fractions import Fraction as F
 import math
 import random
 
-from .syntax import require
+from .syntax import Error, require
 from .material import Material, integer
 
 
@@ -189,17 +189,73 @@ def relation(e,h,name,p,shift,sounding):
         return e.eval(body,h,semitones=shift,sounding=sounding and quiet)
 
 
+# Phrase methods whose result depends only on the phrase and their arguments.
+FIXED_METHODS = frozenset("transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat".split())
+MAX_VARIATION_DEPTH = 16
+
+
+def phrase_names(key, body):
+    """Return the phrases a named phrase is built from. Its other values must be constants."""
+    from .core import is_constant
+    names = []
+
+    def read(n):
+        if n.op == "id":
+            names.append(n.args[0])
+        elif n.op == "vary":
+            read(n.args[0])
+            require(is_constant(n.args[2]), f"phrase {key} may contain only constants and named phrases")
+        elif n.op == "method":
+            receiver, method, args = n.args
+            require(method in FIXED_METHODS, f"phrase {key} cannot use {method}, which depends on the part that plays it")
+            for item in receiver.args if receiver.op == "array" else (receiver,):
+                read(item)
+            require(is_constant(args), f"phrase {key} may contain only constants and named phrases")
+        else:
+            require(n.op == "phrase" and is_constant(n), f"phrase {key} may contain only constants and named phrases")
+
+    read(body)
+    return names
+
+
+def check_variations(phrases):
+    """Reject missing phrases, loops of names and long chains."""
+    depths = {}
+
+    def depth(key, path):
+        if key in path:
+            raise Error("phrase refers to itself: " + " → ".join((*path[path.index(key):], key)))
+        require(len(path) < MAX_VARIATION_DEPTH, f"variations can build on each other at most {MAX_VARIATION_DEPTH} deep")
+        if key not in depths:
+            below = 0
+            for name in dict.fromkeys(phrase_names(key, phrases[key])):
+                require(name in phrases, f"phrase {key} uses {name}, which is not a named phrase")
+                below = max(below, depth(name, (*path, key)))
+            depths[key] = below + 1
+        require(len(path) + depths[key] <= MAX_VARIATION_DEPTH,
+                f"variations can build on each other at most {MAX_VARIATION_DEPTH} deep")
+        return depths[key]
+
+    for key in phrases:
+        depth(key, ())
+
+
 def definitions(grid):
     result = {}
     for instr in grid.values():
         if instr.op == "definition":
             key,params,body = instr.args
-            require(key not in result and len(result)<128,"duplicate function or definition limit")
+            require(key not in result, f"duplicate definition {key}")
+            kind, limit = ("phrases", 1024) if params is None else ("functions", 128)
+            require(sum((v[0] is None) == (params is None) for v in result.values()) < limit,
+                    f"a score holds at most {limit} {kind}")
             result[key] = params,body
+    check_variations({key: body for key, (params, body) in result.items() if params is None})
     for instr in grid.values():
         command = instr.args[2] if instr.op=="definition" else instr
         if command.op=="invoke":
             require(command.args[0] in result,"function still in use")
+            require(result[command.args[0]][0] is not None, f"{command.args[0]} is a phrase; use play({command.args[0]})")
             require(len(result[command.args[0]][0])==len(command.args[1]),"argument count mismatch")
     return result
 

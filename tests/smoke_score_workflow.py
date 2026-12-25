@@ -117,7 +117,7 @@ def main():
                 },
             )
             assert ui.phrase.w == 16
-            for command in ("Audition Captured Phrase", "Audition Mirrored Phrase"):
+            for command in ("Audition Phrase", "Audition Mirrored Phrase"):
                 before = ui.e.counter
                 invoke("Phrase", command)
                 while not ui.audition.future.done():

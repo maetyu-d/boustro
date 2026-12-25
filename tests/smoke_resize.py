@@ -300,7 +300,7 @@ def main():
                 ),
                 patch("tkinter.filedialog.asksaveasfilename", return_value=str(wav)),
             ):
-                phrase.invoke("Export Captured Phrase as WAV…")
+                phrase.invoke("Export Phrase as WAV…")
             ui.exporter.future.result(timeout=30)
             import wave
 
@@ -311,7 +311,7 @@ def main():
             with patch(
                 "tkinter.filedialog.asksaveasfilename", return_value=str(phrase_folder)
             ):
-                phrase.invoke("Save Captured Phrase as Project…")
+                phrase.invoke("Save Phrase as Project…")
             exported = load(phrase_folder / "project.json")
             assert [exported.advance()[0].degree for _ in range(6)] == [
                 3,

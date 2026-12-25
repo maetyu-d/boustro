@@ -88,7 +88,7 @@ def main():
         v = graphics.views["song"]
         assert v.isExposed() and v.rendererInterface().graphicsApi().name == "Metal"
         x = arr.chart.winfo_x() + (arr.edges[0]+arr.edges[1])/2
-        click(v,x,73)
+        click(v,x,arr.ruler+arr.lane/2)
         assert (arr.index,arr.part)==(0,0)
         centre = arr.chart.winfo_width()*.6
         anchor = arr.chart.canvasx(centre)/arr.scale
@@ -99,12 +99,15 @@ def main():
         settle()
         time.sleep(graphics.app.styleHints().mouseDoubleClickInterval()/1000+.05)
         before = 0 in editor.e.song.scenes[editor.e.song.names[0]]
-        click(v,x,73,Qt.ShiftModifier)
+        click(v,x,arr.ruler+arr.lane/2,Qt.ShiftModifier)
         assert (0 in editor.e.song.scenes[editor.e.song.names[0]]) != before
-        with patch("boustro.arranger.EntryCellDialog") as dialog:
-            dialog.return_value.result = "occurrence",True,"set(step: 1/3)"
-            graphics.editSection(0,0)
-            settle()
+        graphics.editSection(0,0)
+        settle()
+        arr.scope.set("occurrence"); arr.change_scope()
+        arr.enabled.set(True)
+        arr.code.replace("1.0","end-1c","set(step: 1/3)")
+        arr.apply_cell()
+        settle()
         assert graphics.song.property("sections")[0]["cells"][0]["override"]
         editor.views.select(editor.grid_view)
         settle()
@@ -136,6 +139,17 @@ def main():
         editor.draw()
         settle()
         assert graphics.grid.property("cols")==1000 and graphics.grid.property("sparse")
+        # A large score opens at a readable size. Fit paints all of it.
+        assert not graphics.grid.property("overview") and graphics.grid.property("zoom")>1
+        zoom=graphics.grid.property("zoom")
+        editor.apply_song(editor.e.project["song"])
+        settle()
+        editor.views.select(editor.grid_view)
+        settle()
+        assert graphics.grid.property("zoom")==zoom, "Applying an edit moved the grid"
+        editor.fit_view()
+        settle()
+        assert graphics.grid.property("overview") and graphics.grid.property("picture")
         click(v,v.width()*.9995,v.height()*.9995)
         assert editor.sel==(999,999)
         editor.switch_project(load(EXAMPLES/"first-steps.json"), EXAMPLES/"first-steps.json")

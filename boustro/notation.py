@@ -101,6 +101,13 @@ def notation(n):
             field = bind(method, args, method=True)["field"]
             detail = field.args[0] if field.op == "symbol" else detail
         return method.title(), detail, (), None, False
+    if n.op == "phrase":
+        events, options = n.args
+        length = short(dict(options)["beats"])
+        return "Phrase", f"{len(events)} note{'s' * (len(events) != 1)} · {length} beat{'s' * (length != '1')}", (), None, False
+    if n.op == "definition" and n.args[1] is None:
+        body = n.args[2]
+        return "♫ " + n.args[0], notation(body)[1] if body.op == "phrase" else source(body), (), None, False
     if n.op == "definition":
         return "def " + n.args[0], ", ".join(n.args[1]), (), None, False
     if n.op == "invoke":
@@ -164,6 +171,11 @@ def notation(n):
             return " ".join(ARROWS[t.args[0]] for t in targets), "", (), None, True
     if name in ("rest", "wait"):
         return name + (" " + short(fields["beats"]) if "beats" in fields else ""), "", (), None, False
+    if name == "play":
+        detail = source(fields["phrase"])
+        if "beats" in fields:
+            detail += f" · {short(fields['beats'])} beat{'s' * (literal(fields['beats']) != 1)}"
+        return "Play", detail, (), None, False
     if name not in ("note", "emit"):
         return name.title(), source(arguments[0][1]) if arguments else "", (), None, False
     degree = fields["degree"]

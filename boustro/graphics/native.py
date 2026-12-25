@@ -5,13 +5,47 @@ import _tkinter
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, Qt, QUrl, Slot
-from PySide6.QtGui import QGuiApplication, QWindow
-from PySide6.QtQuick import QQuickView, QQuickWindow, QSGRendererInterface
+from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QWindow
+from PySide6.QtQuick import QQuickImageProvider, QQuickView, QQuickWindow, QSGRendererInterface
 
 from ..core import EMPTY
-from ..flow_view import preview_launch
+from ..flow_view import passages, preview_launch
 from ..notation import ARROWS, ink, part_colour
+from ..syntax import base_instruction
 from .cells import describe
+
+
+class Overview(QQuickImageProvider):
+    """The whole score as a picture, for when its cells are too small to hold text."""
+
+    def __init__(self):
+        super().__init__(QQuickImageProvider.ImageType.Image)
+        self.image = QImage(1, 1, QImage.Format.Format_RGB32)
+
+    def requestImage(self, name, size, requested):
+        return self.image
+
+    def paint(self, engine, positions, tiles, colour, new):
+        # Leave a dark edge around each cell unless the score is enormous.
+        side = 4 if max(engine.w, engine.h) <= 1024 else 1
+        if new:
+            self.image = QImage(engine.w * side, engine.h * side, QImage.Format.Format_RGB32)
+            self.image.fill(QColor("#121719"))
+        painter = QPainter(self.image)
+        shades = {}
+        for x, y in positions:
+            node = tiles.get((x, y), EMPTY)
+            if node == EMPTY:
+                shade = "#121719"
+            else:
+                base = base_instruction(node)
+                silent = base.op == "call" and base.args[0] in ("rest", "wait")
+                shade = colour((x, y)), silent
+            if shade not in shades:
+                shades[shade] = QColor(shade) if isinstance(shade, str) else (
+                    QColor(shade[0]).darker(290) if shade[1] else QColor(shade[0]).lighter(115))
+            painter.fillRect(x * side, y * side, side, max(1, side - 1), shades[shade])
+        painter.end()
 
 
 class Graphics(QObject):
@@ -27,6 +61,10 @@ class Graphics(QObject):
         self.viewport = None
         self.sparse_revision = 0
         self.last_tracks = None
+        self.rows = {}
+        self.rows_engine = self.document_path = None
+        self.overview = Overview()
+        self.overview_revision = 0
         self.views = {}
         QQuickWindow.setGraphicsApi(QSGRendererInterface.GraphicsApi.Metal)
         if not QGuiApplication.instance():
@@ -46,6 +84,8 @@ class Graphics(QObject):
             view.setParent(self.parent_window)
             view.setResizeMode(QQuickView.SizeRootObjectToView)
             view.rootContext().setContextProperty("host", self)
+            if key == "grid":
+                view.engine().addImageProvider("score", self.overview)
             view.setSource(QUrl.fromLocalFile(str(Path(__file__).with_name(name+".qml"))))
             if not view.rootObject():
                 raise RuntimeError("; ".join(error.toString() for error in view.errors()))
@@ -176,6 +216,44 @@ class Graphics(QObject):
         x,y = pos
         return [p for p in e.project["playheads"] if (f:=e.frames[p["sequence"]]).x<=x<f.x+f.w and f.y<=y<f.y+f.h]
 
+    def passage(self,pos):
+        """The arrangement passage a cell belongs to, or None."""
+        e = self.editor.e
+        if self.rows_engine is not e:
+            self.rows, self.rows_engine = passages(e), e
+        return next((p for p in self.rows.get(pos[1],()) if p["x"]<=pos[0]<p["end"]),None)
+
+    def readers(self,pos):
+        """The playheads whose instrument names a cell's notes."""
+        owners = self.owners(pos)
+        if not owners and (passage := self.passage(pos)):
+            owners = [p for p in self.editor.e.project["playheads"] if p["id"]==passage["id"]]
+        return owners
+
+    def cell_colour(self,pos):
+        passage = self.passage(pos)
+        if passage:
+            return part_colour(passage["id"])
+        owners = self.owners(pos)
+        return part_colour(owners[0]["id"]) if owners else "#82908d"
+
+    def draw_overview(self,snapshot,new):
+        e = self.editor.e
+        old = {} if new else self.tiles
+        changed = [p for p in old.keys()|snapshot.keys()
+                   if (a:=old.get(p,EMPTY)) is not (b:=snapshot.get(p,EMPTY)) and a!=b]
+        if changed or new:
+            self.overview.paint(e,changed,snapshot,self.cell_colour,new)
+            self.overview_revision += 1
+            self.grid.setProperty("picture",f"image://score/{self.overview_revision}")
+
+    def first_written(self):
+        """Where a large score opens: its first arrangement passage, or its first cell."""
+        if self.rows:
+            y = min(self.rows)
+            return self.rows[y][0]["x"],y
+        return min((p for p,node in self.tiles.items() if node!=EMPTY),key=lambda p:(p[1],p[0]),default=(0,0))
+
     def draw_grid(self, traces, future, positions):
         ui = self.editor
         e,t = ui.e,ui.t
@@ -184,17 +262,26 @@ class Graphics(QObject):
                                  e.frames[p["sequence"]].w,e.frames[p["sequence"]].h,
                                  e.frames[p["sequence"]].x,e.frames[p["sequence"]].y) for p in parts))
         def tile(pos,node):
-            return describe(e,pos,node,self.owners(pos) if node!=EMPTY else [])
+            return describe(e,pos,node,self.readers(pos) if node!=EMPTY else [])
         revision = e.grid_revision
         new = key!=self.grid_key
         if new or revision!=self.revision or future or self.had_future:
             snapshot = e.grid.copy()
             snapshot.update(future)
+            self.passage((0,0))
+            self.draw_overview(snapshot,new)
             if new:
+                # Applying an edit rebuilds the engine. Stay where the user was looking.
+                document = ui.path,e.w,e.h
+                stay = document==self.document_path
+                self.document_path = document
+                self.tiles = snapshot
                 cells = [] if e.w*e.h>4096 else [tile((x,y),snapshot.get((x,y),EMPTY)) for y in range(e.h) for x in range(e.w)]
                 heads = [dict(id=h.id,title=h.sequence,x=h.x,y=h.y,direction=ARROWS[h.direction],
                               colour=part_colour(h.id),ink=ink(part_colour(h.id))) for h in e.heads.values()]
-                self.grid.document(e.w,e.h,cells,heads)
+                self.grid.document(e.w,e.h,cells,heads,stay,*self.first_written())
+                self.grid.setProperty("passages",{str(y):[dict(p,colour=part_colour(p["id"]),ink=ink(part_colour(p["id"])))
+                                                          for p in row] for y,row in self.rows.items()})
                 self.grid_key = key
                 self.last_tracks = None
             elif e.w*e.h<=4096:
@@ -256,7 +343,7 @@ class Graphics(QObject):
             if node==EMPTY or bucket in used or not (x0<=x<x1 and y0<=y<y1):
                 continue
             used.add(bucket)
-            items.append(describe(ui.e,(x,y),node,self.owners((x,y))))
+            items.append(describe(ui.e,(x,y),node,self.readers((x,y))))
         self.grid.replaceTiles(items)
 
     @Slot(int,int,bool)
@@ -268,9 +355,12 @@ class Graphics(QObject):
         view = ui.arrangement
         if not ui.e.song or not 0<=index<len(ui.e.song.names):
             return
+        part = part if part in ui.e.heads else None
+        if view.blocks(index, part):
+            return
         view.chart.focus_set()
         view.index = index
-        view.part = part if part in ui.e.heads else None
+        view.part = part
         if toggle and view.part is not None:
             ui.guard(lambda:view.toggle(part))
         view.invalidate()
@@ -283,6 +373,8 @@ class Graphics(QObject):
     def edit_entry(self,index,part):
         self.select_section(index,part,False)
         ui = self.editor
+        if (ui.arrangement.index,ui.arrangement.part)!=(index,part if part>=0 else None):
+            return  # Unapplied code is holding the selection.
         action = ui.arrangement.edit_cell if part>=0 else ui.arrangement.edit_section
         ui.root.after_idle(lambda:ui.guard(action))
 
@@ -303,7 +395,7 @@ class Graphics(QObject):
         if not self.editor.e.song:
             return
         total = view.edges[-1]+1
-        height = 60+30*len(view.parts)
+        height = view.ruler+2+view.lane*len(view.parts)
         view.chart.xview_moveto(view.chart.xview()[0]+dx/total)
         view.scroll_rows("moveto",view.chart.yview()[0]+dy/height)
 
@@ -333,7 +425,7 @@ class Graphics(QObject):
             self.song.setProperty("parts",lanes)
             self.song.setProperty("sections",sections)
             self.song_key=key
-        for name,value in (("beatScale",getattr(view,"scale",1)),("choice",view.index),
+        for name,value in (("ruler",view.ruler),("lane",view.lane),("beatScale",getattr(view,"scale",1)),("choice",view.index),
                            ("partId",view.part if view.part is not None else -1),
                            ("gutter",view.chart.winfo_x()-1),("panX",view.chart.canvasx(0)),
                            ("panY",view.chart.canvasy(0)),("limit",float(e.song.end) if e.song else 0)):
