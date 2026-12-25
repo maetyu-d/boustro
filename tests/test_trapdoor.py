@@ -53,6 +53,13 @@ class Trapdoor(unittest.TestCase):
             self.assertTrue(all(self.starts(head, name) for name in names))
         self.assertTrue(self.starts(2, "flutter") and self.starts(5, "glint"))
 
+    def test_choir_voices_leave_their_reverb_to_the_shared_hall(self):
+        # A choir voice with its own reverb stays alive for two more chords,
+        # which overloaded the sound server in the busy sections.
+        setup = str(self.engine.project["cells"][0]["source"])
+        self.assertIn("revMix: 0", setup)
+        self.assertIn("release: 1.2", setup)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -379,12 +379,12 @@
   {
    "x": 0,
    "y": 0,
-   "source": "set(amp: 0.052)"
+   "source": "set(amp: 0.047, release: 1.2, revMix: 0)"
   },
   {
    "x": 1,
    "y": 0,
-   "source": "send(\\hall, 0.45)"
+   "source": "send(\\hall, 0.6)"
   },
   {
    "x": 2,
