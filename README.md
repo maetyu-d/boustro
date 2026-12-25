@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.13](https://github.com/maetyu-d/boustro/releases/tag/v0.1.13) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.14](https://github.com/maetyu-d/boustro/releases/tag/v0.1.14) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -270,6 +270,7 @@ note(pitch, step: 1/3, hold: 1)
 emit([0, 2, 4], amp: 0.1)
 wait(2)
 branch(t % 8 == 0, \down, \right)
+if(t % 8 == 0, { note(7) }, { note(0) })
 cell(1, 0).set(\degree, pitch)
 cell(1, 0).replace({ note(t % 8) })
 ```

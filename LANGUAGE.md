@@ -80,10 +80,13 @@ use(\glass)                         // select binding (DEFAULT)
 set(step: 0.25, amp: 0.2)             // update local defaults (DEFAULT)
 turn(\left)                         // set absolute direction (DEFAULT)
 branch(t % 8 == 0, \down, \right)     // conditional turn (DEFAULT)
+if(t % 8 == 0, { note(7) }, { note(0) })   // one instruction or the other
 flow(from: cell(2, 1), direction: \left, beats: 4)
 stop()                              // stop this playhead
 n = rand(8)                         // integer 0..7, seeded (DEFAULT)
 ```
+
+`if` runs its first quoted instruction when the question is true and its second when it is false. Only the chosen one is evaluated. Without a second instruction a false question does nothing and takes no time. Any cell instruction can be quoted, including flow, jump and another if. A section entry can use if around instructions that are allowed at section entry.
 
 The trailing comments above are explanatory, not required cell contents. DEFAULT: `turn` and `branch` use absolute cardinal symbols `\right`, `\left`, `\up`, `\down`; `branch` evaluates only the chosen direction expression. `set` updates the playhead's default step or current instrument's parameter defaults. `rand(n)` requires a positive integer. Support reading cell contents via `.instruction()` and arguments via `.get(\name)` (DEFAULT); `.get` returns an argument expression/value as structured data without evaluating it in an unrelated playhead's scope. Only explicitly invoked event/wait/placement/rewrite instructions may perform side effects; arithmetic and transformation expressions otherwise produce values (apart from seeded random draws).
 

@@ -382,6 +382,24 @@ A single `=` gives something a name. A double `==` asks a question.
 
 Words that start with a backslash, such as `\down`, are **labels**. They're fixed names boustro knows, or names you've made up for something.
 
+### One thing or another
+
+`if` asks a question and runs one instruction for yes and another for no:
+
+<!-- test {"beats": 4, "hear": "7@0 0@1 7@2 0@3"} -->
+```grid
+if(t % 8 == 0, { note(7, step: 1) }, { note(0, step: 1) })
+```
+
+Each instruction goes in curly brackets `{ }`. Leave out the second one and a "no" does nothing and takes no time:
+
+<!-- test {"beats": 4, "hear": "7@0 0@1 0@2 0@3"} -->
+```grid
+if(t % 16 == 0, { note(7, step: 1) }) | note(0, step: 1)
+```
+
+Any instruction can go inside, including another `if`. With chance, `if(rand(4) == 0, { note(7) }, { note(0) })` plays the high note about one time in four.
+
 ### On and off
 
 `mask` plays or skips a note according to a pattern of 1s and 0s:
@@ -391,7 +409,7 @@ Words that start with a backslash, such as `\down`, are **labels**. They're fixe
 mask([1, 0, 1, 1], { note(0) })
 ```
 
-The skipped notes still take their time, so the beat holds steady. The curly brackets `{ }` hold an instruction for another one to use.
+The skipped notes still take their time, so the beat holds steady.
 
 ### Chance
 
@@ -831,6 +849,7 @@ If a name you did set is "not called" anything yet, check which part set it. Eac
 |---|---|
 | `>` `<` `^` `v` | turns |
 | `branch(question, \down, \right)` | turns one way for yes, another for no |
+| `if(question, { note(7) }, { note(0) })` | runs one instruction for yes, another for no |
 | `fill: note(0)` | names a place |
 | `flow(fill, 4)` | visits it for 4 beats and comes back |
 | `flow(fill, \down, 4)` | the same, heading down |

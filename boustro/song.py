@@ -15,10 +15,14 @@ def entry_instruction(text):
 
 def validate_entry_action(action):
     base = base_instruction(action)
+    if action.op == "call" and action.args[0] == "if":
+        for _, body in action.args[1][1:]:
+            validate_entry_action(body.args[0])
+        return
     require(base.op in ("empty", "assign", "dir") or
             (base.op == "call" and base.args[0] in ("section","evolve","when","follow","mod","modulate","unmod","groove", "useGroove", "harmony", "followHarmony", "scale", "set", "ramp", "gain", "fx", "send", "spectral", "vocode", "use", "branch", "turn", "jump", "flow", "play", "resetCounter", "cancelReset", "rampCounter")) or
             (base.op == "method" and base.args[1] == "transpose"),
-            "Use an assignment, arrow, harmony, followHarmony, scale, set, ramp, gain, send, fx, use, turn, jump, branch, flow, play, counter ramp/reset or cell transposition at section entry")
+            "Use an assignment, arrow, harmony, followHarmony, scale, set, ramp, gain, send, fx, use, turn, jump, branch, if, flow, play, counter ramp/reset or cell transposition at section entry")
 
 
 class Song:

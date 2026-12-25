@@ -48,7 +48,7 @@ MAX_PHRASE_TOKENS = 4096
 MAX_PHRASE_EVENTS = 1024
 flow_clocks = frozenset(("flowStep", "flowProgress"))
 read_only_names = section_clocks | flow_clocks | {"beat", "t", "world", "here", "true", "false"}
-effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send spectral vocode fx rampCounter resetCounter cancelReset turn jump branch flow stop place play replace transpose mask".split())
+effects = set("section evolve splitFlow when follow playWhenSilent mod modulate unmod groove useGroove harmony followHarmony scale chord recordAudio replayAudio chop note emit wait rest use set ramp gain send spectral vocode fx rampCounter resetCounter cancelReset turn jump branch if flow stop place play replace transpose mask".split())
 methods = {"reharmonise","next","reverse","rotate","shuffle","palindrome","stutter","every"} | set(
     "cell region offset instruction get set replace transpose duplicate sliceX sliceY interleaveX interleaveY mirror repeat randomise sustain follow with without".split()
 )
@@ -505,6 +505,7 @@ schemas = {
     "turn": "direction",
     "jump": "to direction",
     "branch": "condition yes no",
+    "if": "condition then else",
     "flow": "from direction beats curve path cells transpose reverse",
     "splitFlow":"directions beats from curve transpose cells collision",
     "stop": "",
@@ -533,6 +534,7 @@ needs = {
     "beats": "a length, as in beats: 4",
     "condition": "a question, as in t % 4 == 0",
     "to": "a value to go to",
+    "then": "an instruction in curly brackets, as in if(t % 4 == 0, { note(7) })",
     "x": "a column (x)", "y": "a row (y)",
 }
 
@@ -623,6 +625,7 @@ def bind(name, args, method=False):
         "jump": "to",
         "use": "instrument",
         "branch": "condition yes no",
+        "if": "condition then",
         "flow": "from direction",
         "splitFlow":"directions beats",
         "capture": "source start end",
@@ -639,6 +642,9 @@ def bind(name, args, method=False):
         "field value" if name == "set" and method else mandatory.get(name, "")
     ).split():
         require(k in out, lambda: f"{name} is missing {needs.get(k, k)}")
+    if name == "if" and not method:
+        require(all(out[k].op == "quote" for k in ("then", "else") if k in out),
+                "if needs its instructions in curly brackets, as in if(t % 4 == 0, { note(7) }, { note(0) })")
     return out
 
 

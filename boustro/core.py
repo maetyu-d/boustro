@@ -740,6 +740,10 @@ class Engine:
     def check_authored_instruction(self, instr):
         self.check_phrases(instr, keep=instr.op == "definition")
         base = base_instruction(instr)
+        if base.op == "call" and base.args[0] == "if":
+            for body in base.args[1][1:]:  # Each choice has to be a sound instruction by itself.
+                self.check_authored_instruction(body[1].args[0])
+            return
         if base.op == "call" and base.args[0] in ("chord", "note", "emit", "set", "use", "ramp", "send", "fx", "spectral", "vocode"):
             # A shared cell may execute under any configured binding.
             failures = []
@@ -1337,6 +1341,10 @@ class Engine:
     def entry_action(self, action, h):
         """Run one section entry instruction. Playing a phrase redirects the part, as a flow does."""
         base = base_instruction(action)
+        if action.op == "call" and action.args[0] == "if":
+            fields = bind(*action.args)
+            chosen = fields.get("then" if boolean(self.value(fields["condition"], h)) else "else")
+            return self.entry_action(chosen.args[0], h) if chosen else None
         if base.op != "call" or base.args[0] != "play":
             return self.eval(action, h)
         step = h.step_index
@@ -1683,6 +1691,9 @@ class Engine:
         receiver = ev(a[0]) if op == "method" else None
         name, args = a[-2:]
         fields = bind(name, args, op == "method")
+        if name == "if":
+            chosen = fields.get("then" if boolean(ev(fields["condition"])) else "else")
+            return self.eval(chosen.args[0], h, semitones=semitones, sounding=sounding) if chosen else None
         if name == "branch":
             direction = ev(fields["yes" if boolean(ev(fields["condition"])) else "no"])
             need_direction(direction)
