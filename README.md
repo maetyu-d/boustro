@@ -401,6 +401,7 @@ python3 scripts/build_macos.py
 python3 -m tests.smoke_macos
 python3 -m tests.smoke_editor
 python3 -m tests.smoke_demo_grids
+python3 -m tests.smoke_demo_grids --app
 python3 tests/smoke_resize.py
 python3 -m tests.smoke_render
 python3 -m tests.smoke_sample_timing
