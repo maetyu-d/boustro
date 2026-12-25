@@ -302,7 +302,11 @@ class VoiceCommands:
         return fields
 
     def release_node(self, nid, gate, value, binding, head):
+        self.watch_release(nid, binding)
         return message("/n_set", nid, gate, value, *self.freeze_fields(head, binding))
+
+    def watch_release(self, nid, binding, seconds=0.0):
+        """A live server notes when a released voice should have ended. Renders have nothing to watch."""
 
     def finish_range(self):
         """End persistent voices at the selection edge and let written holds ring out."""
@@ -704,7 +708,8 @@ class VoiceCommands:
             if policy == "gated":
                 controls[gate["control"]] = gate["start"]
                 hold_seconds, release_beat = self.hold_timing(beat, e.hold)
-                if e.binding in self.timed_gates and (not self.single_sample or not e.hold):
+                self_timed = e.binding in self.timed_gates and (not self.single_sample or not e.hold)
+                if self_timed:
                     controls["i_boustroHold"] = hold_seconds
             if b.get("durationControl"):
                 controls[b["durationControl"]] = self.hold_timing(beat, e.hold)[0]
@@ -715,7 +720,8 @@ class VoiceCommands:
                 msgs.append(message("/n_set", existing, *flat))
                 continue
             if self.live is not None:
-                require(len(self.live) < 512, "server voice limit")
+                require(len(self.live) < MAX_VOICES, f"More than {MAX_VOICES} notes are sounding at once. "
+                        "Shorten their holds, or check that imported SynthDefs free themselves")
             nid = self.allocate()
             if self.live is not None:
                 self.live.add(nid)
@@ -726,6 +732,8 @@ class VoiceCommands:
             if policy == "persistent":
                 self.persistent[owner] = nid
             if policy == "gated":
+                if self_timed:
+                    self.watch_release(nid, e.binding, hold_seconds)  # It releases itself.
                 if e.hold:
                     heapq.heappush(
                         self.releases,
@@ -743,6 +751,14 @@ class VoiceCommands:
                         self.release_node(nid, gate["control"], gate["release"], e.binding, e.lane[0])
                     )
         return msgs
+
+
+MAX_VOICES = 512
+PING_SECONDS = 1.0  # How often a playing server is asked whether it is still there.
+LOST_SECONDS = 5.0  # An unanswered question this old means the server has gone.
+STUCK_SECONDS = 120.0  # A released voice still sounding after this long is freed.
+# scsynth reports these when a message reaches a voice that has already ended, which is harmless.
+LATE_COMMANDS = ("/n_set", "/n_free", "/n_run", "/n_map", "/n_mapa", "/n_setn")
 
 
 class Server(VoiceCommands):
@@ -769,6 +785,11 @@ class Server(VoiceCommands):
         self.last_dispatch = None
         self.registered = False
         self.errors = []
+        self.notices = []  # Messages for the person playing, such as a voice that had to be freed.
+        self.watched = {}  # Released voices: node ID to (when it should have ended, instrument).
+        self.stuck = set()
+        self.lost = False
+        self.pinged = self.answered = time.monotonic()
         self.ends = []
         self.starts = []
         self.click_loaded = False
@@ -897,10 +918,14 @@ class Server(VoiceCommands):
         if addr != ("127.0.0.1", self.port):
             return "", []
         path, args = decode(data)
+        self.answered = time.monotonic()
         if path == "/fail":
-            self.errors.append(str(args))
+            self.errors = (self.errors + [str(args)])[-256:]
+            if self.ready and args and args[0] in LATE_COMMANDS and "not found" in str(args[1:]):
+                return path, args
             raise Error("scsynth " + str(args))
         if path == "/n_end":
+            self.watched.pop(args[0], None)
             self.live.discard(args[0])
             self.ends = (self.ends + [args[0]])[-256:]
             self.persistent = {k: v for k, v in self.persistent.items() if v != args[0]}
@@ -922,10 +947,11 @@ class Server(VoiceCommands):
 
     @property
     def exited(self):
-        return self.process is not None and self.process.poll() is not None
+        """Whether the server has gone: its process ended, or it stopped answering."""
+        return self.lost or (self.process is not None and self.process.poll() is not None)
 
     def poll(self):
-        require(not self.exited, "private audio server stopped")
+        require(not self.exited, "private audio server stopped" if self.process else "scsynth stopped responding")
         self.sock.setblocking(False)
         try:
             for _ in range(1024):
@@ -933,6 +959,33 @@ class Server(VoiceCommands):
                     break
         finally:
             self.sock.settimeout(0.1)
+        now = time.monotonic()
+        if self.answered < self.pinged and now - self.pinged > LOST_SECONDS:
+            self.lost = True
+            raise Error("scsynth stopped responding")
+        if now - self.pinged >= PING_SECONDS and self.answered >= self.pinged:
+            self.pinged = now
+            self.send(message("/status"))
+        self.free_stuck(now)
+
+    def watch_release(self, nid, binding, seconds=0.0):
+        if getattr(self, "ready", False):
+            self.watched[nid] = (time.monotonic() + seconds + STUCK_SECONDS, binding)
+
+    def free_stuck(self, now):
+        """Free voices that are still sounding long after their release, and say which instrument."""
+        overdue = [nid for nid, (deadline, _) in self.watched.items() if deadline <= now]
+        if not overdue:
+            return
+        self.send(bundle(None, [message("/n_free", nid) for nid in overdue[:256]]))
+        for nid in overdue[:256]:
+            binding = self.watched.pop(nid)[1]
+            self.live.discard(nid)
+            if binding not in self.stuck:
+                self.stuck.add(binding)
+                self.notices.append(
+                    f"{binding}: a note was still sounding {round(STUCK_SECONDS)} seconds after its release, "
+                    "so boustro freed it. Its SynthDef needs an envelope with doneAction: 2")
 
     def prepare_click(self):
         if not self.click_loaded:
@@ -1035,6 +1088,7 @@ class Server(VoiceCommands):
         self.sample_prior = self.sample_group = None
         self.sample_players.clear()
         self.live.clear()
+        self.watched.clear()
 
     def panic(self):
         """Drop this client's audio immediately, including scheduled onsets."""

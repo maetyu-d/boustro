@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.14](https://github.com/maetyu-d/boustro/releases/tag/v0.1.14) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.15](https://github.com/maetyu-d/boustro/releases/tag/v0.1.15) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -391,6 +391,8 @@ The `ramp` command also works sample by sample on ordinary continuous controls i
 Use **Playback → Processing block size** to set **Private playback** and **WAV export** independently. Both accept 1, 8, 16, 32, 64, 128 or 256 samples. The editor remembers both choices across launches. Changing private playback disconnects a running private server. Press Play to resume. A shared scsynth keeps its own settings.
 
 For example, use 64 samples for live playback and 1 for the final WAV. The stereo and captured phrase export dialogs both remember the last block size used for export. Changing it leaves playback alone. Larger blocks can reduce CPU load, but updates to existing nodes use the longer control period. All 42 stock voices preserve the sample offset of new notes. Gated stock voices with `i_boustroHold` can time their own releases.
+
+While playing, boustro checks once a second that the server still answers. If it stops, playback ends with a message and Play connects again. A note from an imported SynthDef that is still sounding two minutes after its release is freed, and the status line names the instrument; give its envelope `doneAction: 2`.
 
 When connecting to an existing scsynth, boustro reads its actual processing block size and sample rate. It uses the upper half of its assigned client partitions for ramp buses. If a partition fills, or an older shared server supplies no client partition information, additional ordinary ramps use 1/96-beat updates. The playhead inspector counts those ramps and late host sends. Hardware buffers, late packets and an instrument’s own attack, smoothing or delay can affect when you hear a change. [SuperCollider offline scheduler](https://github.com/supercollider/supercollider/blob/Version-3.14.1/server/scsynth/SC_World.cpp#L588-L645)
 

@@ -1996,6 +1996,8 @@ class Editor:
                     self.message.set(str(exc))
             self.release_exited_audio()
             self.t.pump()
+            if self.server and self.server.notices:
+                self.message.set(self.server.notices.pop(0))
             if self.graphics:
                 self.graphics.pump()
             if self.views.select() == str(self.arrangement):
