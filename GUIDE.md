@@ -528,6 +528,28 @@ You choose the name. Use letters, digits and underscores, start with a letter, a
 
 The name appears in the cell on the Grid. Select a `flow` cell to see a dashed line to the place it visits. **Score → Places → Rename Place…** changes a name everywhere at once.
 
+Leave out the length and the detour plays the passage once. It comes back at the first empty cell, or when it has gone all the way round a full row:
+
+<!-- test {"beats": 6, "hear": "0@0 4@1 5@3/2 0@2 4@3 5@7/2 0@4 4@5 5@11/2"} -->
+```grid
+note(0, step: 1)         | flow(fill)
+                         |
+fill: note(4, step: 1/2) | note(5, step: 1/2)
+```
+
+Now the fill can grow or shrink and the detour still fits it. A gap in the row ends the passage, so give a length when you want to play across one.
+
+`jump` goes to a place and stays there. Nothing brings the playhead back:
+
+<!-- test {"beats": 4, "hear": "0@0 4@1 5@3/2 4@2 5@5/2 4@3 5@7/2"} -->
+```grid
+note(0, step: 1)         | jump(fill)
+                         |
+fill: note(4, step: 1/2) | note(5, step: 1/2)
+```
+
+The playhead keeps its direction, or takes a new one with `jump(fill, \down)`. A jump takes no time, so the place it goes to needs a note, rest or wait before any jump back.
+
 A detour can also head another way, or change pitch or speed:
 
 <!-- test {"setup": [], "extra": {"0,2": "fill: note(4, step: 1/2)"}} -->

@@ -18,6 +18,7 @@ from .material import Material, WrittenEvent, WrittenPhrase, transformed, intege
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
 ARROW = dict(zip("><^v", DIR))
 EMPTY = node("empty")
+NEVER = F(10**9)  # The end of a flow that has no length of its own.
 MAX_FLOW_DEPTH = 32
 MAX_CURVE_SEGMENTS = 256
 RAMP_TICK = F(1, 96)
@@ -154,6 +155,12 @@ class TimedRoute:
     path: tuple = ()
     cells: int = 0
     visits: int = 0
+    open: bool = False  # No length was given: return at an empty cell, a cell limit or the start.
+
+    def finished(self, pos, empty):
+        """Whether a flow without a length has played its passage."""
+        return self.open and (empty or bool(self.cells and self.visits >= self.cells)
+                              or bool(self.visits and pos == (self.target.x, self.target.y)))
 
     def written_beat(self, performed):
         span = self.end - self.start
@@ -1254,12 +1261,21 @@ class Engine:
             self.immediate = 0
             while h.due == now and h.status == "running":
                 n = self.grid.get((h.x, h.y), EMPTY)
+                if h.flow_returns and h.flow_returns[-1].finished((h.x, h.y), n.op == "empty"):
+                    self.charge(1)
+                    self.trace.append((now, i, "flow", tuple(h.flow_returns)))
+                    h.discard_flow_counters(len(h.flow_returns))
+                    resume = h.flow_returns.pop()
+                    h.x, h.y, h.direction = resume.cell.x, resume.cell.y, resume.direction
+                    h.step_index = resume.resume_step
+                    continue
                 rng = h.rng.getstate()
                 try:
                     self.charge(1)
                     if h.flow_returns and h.flow_returns[-1].path:
                         top = h.flow_returns[-1]
                         h.direction = top.path[top.visits%len(top.path)]
+                    self.jumped = False
                     route = self.eval(n, h)
                     if self.starting_forks:
                         running.extend(self.starting_forks)
@@ -1270,12 +1286,12 @@ class Engine:
                     self.trace.append((now, i, "visit", visit))
                     if isinstance(route, TimedRoute):
                         self.enter_flow(h, route)
-                    elif h.status == "running":
+                    elif h.status == "running" and not self.jumped:
                         if h.flow_returns:
                             top = h.flow_returns[-1]
-                            if top.cells or top.path:
+                            if top.cells or top.path or top.open:
                                 h.flow_returns[-1] = replace(top,visits=top.visits+1)
-                                if top.cells and top.visits+1 >= top.cells:
+                                if top.cells and top.visits+1 >= top.cells and not top.open:
                                     h.due = top.end
                         h.x, h.y = self.next_cell(h)
                 except (
@@ -1689,8 +1705,8 @@ class Engine:
                         "reserved harmony name or too many environments")
                 self.harmonies[key] = tuning
             return
-        start = fields.get("from")
-        if name in ("flow", "splitFlow") and start and start.op == "id":
+        start = fields.get("to" if name == "jump" else "from")
+        if name in ("flow", "splitFlow", "jump") and start and start.op == "id":
             k = start.args[0]
             require(k in (*DIR, "here", "world") or any(k in known for known in (
                 h.locals, self.definitions, self.places, self.evolution, self.mods, self.regions, self.frames)),
@@ -1914,7 +1930,10 @@ class Engine:
             require(n > 0, "rand needs a number above 0")
             return h.rng.randrange(n)
         if name == "stop":
-            if h.flow_returns:
+            if h.flow_returns and h.flow_returns[-1].open:
+                top = h.flow_returns[-1]  # Nothing to wait for, so return now.
+                h.flow_returns[-1] = replace(top, cells=1, visits=0)
+            elif h.flow_returns:
                 h.due = h.flow_returns[-1].end
             else:
                 h.status = "stopped"
@@ -1929,7 +1948,9 @@ class Engine:
             cells = integer(p.get("cells",0))
             require(0<=cells<=65536 and ("cells" not in p or cells), "invalid cell limit")
             knots = flow_knots(p.get("curve","linear"))
-            end = num(self.now+positive(p["beats"]))
+            timed = "beats" in p
+            require(timed or "curve" not in p, "A curve needs a length, as in flow(fill, 4, curve: \\accelerate)")
+            end = num(self.now+positive(p["beats"])) if timed else NEVER
             shift = num(semitones+num(p.get("transpose",0)))
             reverse = boolean(p.get("reverse",False))
             opposite = dict(left="right",right="left",up="down",down="up")
@@ -1943,7 +1964,7 @@ class Engine:
                     dx,dy = DIR[path[0] if path else direction]
                     start = Cell((h.x+dx)%self.w,(h.y+dy)%self.h)
                 require(isinstance(start,Cell), "flow needs a starting place, such as world.cell(0, 2)")
-                return TimedRoute(start,direction,end,self.now,knots,semitones=shift,path=path,cells=cells)
+                return TimedRoute(start,direction,end,self.now,knots,semitones=shift,path=path,cells=cells,open=not timed)
             if name=="flow":
                 return launch(directions[0])
             require(not h.flow_returns and self.branch_count+len(directions)<=64,
@@ -1962,6 +1983,14 @@ class Engine:
         if name == "turn":
             need_direction(p["direction"])
             h.direction = p["direction"]
+            return
+        if name == "jump":
+            require(isinstance(p["to"], Cell), "jump needs a place to go, such as jump(fill)")
+            if "direction" in p:
+                need_direction(p["direction"])
+                h.direction = p["direction"]
+            h.x, h.y = p["to"].x, p["to"].y
+            self.jumped = True  # The playhead is already on its next cell.
             return
         if name == "use":
             require(p["instrument"] in self.bindings, "missing binding")
@@ -2494,10 +2523,16 @@ class Engine:
                 require(not is_constant(fields["from"]), "flow needs a starting place, such as world.cell(0, 2)")
                 if is_constant(fields["direction"]):
                     need_direction(self.eval(fields["direction"], h))
-                if is_constant(fields["beats"]):
+                if "beats" in fields and is_constant(fields["beats"]):
                     positive(self.eval(fields["beats"], h))
+                require("beats" in fields or "curve" not in fields,
+                        "A curve needs a length, as in flow(fill, 4, curve: \\accelerate)")
                 if "curve" in fields and is_constant(fields["curve"]):
                     flow_knots(self.eval(fields["curve"], h))
+            elif name == "jump":
+                require(not is_constant(fields["to"]), "jump needs a place to go, such as jump(fill)")
+                if "direction" in fields and is_constant(fields["direction"]):
+                    need_direction(self.eval(fields["direction"], h))
             elif name == "turn" and is_constant(fields["direction"]):
                 need_direction(self.eval(fields["direction"], h))
 

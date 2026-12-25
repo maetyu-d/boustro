@@ -12,6 +12,11 @@ class GridNotation(unittest.TestCase):
         self.assertEqual(notation(parse(r"branch(t % 32 < 16, \left, \down)"))[0], "← ↓")
         self.assertEqual(notation(parse("^"))[0], "↑")
 
+    def test_jumps_and_flows_without_a_length(self):
+        self.assertEqual(notation(parse("jump(fill)"))[:2], ("Jump", "fill"))
+        self.assertEqual(notation(parse(r"jump(fill, \down)"))[:2], ("Jump ↓", "fill"))
+        self.assertEqual(notation(parse("flow(fill)"))[:2], ("Flow →", "once · fill"))
+
     def test_pitch_wheel_for_notes_chords_and_raw_controls(self):
         midi = {"pitch": {"mode": "midi"}}
         chord = notation(parse("note([60, 64, 67])"))

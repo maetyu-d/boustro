@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.12](https://github.com/maetyu-d/boustro/releases/tag/v0.1.12) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.13](https://github.com/maetyu-d/boustro/releases/tag/v0.1.13) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -305,7 +305,7 @@ flow(answer, 2)
 flow(from: cell(2, 1), direction: \left, beats: 3/2)
 ```
 
-Write a name and a colon in front of an instruction to name its cell. `flow(answer, 2)` then starts there, heads right and returns after two beats. The name appears in the Grid and moves with the cell when you cut and paste it. **Score → Places → Name This Place…** names the selected cell and can replace its coordinates throughout the score. **Rename Place…** changes a name everywhere it is used. A copied cell leaves the name with the original.
+Write a name and a colon in front of an instruction to name its cell. `flow(answer, 2)` then starts there, heads right and returns after two beats. Without a length, `flow(answer)` plays the passage once and returns at the first empty cell. `jump(answer)` goes there and stays. The name appears in the Grid and moves with the cell when you cut and paste it. **Score → Places → Name This Place…** names the selected cell and can replace its coordinates throughout the score. **Rename Place…** changes a name everywhere it is used. A copied cell leaves the name with the original.
 
 The last line uses a local address instead. The playhead starts at local cell (2, 1) on this beat and heads left. After exactly 1½ beats, it resumes at the cell following the call in its original direction. The route uses the rhythm written in the visited cells. It can turn, wrap, change instruments or rewrite the grid. A long wait ends at the return beat, and a note struck before the return keeps its hold.
 

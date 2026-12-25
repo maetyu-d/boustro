@@ -250,7 +250,7 @@ class TimedFlows(unittest.TestCase):
         self.assertEqual(self.performance(from_section), [(2,3),(3,9)])
 
     def test_bad_arguments_fail_without_moving_and_recursion_is_bounded(self):
-        for call in [r"flow(cell(0,0), \up)", r"x = flow(cell(0,0), \up, 1)",
+        for call in [r"flow(cell(0,0), \up, curve: \accelerate)", r"x = flow(cell(0,0), \up, 1)",
                      r"flow(1, \up, 1)", r"flow(cell(0,0), \diagonal, 1)", r"flow(cell(0,0), \up, 0)"]:
             with self.subTest(call=call), self.assertRaises(ValueError):
                 engine([call])

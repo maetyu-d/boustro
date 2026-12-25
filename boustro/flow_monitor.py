@@ -176,7 +176,7 @@ class FlowMonitor(ttk.Frame):
             if path:
                 x, y, direction = path[-1]
                 position = f"{ARROWS[direction]} ({x}, {y})"
-            rows.append((i, f"{i}  {e.heads[i].sequence}", position, str(route.end)))
+            rows.append((i, f"{i}  {e.heads[i].sequence}", position, "end of passage" if route.open else str(route.end)))
         if rows != self.live_rows:
             self.live_rows = rows
             visible = {str(row[0]) for row in rows} if rows else {"empty"}

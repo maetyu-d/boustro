@@ -110,9 +110,12 @@ In a saved score the name is part of the cell's text, as in `"fill: note(4)"`. E
 
 ## Left out for now
 
-- **Ending a detour by itself.** `flow(fill)` could run to the end of the passage, but it needs a way to mark where a passage ends.
 - **Names for each copy of a sequence.** A copied sequence would point at the original's places. Keep using `cell(x, y)` there, which already counts from the copy's own corner.
-- **Jumping without returning.** A `jump(fill)` would be a small addition later. Arrows and `branch` can already steer a playhead for good, one cell at a time.
+
+## Added since
+
+- **Ending a detour by itself.** `flow(fill)` plays the passage once. An empty cell marks the end, and a full row ends when the playhead comes back to its start.
+- **Jumping without returning.** `jump(fill)` moves the playhead to a place for good and takes no time.
 
 ## Decisions made
 

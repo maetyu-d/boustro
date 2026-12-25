@@ -35,6 +35,14 @@ class FlowViewTests(unittest.TestCase):
                 self.assertEqual(preview_launch(instr, (5, 3), frame, (10, 8)),
                                  None if expected is None else (expected, "left"))
 
+    def test_a_jump_previews_its_place(self):
+        frame = Rect(0, 0, 10, 8)
+        show = lambda text: preview_launch(parse(text), (5, 3), frame, (10, 8), {"fill": (0, 2)})
+        self.assertEqual(show("jump(fill)"), ((0, 2), None))
+        self.assertEqual(show(r"jump(fill, \down)"), ((0, 2), "down"))
+        self.assertEqual(show("jump(world.cell(1, 1))"), ((1, 1), None))
+        self.assertEqual(show("flow(fill)"), ((0, 2), "right"))
+
     def test_nested_handoff_and_lookahead_on_exact_boundaries(self):
         e = engine([r"flow(cell(0,1), \right, 4)", "stop()"],
                    ["rest(1)", r"flow(here.offset(-1,1), \down, 1)", "rest(3)"],

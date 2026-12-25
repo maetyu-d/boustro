@@ -895,6 +895,10 @@ A name and a colon before a cell's instruction name that place in the grid. The 
 
 Names are unique, and cannot repeat the name of a phrase, function, region or sequence. A variable with the same name takes priority on its own playhead. A definition cell cannot be named, and names are not available in arrangement entries, although entries can use them. An edit to a cell replaces its name with the one in the new text, so moving the text moves the place. Removing a name that is still used is allowed. A part that then reaches a flow to it stops with an error. A copied sequence does not copy the names inside it.
 
+A flow without a length, as in flow(fill) or flow(fill,\down), plays the passage once. It returns when it reaches an empty cell, when it comes back to its starting cell, or after its cell limit, and stop() inside it returns at once. Inside a timed flow it still returns with the outer flow. It takes no curve, because a curve needs a length. Split flows always need a length.
+
+A jump, as in jump(fill) or jump(fill,\down), moves the playhead to a place for good. It takes no time and keeps the playhead's direction unless it gives one. Inside a flow it moves the detour, and the flow still returns on time. As a section entry it moves the part on the downbeat.
+
 Flow heads right unless you give a direction. With two plain values the second is the length, as in flow(fill,4) or flow(world.cell(0,2),4). To head another way on every visit, name an arrow cell.
 
 ### 12. Structured randomness

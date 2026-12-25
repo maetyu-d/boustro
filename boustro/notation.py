@@ -186,9 +186,15 @@ def notation(n):
         if curve is not None:
             shape = str(curve.args[0]) if curve.op in ("symbol", "string") else "curve"
             label += " " + shape
+        if "beats" not in fields:
+            return label, f"once · {source(fields['from'])}", (), None, False
         beats = fields["beats"]
         unit = "beat" if literal(beats) == 1 else "beats"
         return label, f"{short(beats)} {unit} · {source(fields['from'])}", (), None, False
+    if name == "jump":
+        direction = fields.get("direction")
+        heading = ARROWS.get(direction.args[0], "") if direction is not None and direction.op == "symbol" else ""
+        return ("Jump " + heading).strip(), source(fields["to"]), (), None, True
     if name in ("turn", "branch"):
         targets = [fields[k] for k in (("direction",) if name == "turn" else ("yes", "no"))]
         if all(t.op == "symbol" and t.args[0] in ARROWS for t in targets):

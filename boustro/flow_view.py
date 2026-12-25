@@ -11,9 +11,11 @@ from .syntax import base_instruction, bind, node
 def preview_launch(instruction, caller, frame, size, places={}):
     """Resolve literal grid addresses and place names without running any part of the program."""
     instruction = base_instruction(instruction)
-    if instruction.op != "call" or instruction.args[0] != "flow":
+    if instruction.op != "call" or instruction.args[0] not in ("flow", "jump"):
         return None
     args = bind(*instruction.args)
+    if instruction.args[0] == "jump":  # A jump keeps the playhead's direction unless it gives one.
+        args = {"from": args["to"], "direction": args.get("direction", node("id", "same"))}
     address = args["from"]
     if address == node("id","here"):
         direction = args["direction"]

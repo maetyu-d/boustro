@@ -2378,7 +2378,8 @@ class Editor:
                 route = stacks[head.id][-1]
                 start = (f" {ARROWS[route.heading]} ({route.target.x}, {route.target.y})"
                          if route.target else "")
-                lines.append(f"Flow{start} · until beat {route.end}\nReturn to ({route.cell.x}, {route.cell.y})")
+                until = "to the end of the passage" if route.open else f"until beat {route.end}"
+                lines.append(f"Flow{start} · {until}\nReturn to ({route.cell.x}, {route.cell.y})")
             if head.locals:
                 lines.extend(["", "Variables"])
                 lines.extend(f"{k} = {reprlib.repr(v)}" for k, v in head.locals.copy().items())

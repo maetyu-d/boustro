@@ -9,7 +9,7 @@ from boustro.core import Engine, Rect
 from boustro.files import EXAMPLES, authored_for_save, load, restart, snapshot, write
 from boustro.history import EditHistory
 from boustro.places import addresses, check_rename, entry_owners, mentions, replaced, rewritten
-from boustro.syntax import Error, parse, split_name
+from boustro.syntax import Error, parse, source, split_name
 from tests.test_guide import heard, play, score
 
 ROW = {(0, 0): "note(0, step: 1)", (1, 0): "flow(fill, 2)",
@@ -72,8 +72,7 @@ class Places(unittest.TestCase):
                 ({(0, 0): "b: note(0)", (1, 0): "def b = steps([0], step: 1)"}, "b is already the name of a phrase"),
                 ({(0, 0): "main: note(0)"}, "main is already the name of a sequence"),
                 ({**ROW, (1, 0): "flow(fil, 2)"}, "There's no place called fil. Did you mean fill?"),
-                ({(0, 0): "flow(chorus, 2)"}, "Name a cell by writing chorus: in front of it"),
-                ({**ROW, (1, 0): "flow(fill, \\down)"}, "flow is missing a length")):
+                ({(0, 0): "flow(chorus, 2)"}, "Name a cell by writing chorus: in front of it")):
             with self.subTest(cells), self.assertRaises((Error, AssertionError)) as caught:
                 play(score(cells, {}), 3)
             self.assertIn(message, str(caught.exception))
@@ -135,6 +134,81 @@ class EditingPlaces(unittest.TestCase):
         self.assertEqual(engine.places, {"fill": (0, 2)})
         self.assertEqual(engine.cell_text((4, 3)), "note(4, step: (1 / 2))")
         Engine(engine.project)
+
+    def test_a_flow_without_a_length_plays_the_passage_once(self):
+        once = "0@0 4@1 5@3/2 0@2 4@3 5@7/2"
+        for flow in ("flow(fill)", "flow(fill, \\right)", "flow(from: fill)", "flow(world.cell(0, 2))"):
+            self.assertEqual(notes({**ROW, (1, 0): flow}), once, flow)
+            self.assertEqual(source(parse(flow)), source(parse(source(parse(flow)))))
+        # A cell limit or stop() ends it sooner, and an empty place is passed over.
+        short = "0@0 4@1 0@3/2 4@5/2 0@3"
+        self.assertEqual(notes({**ROW, (1, 0): "flow(fill, cells: 1)"}), short)
+        self.assertEqual(notes({**ROW, (1, 2): "stop()"}), "0@0 4@1 0@3")
+        self.assertEqual(notes({**ROW, (1, 0): "flow(fill)", (1, 2): "stop()"}), short)
+        self.assertEqual(notes({(0, 0): "note(0, step: 1)", (1, 0): "flow(gap)", (3, 3): "gap:"}), "0@0 0@1 0@2 0@3")
+        self.assertEqual(notes({(0, 0): "note(0, step: 1)", (1, 0): "flow(\\down)", (1, 1): "note(9, step: 1)"}), "0@0 9@1 0@2 9@3")
+
+    def test_a_full_row_is_played_once(self):
+        row = {(x, 2): f"note({x + 1}, step: 1/4)" for x in range(8)}
+        row[0, 2] = "lap: " + row[0, 2]
+        self.assertEqual(notes({(0, 0): "note(0, step: 1)", (1, 0): "flow(lap)", **row}, 3),
+                         "0@0 1@1 2@5/4 3@3/2 4@7/4 5@2 6@9/4 7@5/2 8@11/4")
+
+    def test_flows_without_a_length_nest_and_obey_an_outer_length(self):
+        inner = {(0, 0): "flow(a)", (0, 1): "a: note(1, step: 1)", (1, 1): "flow(b)", (2, 1): "note(2, step: 1)",
+                 (0, 3): "b: note(7, step: 1/2)"}
+        self.assertEqual(notes(inner, 5), "1@0 7@1 2@3/2 1@5/2 7@7/2 2@4")
+        timed = {(0, 0): "flow(a, 3/2)", (1, 0): "note(0, step: 1)", (0, 1): "a: flow(b)",
+                 (0, 3): "b: note(7, step: 1)", (1, 3): "note(8, step: 1)"}
+        self.assertEqual(notes(timed, 5), "7@0 8@1 0@3/2 7@5/2 8@7/2 0@4")
+
+    def test_a_flow_without_a_length_as_a_section_entry_and_after_reopening(self):
+        project = score({(0, 0): "note(0, step: 1)", (0, 2): "fill: note(4, step: 1)", (1, 2): "note(5, step: 1)"}, {})
+        project["song"] = {"beatsPerBar": 4, "scenes": {"A": [0]}, "timeline": [{"scene": "A", "beats": 4}],
+                           "entryCells": {"A": {"0": "flow(fill)"}}}
+        self.assertEqual(heard(play(project, 4)[1]), "4@0 5@1 0@2 0@3")
+        engine = Engine(score({**ROW, (1, 0): "flow(fill)"}, {}))
+        first = advance(engine, 3 / 2)
+        with tempfile.TemporaryDirectory() as temp:
+            write(Path(temp) / "saved.json", snapshot(engine))
+            copy = load(Path(temp) / "saved.json")
+        self.assertTrue(copy.heads[0].flow_returns[-1].open)
+        self.assertEqual(first + " " + advance(copy, 4), "0@0 4@1 5@3/2 0@2 4@3 5@7/2")
+
+    def test_a_curve_needs_a_length(self):
+        with self.assertRaisesRegex(Exception, "A curve needs a length"):
+            notes({**ROW, (1, 0): "flow(fill, curve: \\accelerate)"})
+        with self.assertRaisesRegex(Error, "splitFlow is missing"):
+            parse("splitFlow([\\left, \\right])")
+
+    def test_jump_moves_the_playhead_for_good(self):
+        stay = "0@0 4@1 5@3/2 4@2 5@5/2 4@3 5@7/2"
+        for jump in ("jump(fill)", "jump(to: fill)", "jump(world.cell(0, 2))", "jump(fill, \\right)"):
+            self.assertEqual(notes({**ROW, (1, 0): jump}), stay, jump)
+            self.assertEqual(source(parse(jump)), source(parse(source(parse(jump)))))
+        down = {(0, 0): "jump(col, \\down)", (3, 1): "col: note(1, step: 1)", (3, 2): "note(2, step: 1)"}
+        self.assertEqual(notes(down), "1@0 2@1 1@2 2@3")
+        # Inside a flow the jump moves the detour, and the return still comes on time.
+        self.assertEqual(notes({**ROW, (1, 2): "jump(top)", (4, 3): "top: note(9, step: 1/2)"}, 5),
+                         "0@0 4@1 9@3/2 9@2 9@5/2 0@3 4@4 9@9/2")
+
+    def test_jump_as_a_section_entry(self):
+        project = score({(0, 0): "note(0, step: 1)", (0, 2): "fill: note(4, step: 1)"}, {})
+        project["song"] = {"beatsPerBar": 4, "scenes": {"A": [0], "B": [0]},
+                           "timeline": [{"scene": "A", "beats": 2}, {"scene": "B", "beats": 2}],
+                           "entryCells": {"B": {"0": "jump(fill)"}}}
+        self.assertEqual(heard(play(project, 4)[1]), "0@0 0@1 4@2 4@3")
+
+    def test_jump_mistakes(self):
+        for cells, message in (
+                ({**ROW, (1, 0): "jump(fil)"}, "There's no place called fil. Did you mean fill?"),
+                ({**ROW, (1, 0): "jump(3)"}, "jump needs a place to go, such as jump(fill)"),
+                ({**ROW, (1, 0): "jump(fill, \\diagonal)"}, "Choose \\left, \\right, \\up or \\down"),
+                ({(0, 0): "a: jump(b)", (0, 2): "b: jump(a)"}, "went round without reaching a note"),
+                ({(0, 0): "jump: note(0)"}, "jump already means something")):
+            with self.subTest(cells), self.assertRaises((Error, AssertionError)) as caught:
+                play(score(cells, {}), 3)
+            self.assertIn(message, str(caught.exception))
 
     def test_saving_and_reopening(self):
         self.engine.edit([(5, 3, "later: note(1)")], 2)
