@@ -1,5 +1,6 @@
 """Immutable syntax trees. No host-language evaluation."""
 
+import difflib
 import json
 import re
 from fractions import Fraction as F
@@ -11,8 +12,16 @@ class Error(ValueError):
 
 
 def require(ok, message):
+    """Stop with this message, or with one made by a function if it takes work to build."""
     if not ok:
-        raise Error(message)
+        raise Error(message() if callable(message) else message)
+
+
+def suggest(name, known):
+    """A closing hint for a misspelled name, or nothing."""
+    known = {str(k).lower(): str(k) for k in known}
+    close = difflib.get_close_matches(str(name).lower(), known, 1, 0.7)
+    return f". Did you mean {known[close[0]]}?" if close else ""
 
 
 class Node(NamedTuple):
@@ -32,6 +41,7 @@ token = re.compile(
 )
 ident = re.compile(r"[A-Za-z_]\w*\Z", re.ASCII)
 directions = (">", "<", "^", "v")
+reserved_places = frozenset("left right up down v def steps _".split())
 section_clocks = frozenset(("sectionBeat", "sectionLength", "sectionProgress"))
 MAX_CELL_TOKENS = 512
 MAX_PHRASE_TOKENS = 4096
@@ -45,6 +55,14 @@ methods = {"reharmonise","next","reverse","rotate","shuffle","palindrome","stutt
 functions = effects - {"replace"} | {"last","density","silent","attract","choose","walk","markov","sine","triangle","smoothRandom","pattern", "rand", "cell", "region", "capture", "phrase"}
 
 
+def unreadable(s, at):
+    if s[at] == '"':
+        return 'This text is missing its closing "'
+    if s[at] == "\\":
+        return "A name must follow \\, as in \\down"
+    return f"boustro doesn't use the character {s[at]}"
+
+
 class Parser:
     def __init__(self, s, custom=()):
         self.custom = custom
@@ -52,12 +70,13 @@ class Parser:
         self.ts = []
         end = 0
         for m in token.finditer(s):
-            require(m.start() == end, "invalid token at character " + str(end))
+            require(m.start() == end, lambda: unreadable(s, end))
             end = m.end()
             if not m[0].isspace():
                 self.ts.append(m[0])
         phrase = any(pair in (("phrase", "("), ("steps", "(")) for pair in zip(self.ts, self.ts[1:]))
-        require(end == len(s) and len(self.ts) <= (MAX_PHRASE_TOKENS if phrase else MAX_CELL_TOKENS),
+        require(end == len(s), lambda: unreadable(s, end))
+        require(len(self.ts) <= (MAX_PHRASE_TOKENS if phrase else MAX_CELL_TOKENS),
                 "invalid or oversized cell")
         self.ts += ["", ""]
         self.i = 0
@@ -67,7 +86,7 @@ class Parser:
 
     def take(self):
         t = self.peek()
-        require(t, "unexpected end")
+        require(t, "Something is missing at the end of the cell")
         self.i += 1
         return t
 
@@ -78,9 +97,28 @@ class Parser:
         return False
 
     def need(self, t):
-        require(self.eat(t), "expected " + t)
+        if self.eat(t):
+            return
+        found = self.peek()
+        raise Error(f"Expected {t} before {found}" if found else f"A closing {t} is missing" if t in ")]}"
+                    else f"Expected {t} at the end")
 
-    def args(self, end):
+    def separator(self, end, name):
+        """Read the comma between two values, or explain what is there instead."""
+        if self.eat(","):
+            return
+        found, last = self.peek(), self.ts[self.i - 1]
+        opening = name + "(" if end == ")" else "The list"
+        if not found or found in ")]}" or found == ";":
+            raise Error(f"{opening} is missing its closing {end}")
+        if found == "=":
+            raise Error(f"Use == to compare two values, or a colon for a setting, as in {last}: 1"
+                        if ident.fullmatch(last) else "Use == to compare two values")
+        if ident.fullmatch(last) and last not in ("true", "false") and not ident.fullmatch(found):
+            raise Error(f"Write a colon after {last}, as in {last}: {found}")
+        raise Error(f"Add a comma before {found}")
+
+    def args(self, end, name=""):
         out = []
         names = set()
         if not self.eat(end):
@@ -89,14 +127,15 @@ class Parser:
                 if ident.fullmatch(self.peek()) and self.peek(1) == ":":
                     key = self.take()
                     self.take()
-                    require(key not in names, "duplicate " + key)
+                    require(key not in names, f"{key} is given twice")
                     names.add(key)
                 else:
-                    require(not names, "positional argument after named")
+                    require(not names, lambda: "A value without a name must come before named ones such as " +
+                            next(k for k, _ in reversed(out) if k) + ":")
                 out.append((key, self.expr()))
                 if self.eat(end):
                     break
-                self.need(",")
+                self.separator(end, name)
         return tuple(out)
 
     def phrase_event(self, usage, *, pitch=True):
@@ -210,7 +249,7 @@ class Parser:
             self.take()
             require(
                 k not in read_only_names,
-                "reserved variable " + k,
+                f"{k} is a reserved variable that boustro sets itself. Choose another name",
             )
             return node("assign", k, self.expr())
         return self.expr()
@@ -241,7 +280,7 @@ class Parser:
         elif ident.fullmatch(t):
             n = node("id", t)
         else:
-            require(t[0].isdigit() or t[0] == ".", "expected expression")
+            require(t[0].isdigit() or t[0] == ".", f"A value is missing before {t}")
             require(
                 len(t) < 100 and abs(int(t.lower().partition("e")[2] or 0)) < 100,
                 "number too large",
@@ -250,12 +289,12 @@ class Parser:
         while True:
             if self.eat("."):
                 k = self.take()
-                require(k in methods, "unknown method " + k)
+                require(k in methods, lambda: f"There's no .{k} to use here" + suggest(k, methods))
                 if k in ("with", "without"):
                     self.need("(")
                     n = node("vary", n, k, self.phrase_changes(k))
                     continue
-                n = node("method", n, k, self.args(")") if self.eat("(") else ())
+                n = node("method", n, k, self.args(")", k) if self.eat("(") else ())
             elif self.eat("("):
                 if n == node("id", "phrase"):
                     n = self.phrase()
@@ -263,15 +302,17 @@ class Parser:
                 if n == node("id", "steps") and "steps" not in self.custom:
                     n = self.steps()
                     continue
-                require(n.op == "id" and (n.args[0] in functions or n.args[0] in self.custom), "unknown function")
+                require(n.op == "id", "Add a comma or a sign such as * before (")
+                require(n.args[0] in functions or n.args[0] in self.custom,
+                        lambda: f"There's no instruction called {n.args[0]}" + suggest(n.args[0], functions | set(self.custom) | {"steps"}))
                 if n.args[0] in self.custom:
-                    n = node("invoke",n.args[0],self.args(")"))
+                    n = node("invoke",n.args[0],self.args(")", n.args[0]))
                     continue
-                name, args = n.args[0], self.args(")")
+                name, args = n.args[0], self.args(")", n.args[0])
                 if name in ("transpose", "mask"):
                     fields = bind(name, args)
                     body = fields["instruction"]
-                    require(body.op == "quote", f"{name} expects a quoted cell instruction")
+                    require(body.op == "quote", f"{name} needs its instruction in curly brackets, such as {{ note(0) }}")
                     if name == "transpose":
                         n = node(name, fields["semitones"], body.args[0])
                     else:
@@ -330,6 +371,7 @@ def declarations(texts):
 
 
 def parse(s, *, entry=False, custom=()):
+    require(not split_name(s)[0], "Only a cell in the grid can have a place name")
     try:
         p = Parser(s,custom)
         n = p.cell()
@@ -342,10 +384,45 @@ def parse(s, *, entry=False, custom=()):
                 validate(action, True)
                 actions.append(action)
             n = node("entry_list", *actions)
-        require(not p.peek(), "trailing input")
+        require(not p.peek(), lambda: leftover(p, n, entry))
         return n
     except (RecursionError, IndexError) as e:
         raise Error("invalid or deeply nested syntax") from e
+
+
+place_name = re.compile(r"\s*([A-Za-z_]\w*)\s*:", re.ASCII)
+
+
+def split_name(text):
+    """Separate a place's name from its instruction, as in fill: note(4)."""
+    match = place_name.match(text)
+    return (match[1], text[match.end():].strip()) if match else ("", text)
+
+
+def parse_cell(text, *, custom=()):
+    """Read a grid cell as its place name, if it has one, and its instruction."""
+    name, text = split_name(text)
+    instruction = parse(text, custom=custom)
+    if name:
+        require(name not in reserved_places and name not in functions and name not in read_only_names,
+                f"{name} already means something in boustro. Choose another name for this place")
+        require(instruction.op != "definition", "A def cell can't be named as a place, because playheads don't play it")
+    return name, instruction
+
+
+def cell_source(name, instruction):
+    return f"{name}: {source(instruction)}".rstrip() if name else source(instruction)
+
+
+def leftover(p, n, entry):
+    found = p.peek()
+    if found and found in ")]}":
+        return f"There's an extra {found}"
+    if n.op == "id" and n.args[0] in functions | set(p.custom) and found != ";":
+        return f"{n.args[0]} needs brackets, as in {n.args[0]}({found})"
+    if entry:
+        return f"Start a new line, or type a semicolon, before {found}"
+    return "A grid cell holds one instruction. Put the next one in its own cell"
 
 
 def validate(n, outer=False):
@@ -357,7 +434,7 @@ def validate(n, outer=False):
         if n.op == "invoke":
             require(outer,"user functions are cell instructions")
         if n.op in ("transpose", "mask"):
-            require(outer, "nested action " + n.op)
+            require(outer, f"{n.op} is an instruction, so it can't be used as a value")
             validate(n.args[0])
             validate(n.args[1], True)
             if n.op == "mask":
@@ -374,7 +451,7 @@ def validate(n, outer=False):
             # A phrase can be transposed inside an expression. Rewriting a cell is an action.
             value = n.op == "method" and (name == "follow" or name == "transpose" and not (
                 n.args[0].op in ("call", "method") and n.args[0].args[-2] in ("cell", "offset")))
-            require(outer or name not in effects or value, "nested action " + name)
+            require(outer or name not in effects or value, f"{name} is an instruction, so it can't be used as a value")
             bind(name, args, n.op == "method")
         for a in n.args:
             validate(a)
@@ -450,21 +527,35 @@ schemas = {
 }
 
 
+needs = {
+    "degree": "a note number, as in note(0)",
+    "beats": "a length, as in beats: 4",
+    "condition": "a question, as in t % 4 == 0",
+    "to": "a value to go to",
+    "x": "a column (x)", "y": "a row (y)",
+}
+
+
 def bind(name, args, method=False):
     fields = ("field value" if method and name == "set" else schemas[name]).split()
     if not method and name == "follow":
         fields = "part pitch rhythm transpose".split()
     if method and name == "transpose":
         fields = ["semitones"]
+    if name == "flow" and not method and len(args) > 1 and not args[1][0] and "beats" not in dict(args) and (
+            len(args) == 2 or args[2][0]) and args[1][1].op not in ("symbol", "string"):
+        args = (args[0], ("beats", args[1][1]), *args[2:])  # flow(place, 4)
     out = {}
     for i, (k, v) in enumerate(args):
-        require(k or i < len(fields), "too many arguments")
+        if not k and i >= len(fields):
+            raise Error(f"{name} takes no values" if not fields else
+                        f"{name} takes at most {len(fields)} value{'s' * (len(fields) != 1)}: {', '.join(fields)}")
         k = k or fields[i]
-        require(k not in out, "duplicate " + k)
+        require(k not in out, f"{k} is given twice")
         require(
             k in fields or (not method and name in ("fx","evolve"))
             or (not method and name in ("note", "chord", "emit", "set") and k != "step"),
-            "unknown argument " + k,
+            lambda: f"{name} has no setting called {k}" + suggest(k, fields),
         )
         out[k] = v
     if name in ("flow","splitFlow"):
@@ -488,6 +579,8 @@ def bind(name, args, method=False):
             out["direction"] = path.args[0]
         if "from" not in out:
             out["from"] = node("id","here")
+    if name == "flow" and "from" in out and "direction" not in out:
+        out["direction"] = node("symbol","right")
     if name == "replayAudio":
         require(("slice" in out) == ("slices" in out) and not ("slice" in out and {"from","to"} & out.keys()), "choose slice with slices or from/to")
         require(len({"duration", "beats", "speed", "step"} & out.keys()) <= 1, "choose speed, duration, step or beats for audio replay")
@@ -543,7 +636,7 @@ def bind(name, args, method=False):
     for k in (
         "field value" if name == "set" and method else mandatory.get(name, "")
     ).split():
-        require(k in out, "missing " + k)
+        require(k in out, lambda: f"{name} is missing {needs.get(k, k)}")
     return out
 
 

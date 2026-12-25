@@ -10,7 +10,7 @@ from tkinter.scrolledtext import ScrolledText
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog, messagebox
 from pathlib import Path
-from .core import DIR, Engine, EMPTY, F, source, parse, positive, ramp_control, ramp_level
+from .core import DIR, Engine, EMPTY, F, source, parse, parse_cell, positive, ramp_control, ramp_level
 from .catalogue import GROUPS
 from .files import (
     EXAMPLES,
@@ -29,7 +29,8 @@ from .server import playback_block, AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
 from .editor_transport import EditorTransport
 from .material import transformed
 from .history import EditHistory
-from .syntax import base_instruction
+from .places import addresses, check_rename, count, followed, marked, mentions, names_in, pasted, rewritten
+from .syntax import base_instruction, bind
 from .panels import CodeBox, Panel
 from .layout import GridLayout, INSPECTOR_WIDTH
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
@@ -83,6 +84,7 @@ class Editor:
         self.sel = (0, 0)
         self.anchor = self.sel
         self.copied = None
+        self.copied_names = {}
         self.follow = tk.BooleanVar()
         self.show_flows = tk.BooleanVar(value=True)
         self.selected = tk.StringVar(value=str(min(self.e.heads, default="")))
@@ -173,6 +175,10 @@ class Editor:
         command(regions_menu, "Name Selected Region…", self.name_region)
         command(regions_menu, "Select Named Region…", self.select_region)
         command(regions_menu, "Redefine Region from Selection…", self.redefine_region)
+
+        places_menu = submenu(score_menu, "Places")
+        command(places_menu, "Name This Place…", self.name_place)
+        command(places_menu, "Rename Place…", self.rename_place)
 
         phrase_menu = submenu(menu, "Phrase")
         command(phrase_menu, "Convert Row to Phrase…", self.convert_row)
@@ -595,7 +601,7 @@ class Editor:
     def refresh(self):
         n = self.e.grid.get(self.sel, EMPTY)
         self.input.delete("1.0", "end")
-        self.input.insert("1.0", source(n))
+        self.input.insert("1.0", self.e.cell_text(self.sel))
         self.displayed = n
         self.input.edit_reset()
         self.input.edit_modified(False)
@@ -618,7 +624,8 @@ class Editor:
             # On a one-row or one-column world, start off the caller if possible.
             x, y = (col + 1) % self.e.w, (row + 1) % self.e.h
         timing = rf", curve: \{curve}" if curve else ""
-        self.use_template(rf"flow(from: world.cell({x}, {y}), direction: \{direction}, beats: 4{timing})")
+        name = names_in(self.e.places, self.e.rect(x, y, 1, 1)).get((0, 0))
+        self.use_template(rf"flow(from: {name or f'world.cell({x}, {y})'}, direction: \{direction}, beats: 4{timing})")
 
     def update_draft(self):
         dirty = bool(self.input.edit_modified())
@@ -634,7 +641,7 @@ class Editor:
         status = "No draft changes"
         if dirty:
             try:
-                node = parse(text,custom=self.e.definitions)
+                node = parse_cell(text,custom=self.e.definitions)[1]
                 status = "Draft · empty cell" if node == EMPTY else "Draft · syntax OK"
             except ValueError as exc:
                 valid = False
@@ -751,15 +758,22 @@ class Editor:
         self.last_draw = None
         self.message.set(label)
 
-    def submit(self, changes, *, prior_work=0):
+    def submit(self, changes, *, prior_work=0, note=""):
+        """Queue a grid edit. Returns anything the user should know about it."""
         with self.t.state_lock:
             due = self.history.ordered_beat(self.edit_beat())
+            before = self.e.coming_places()
             self.history.submit(changes, due, prior_work=prior_work)
-        self.finish_edit(
-            "Edit queued for beat " + str(due)
-            if self.t.playing or due > self.e.now
-            else "Edit committed"
-        )
+            lost = sorted(before.keys() - self.e.coming_places().keys())
+            waiting = self.t.playing or due > self.e.now
+            if lost:
+                project = authored_for_save(self.e)
+                uses = {name: count(project, lambda text: mentions(text, name)) for name in lost}
+                note = "; ".join([*([note] if note else []), *(
+                    f"{name} is still used by {n} cell{'s' * (n != 1)}" for name, n in uses.items() if n)])
+        label = "Edit queued for beat " + str(due) if waiting else "Edit committed"
+        self.finish_edit(label + (f" · {note}" if note else ""))
+        return note
 
     def reverse(self, redo):
         with self.t.state_lock:
@@ -860,13 +874,15 @@ class Editor:
         draft = self.edit_context()
         draft.work = 0
         self.copied = draft.material(self.rect())
+        self.copied_names = names_in(draft.coming_places(), self.rect())
 
     def cut_rectangle(self):
         draft = self.edit_context()
         draft.work = 0
         material = draft.material(self.rect())
+        names = names_in(draft.coming_places(), self.rect())
         self.clear_rectangle(prior_work=draft.work)
-        self.copied = material
+        self.copied, self.copied_names = material, names
 
     def clear_rectangle(self, *, prior_work=0):
         if self.input.edit_modified():
@@ -888,7 +904,7 @@ class Editor:
 
     def paste(self):
         if self.copied:
-            self.place(self.copied)
+            self.place(self.copied, names=self.copied_names)
 
     def paste_at_cell(self):
         if not self.copied:
@@ -899,22 +915,26 @@ class Editor:
                 "Commit or discard the current cell draft before pasting here"
             )
         target = self.e.rect(*self.sel, self.copied.w, self.copied.h)
-        self.place(self.copied, target)
+        self.place(self.copied, target, names=self.copied_names)
 
-    def place(self, m, target=None, *, prior_work=0):
+    def place(self, m, target=None, *, prior_work=0, names=()):
         draft = self.edit_context()
         draft.work = prior_work
-        changes = draft.plan(m, target or self.rect())
-        self.submit(
-            [(x, y, source(n)) for (x, y), n in changes.items()], prior_work=draft.work
-        )
+        target = target or self.rect()
+        changes = draft.plan(m, target)
+        texts, left = pasted(changes, (target.x, target.y), dict(names), draft.coming_places())
+        self.submit(texts, prior_work=draft.work,
+                    note=f"The original keeps the name{'s' * (len(left) != 1)} {', '.join(left)}" if left else "")
 
     def mirror_rectangle(self, axis):
         draft = self.edit_context()
         draft.work = 0
         material = draft.material(self.rect())
         result = transformed("mirror", [material], {"axis": axis}, None, draft.charge)
-        self.place(result, prior_work=draft.work)
+        work = draft.work
+        draft.grid = marked(draft.grid, draft.places)
+        names = followed(transformed("mirror", [draft.material(self.rect())], {"axis": axis}, None, draft.charge))
+        self.place(result, prior_work=work, names=names)
 
     def transform(self, method):
         if not method:
@@ -934,7 +954,70 @@ class Editor:
         draft.work = 0
 
         m = draft.eval(n, self.edit_head_copy())
-        self.place(m, prior_work=draft.work)
+        work = draft.work
+        target = bind(*n.args[1:], True).get("target")
+        if target and target.args[0] in ("numeric", "direction"):
+            names = names_in(draft.places, r)  # Only values inside the cells change.
+        else:
+            draft.work = 0
+            draft.grid = marked(draft.grid, draft.places)
+            draft.check_instruction = lambda *_: None  # The marks are not instructions.
+            names = followed(draft.eval(n, self.edit_head_copy()))
+        self.place(m, prior_work=work, names=names)
+
+    def write_place(self, find, name, message, **options):
+        """Change a place name in the grid and the arrangement together."""
+        project = authored_for_save(self.e)
+        edits, song, uses = rewritten(project, find, name, **options)
+        message = message + (f" · {uses} cell{'s' * (uses != 1)} use{'s' * (uses == 1)} it" if uses else "")
+        if song is None:
+            note = self.submit(edits)
+            self.refresh()
+            self.message.set(message + (f" · {note}" if note else ""))
+            return
+        cells = {(c["x"], c["y"]): c for c in project["cells"]}
+        cells.update({(x, y): dict(x=x, y=y, source=text) for x, y, text in edits})
+        self.apply_project(dict(project, cells=list(cells.values()), song=song), message)
+
+    def ready_for_place(self):
+        if self.input.edit_modified():
+            raise ValueError("Commit or revert the current cell draft first")
+        self.arrangement.require_applied()
+
+    def name_place(self):
+        self.ready_for_place()
+        pos = self.sel
+        old = names_in(self.e.coming_places(), self.e.rect(*pos, 1, 1)).get((0, 0))
+        if old:
+            raise ValueError(f"This place is called {old}. Use Rename Place… to change it")
+        uses = count(authored_for_save(self.e), lambda text: addresses(text, pos))
+        label = f"Replace world.cell({pos[0]}, {pos[1]}) in {uses} cell{'s' * (uses != 1)}"
+        form = fields(self.root, f"Name the place at {pos}", ("Name", "", None),
+                      *([(label, "Yes", ("Yes", "No"))] if uses else []))
+        if not form:
+            return
+        name = form["Name"].strip()
+        parse_cell(f"{name}: {source(self.e.grid.get(pos, EMPTY))}", custom=self.e.definitions)
+        if name in self.e.coming_places():
+            raise ValueError(f"{name} already names the cell at {self.e.coming_places()[name]}")
+        swap = form.get(label) == "Yes"
+        self.write_place(lambda text: addresses(text, pos) if swap else [], name, f"Named {pos} {name}", at=pos)
+
+    def rename_place(self):
+        self.ready_for_place()
+        places = self.e.coming_places()
+        if not places:
+            raise ValueError("This score has no named places")
+        here = names_in(places, self.e.rect(*self.sel, 1, 1)).get((0, 0), min(places))
+        form = fields(self.root, "Rename place", ("Place", here, tuple(sorted(places))), ("New name", "", None))
+        if not form:
+            return
+        old, new = form["Place"], form["New name"].strip()
+        if new in places:
+            raise ValueError(f"{new} already names the cell at {places[new]}")
+        check_rename(authored_for_save(self.e), old, new)
+        parse_cell(f"{new}: note(0)")
+        self.write_place(lambda text: mentions(text, old), new, f"Renamed {old} to {new}", at=places[old])
 
     def change_view(self, event=None):
         if getattr(self,"graphics",None):
@@ -969,12 +1052,15 @@ class Editor:
             project.pop("song", None)
         else:
             project["song"] = song
+        self.apply_project(project, "Arrangement updated")
+
+    def apply_project(self, project, message):
         engine = Engine(project)
         self.pause()
         self.install(engine)
         self.arrangement.invalidate()
         self.arrangement.draw()
-        self.message.set("Arrangement updated · transport reset to beat zero")
+        self.message.set(f"{message} · transport reset to beat zero")
 
     def resize_grid(self):
         form = fields(
@@ -1498,10 +1584,13 @@ class Editor:
             return
         step = positive(F(form.get("Default step (beats)", "1")))
         changes = converted_row(draft, cells, form["Name"], step)
-        self.submit(changes)
+        first = names_in(draft.places, draft.rect(*cells[0][0], 1, 1)).get((0, 0))
+        if first:  # The first cell now plays the whole row, so it keeps its name.
+            changes[0] = (*changes[0][:2], f"{first}: {changes[0][2]}")
+        note = self.submit(changes)
         self.sel = self.anchor = cells[0][0]
         self.refresh()
-        self.message.set(f"Converted {r.w} cells to {form['Name']} · Undo Grid Edit restores them")
+        self.message.set(f"Converted {r.w} cells to {form['Name']} · Undo Grid Edit restores them" + (f" · {note}" if note else ""))
 
     def inspect_phrase(self):
         show_phrase_events(self.root, self.current_phrase()[1])
@@ -2069,6 +2158,7 @@ class Editor:
         if compact:
             cells |= lit_cells.keys()
         has_flow = False
+        named = {pos: name for name, pos in self.e.places.items()}
         canvas_width, canvas_height = c.winfo_width(), c.winfo_height()
         for p in cells:
             left, t, r, b = box(p)
@@ -2076,6 +2166,7 @@ class Editor:
                 continue
             n = future.get(p, self.e.grid.get(p, EMPTY))
             label, detail, degrees, explicit, arrow = notation(n)
+            place = named.get(p, "")
             base = base_instruction(n)
             shift = written_interval(n)
             binding = binding_at(p, explicit) if degrees else None
@@ -2114,6 +2205,11 @@ class Editor:
                 fill = part_colour(flashes[p])
             foreground = ink(fill)
             c.create_rectangle(left, t, r, b, fill=fill, outline="" if compact else "#d9e1e2")
+            if place and (not label or (overview and w >= 34)):
+                label, detail, place, pitch_name = place, "", "", None  # The name stands alone.
+                named_only = True
+            else:
+                named_only = False
             if colours and (len(colours) > 1 or not compact):
                 stripe = (w - 2) / len(colours)
                 for j, colour in enumerate(colours):
@@ -2121,7 +2217,9 @@ class Editor:
                                        b - 1, fill=colour, outline="", tags="pitch_colour")
             if overview:
                 if label and min(w, h) >= 5:
-                    if raw:
+                    if named_only:
+                        compact_label = label
+                    elif raw:
                         compact_label = label if w >= 32 else "●"
                     elif degrees:
                         compact_label = pitch_name or "♪"
@@ -2145,6 +2243,12 @@ class Editor:
                 continue
             if label:
                 top = t + (13 if p in occupied and h >= 32 else 1)
+                if place and b - top >= 34:
+                    text, font = self.fit_label(place, max(1, int(w - 8)), 10, "bold")
+                    c.create_text((left + r) / 2, top + 7, text=text, font=font, fill=foreground, tags="place_name")
+                    top += 11
+                elif place:
+                    label, detail = place, ""
                 room = b - top - 4
                 two_lines = detail and room >= 26
                 size = max(10, min(19 if arrow else 16, int(room * .65)))
@@ -2192,7 +2296,7 @@ class Editor:
             grid = self.e.w, self.e.h
             instruction = future.get(self.sel, self.e.grid.get(self.sel, EMPTY))
             preview = preview_launch(instruction, self.sel,
-                                     self.e.frames[head.sequence] if head else None, grid)
+                                     self.e.frames[head.sequence] if head else None, grid, self.e.places)
             draw_flows(c, box, grid, self.sel, preview, stacks, flow_trails, audible,
                        focus)
         if show_flows and (has_flow or lit_cells):

@@ -1,6 +1,6 @@
 """Named scales with zero-based degrees and MIDI roots."""
 import re
-from .syntax import require
+from .syntax import require, suggest
 from .material import integer
 
 SCALES = {
@@ -23,7 +23,7 @@ SCALES.update(ionian=SCALES["major"], aeolian=SCALES["minor"], naturalMinor=SCAL
 
 
 def tuning(root, mode):
-    require(isinstance(mode, str) and mode in SCALES, f"unknown scale {mode}")
+    require(isinstance(mode, str) and mode in SCALES, lambda: f"There's no scale called {mode}" + suggest(mode, SCALES))
     if isinstance(root, str):
         match = re.fullmatch(r"([A-G])([sb#]?)(-?\d)", root)
         require(match, "expected a MIDI root or pitch such as D3")

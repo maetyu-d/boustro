@@ -866,7 +866,7 @@ play(pulse,beats:16)
 def roll = steps([60,60,67],step:1/4,hits:[_,3,_])
 ~~~
 
-An underscore is a rest and an array of pitches is a chord. Step gives the length of every step, so eight steps of 1/2 make a four-beat phrase. Any other parameter takes one value for the whole phrase, or a list that gives each note the next value and starts again when it runs out. Rests do not use up a value. An underscore in the list leaves that note on its default. A list cannot be longer than the number of notes. With hits, strokes are spread over the step, and a list inside the list gives one value per stroke, as in amp:[[0.1,0.05],0.08]. The result is an ordinary phrase, so everything below applies to it. A score that already defines its own steps function keeps using that function.
+An underscore is a rest and an array of pitches is a chord. Step gives the length of every step, so eight steps of 1/2 make a four-beat phrase. Any other parameter takes one value for the whole phrase, or a list that gives each note the next value and starts again when it runs out. Rests do not use up a value. An underscore in the list leaves that note on its default. A list cannot be longer than the number of notes. With hits, strokes are spread over the step, and a list inside the list gives one value per stroke, as in amp:[[0.1,0.05],0.08]. The result is an ordinary phrase, so everything below applies to it. Mirror reverses whole steps, so the notes stay on the beat, unless you give a column. Slicing and interleaving still count in columns. A score that already defines its own steps function keeps using that function.
 
 The part that plays a phrase supplies its instrument, defaults and scale. An event's own value comes first, then the phrase's shared value, then the part's set value, then the instrument's default. A phrase with one lane uses the part's own voice, so a persistent instrument can slide into it from a note. Several lanes, for example from interleaveY, use separate voices, as captured phrases do. Hits spread over the event's step, and strokes at or past the phrase end are dropped.
 
@@ -882,7 +882,22 @@ A phrase holds up to 1,024 events, and a score up to 1,024 named phrases.
 
 In the editor, a phrase cell shows its name, note count and length. A named variation shows its name and how it is made. The commands in the Phrase menu that inspect, audition, save and export accept a selected phrase cell. Convert Row to Phrase writes a row of constant note, rest and wait cells as one definition, using steps when that is shorter.
 
-### 11. Structured randomness
+### 11. Named places
+
+~~~supercollider
+fill: note(4,step:1/2)
+flow(fill,4)
+flow(fill,\down,4,curve:\accelerate)
+fill.set(\degree,7)
+~~~
+
+A name and a colon before a cell's instruction name that place in the grid. The name takes no time, belongs to the cell rather than the instruction, and works throughout the project before any playhead visits it. A name alone, as in fill:, marks an empty cell. Use a name wherever a cell address is accepted: as the start of a flow or split flow, or to set, replace, get or transpose the cell. Rewriting a cell during playback keeps its name.
+
+Names are unique, and cannot repeat the name of a phrase, function, region or sequence. A variable with the same name takes priority on its own playhead. A definition cell cannot be named, and names are not available in arrangement entries, although entries can use them. An edit to a cell replaces its name with the one in the new text, so moving the text moves the place. Removing a name that is still used is allowed. A part that then reaches a flow to it stops with an error. A copied sequence does not copy the names inside it.
+
+Flow heads right unless you give a direction. With two plain values the second is the length, as in flow(fill,4) or flow(world.cell(0,2),4). To head another way on every visit, name an arrow cell.
+
+### 12. Structured randomness
 
 ~~~supercollider
 note(choose([0,2,4,7],weights:[5,2,3,1],avoidRepeat:true))

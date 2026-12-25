@@ -273,22 +273,22 @@
     {
       "x": 3,
       "y": 1,
-      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
+      "source": "flow(loop,path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
     },
     {
       "x": 4,
       "y": 1,
-      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,transpose:7,curve:\\accelerate)"
+      "source": "flow(loop,path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,transpose:7,curve:\\accelerate)"
     },
     {
       "x": 5,
       "y": 1,
-      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
+      "source": "flow(loop,path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8)"
     },
     {
       "x": 6,
       "y": 1,
-      "source": "flow(world.cell(0,5),path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,curve:\\decelerate)"
+      "source": "flow(loop,path:[\\right,\\right,\\down,\\left,\\left,\\up],beats:8,curve:\\decelerate)"
     },
     {
       "x": 7,
@@ -403,7 +403,7 @@
     {
       "x": 0,
       "y": 5,
-      "source": "bell(p.next())"
+      "source": "loop: bell(p.next())"
     },
     {
       "x": 1,

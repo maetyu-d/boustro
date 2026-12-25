@@ -149,7 +149,7 @@ class FlowMonitor(ttk.Frame):
         launch = None
         if cell is not None:
             instr = future.get(cell, e.grid.get(cell, EMPTY))
-            launch = preview_launch(instr, cell, frame, (e.w, e.h))
+            launch = preview_launch(instr, cell, frame, (e.w, e.h), e.places)
             program = source(instr)
             self.code.configure(text=program if len(program) <= 144 else program[:143] + "…")
             if not live:

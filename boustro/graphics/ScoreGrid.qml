@@ -164,6 +164,7 @@ Rectangle {
                 required property int hits
                 required property bool slide
                 required property bool filled
+                required property string place
                 readonly property bool roomy: width>=64 && height>=82
                 readonly property bool wide: width>=70 && height>=35
                 readonly property bool selected: win.selectedCol===idx%win.cols && win.selectedRow===Math.floor(idx/win.cols)
@@ -186,15 +187,25 @@ Rectangle {
                     anchors.left:parent.left;anchors.right:parent.right;anchors.margins:tile.wide?9:2
                     anchors.rightMargin:tile.wide && tile.kind==="stop" ? 28 : anchors.margins
                     anchors.verticalCenter:parent.verticalCenter
-                    anchors.verticalCenterOffset:tile.wide && tile.detail ? -7 : 1
+                    anchors.verticalCenterOffset:tile.wide && (tile.detail || tile.place && tile.filled) ? -7 : 1
                     horizontalAlignment:tile.wide && !tile.roomy ? Text.AlignLeft : Text.AlignHCenter
-                    text:tile.filled ? (tile.wide ? tile.caption : tile.mark) : ""
+                    // A narrow cell has room for its name or its instruction. The name says more.
+                    text:tile.place && !tile.wide && tile.width>=34 ? tile.place : tile.filled ? (tile.wide ? tile.caption : tile.mark) : ""
                     color:tile.hue ? Qt.tint("#ffffff",Qt.alpha(tile.hue,.38)) : tile.silent ? "#8b9694" : win.paper
                     font.pixelSize:Math.max(8,Math.min(tile.roomy?21:tile.wide?17:12,heightLimit));property real heightLimit:tile.height*.48
                     fontSizeMode:Text.HorizontalFit;minimumPixelSize:Math.min(11,font.pixelSize)
                     font.weight:Font.DemiBold
                 }
-                Mono {visible:tile.wide && !!tile.detail;horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:tile.tint ? "#d3dad6" : win.quiet;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9}
+                Mono {visible:tile.wide && !!tile.detail && (tile.roomy || !tile.place);horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:tile.tint ? "#d3dad6" : win.quiet;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9}
+                Label {
+                    // In a smaller cell the name takes the line that the details would use.
+                    objectName:"place"
+                    visible:tile.wide && !!tile.place;text:tile.place
+                    x:tile.roomy ? 6 : 9;y:parent.height/2+(tile.roomy ? -36 : tile.filled ? 4 : -7);width:parent.width-(tile.roomy ? 12 : 13)
+                    horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft
+                    font.pixelSize:tile.roomy ? 13 : 11;font.weight:Font.DemiBold;color:win.accent
+                    fontSizeMode:Text.HorizontalFit;minimumPixelSize:7
+                }
                 Row {
                     x:4;y:3;visible:tile.hits>1;width:parent.width-8
                     Repeater {model:tile.hits;Rectangle {width:Math.max(1,(tile.width-8)/Math.max(1,tile.hits)-1);height:2;color:tile.hue||win.accent}}
@@ -223,8 +234,31 @@ Rectangle {
             }
         }
         Item {
+            // A dashed line runs from the selected flow to the cell where it starts.
+            id: route
+            readonly property real dx:(win.launchX-win.selectedCol)*field.cellW
+            readonly property real dy:(win.launchY-win.selectedRow)*field.cellH
+            readonly property real span:Math.hypot(dx,dy)
+            visible:win.showFlows && win.launchX>=0 && span>0
+            x:win.selectedCol*field.cellW+marker.inset;y:win.selectedRow*field.cellH+marker.drop
+            rotation:Math.atan2(dy,dx)*180/Math.PI;transformOrigin:Item.TopLeft
+            Repeater {
+                model:route.visible ? Math.min(400,Math.floor(route.span/10)) : 0
+                delegate:Rectangle {
+                    required property int index
+                    objectName:"dash"
+                    x:index*route.span/Math.max(1,Math.min(400,Math.floor(route.span/10)));y:-1
+                    width:5;height:2;color:win.accent;opacity:.75
+                }
+            }
+        }
+        Item {
+            // The start sits in a corner, clear of the cell's own text.
+            id: marker
+            readonly property real inset:field.cellW>=44 ? field.cellW-24 : field.cellW/2
+            readonly property real drop:field.cellH>=83 ? field.cellH-14 : field.cellH/2
             visible:win.showFlows && win.launchX>=0
-            x:(win.launchX+.5)*field.cellW;y:(win.launchY+.5)*field.cellH
+            x:win.launchX*field.cellW+inset;y:win.launchY*field.cellH+drop
             Rectangle {width:11;height:11;rotation:45;color:"#1a2421";border.color:win.accent;anchors.centerIn:parent}
             Mono {x:9;y:-10;text:win.launchHeading;color:win.accent}
         }

@@ -43,11 +43,13 @@ try:
     templates = templates.nametowidget(templates.entrycget("Routing", "menu"))
     for title, suffix in (('Timed flow', ''), ('Accelerating flow', r', curve: \accelerate'), ('Decelerating flow', r', curve: \decelerate')):
         choices = templates.nametowidget(templates.entrycget(title, 'menu'))
-        for label, direction, target in (('↑  Up','up','0, 4'), ('↓  Down','down','0, 1'),
+        for label, direction, target in (('↑  Up','up','0, 4'), ('↓  Down','down','forwards'),
                                          ('←  Left','left','4, 0'), ('→  Right','right','1, 0')):
             choices.invoke(label)
+            # A named cell is written by its name.
+            start = target if target.isidentifier() else f'world.cell({target})'
             assert ui.input.get('1.0','end-1c') == (
-                rf'flow(from: world.cell({target}), direction: \{direction}, beats: 4{suffix})')
+                rf'flow(from: {start}, direction: \{direction}, beats: 4{suffix})')
     ui.refresh()
     for x, heading in enumerate(('right','left','down','up')):
         ui.sel = (x, 0)

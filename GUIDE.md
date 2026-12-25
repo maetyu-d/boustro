@@ -472,13 +472,15 @@ In order, these cells:
 6. keep the first note, but strike it three times
 7. play it backwards
 
-`mirror` turns a phrase round a quarter-beat at a time. When the notes are further apart, tell the phrase, or the reversed notes will land off the beat. Add `column` with the same length as `step`:
+Backwards means the last step comes first, so the notes stay on the beat:
 
 <!-- test {"beats": 2, "hear": "7@0 4@1/2 2@1 0@3/2"} -->
 ```grid
 play(rise.mirror(axis: \x))
-def rise = steps([0, 2, 4, 7], step: 1/2, column: 1/2)
+def rise = steps([0, 2, 4, 7], step: 1/2)
 ```
+
+A tune written with `phrase` has no single step, so `mirror` turns it round a quarter-beat at a time. If its notes are further apart, add the distance to the phrase, such as `column: 1/2`.
 
 A variation can have its own name. Change `tune` and the variation changes with it:
 
@@ -509,55 +511,72 @@ The two kinds of `def` do different jobs. `def tune = …` names a phrase, which
 
 ## 12. Detours
 
-`flow` sends the playhead somewhere else for a set time and then brings it back:
+`flow` sends the playhead somewhere else for a set time and then brings it back. First, give the place a name by writing the name and a colon in front of its instruction:
 
 <!-- test {"beats": 6, "hear": "0@0 4@1 5@3/2 4@2 5@5/2 0@3 4@4 5@9/2 4@5 5@11/2"} -->
 ```grid
-note(0, step: 1)   | flow(world.cell(0, 2), \right, 2)
-                   |
-note(4, step: 1/2) | note(5, step: 1/2)
+note(0, step: 1)         | flow(fill, 2)
+                         |
+fill: note(4, step: 1/2) | note(5, step: 1/2)
 ```
 
-`world.cell(0, 2)` is an address: column 0, row 2. **Columns and rows are counted from 0**, and the column comes first. So the instruction says: go to column 0, row 2, head right, and come back after 2 beats.
+`fill:` names the cell. It doesn't change the note or take any time. `flow(fill, 2)` says: go to `fill`, head right, and come back after 2 beats.
 
 The return is always on time, even in the middle of a long note. That makes detours good for fills. Keep a few on spare rows and visit them when you want them.
 
-A detour can also change pitch or speed:
+You choose the name. Use letters, digits and underscores, start with a letter, and use each name once in a score. If you move the row somewhere else, the name goes with it and the detour still finds it.
 
-<!-- test {"setup": [], "extra": {"0,2": "note(4, step: 1/2)"}} -->
+The name appears in the cell on the Grid. Select a `flow` cell to see a dashed line to the place it visits. **Score → Places → Rename Place…** changes a name everywhere at once.
+
+A detour can also head another way, or change pitch or speed:
+
+<!-- test {"setup": [], "extra": {"0,2": "fill: note(4, step: 1/2)"}} -->
 ```cells
-flow(world.cell(0, 2), \right, 4, transpose: 7)
-flow(world.cell(0, 2), \right, 4, curve: \accelerate)
-flow(world.cell(0, 2), \right, 4, curve: \decelerate)
+flow(fill, \down, 4)
+flow(fill, 4, transpose: 7)
+flow(fill, 4, curve: \accelerate)
+flow(fill, 4, curve: \decelerate)
 ```
 
 `transpose` also works on a single instruction, as in `transpose(12, { note(0) })`. It counts in semitones.
 
 ## 13. Cells that change other cells
 
-This is boustro's strangest and most rewarding idea. The grid isn't only read. Cells can rewrite it as the music plays.
+This is boustro's strangest and most rewarding idea. The grid isn't only read. Cells can rewrite it as the music plays, and a name says which cell to change:
 
 <!-- test {"beats": 4, "hear": "0@0 4@1/2 4@1 4@3/2 1@2 4@5/2 5@3 4@7/2"} -->
 ```grid
-> | note(0, step: 1/2)                 | note(4, step: 1/2) | v
-^ | world.cell(1, 0).set(\degree, t % 7) |                    | <
+> | first: note(0, step: 1/2)   | note(4, step: 1/2) | v
+^ | first.set(\degree, t % 7) |                    | <
 ```
 
-The bottom row takes no time. As the playhead passes through on its way back, it reaches up and writes a new number into the first note, so that note is different on every lap. Watch the cell while it plays.
+The bottom row takes no time. As the playhead passes through on its way back, it writes a new number into the note called `first`, so that note is different on every lap. Watch the cell while it plays.
 
-`set` after an address changes one part of that cell. `\degree` is the note number, and other settings go by their own names:
+`set` after a name changes one part of that cell. `\degree` is the note number, and other settings go by their own names:
 
-<!-- test {"setup": [], "extra": {"1,1": "note(0, step: 1)"}} -->
+<!-- test {"setup": [], "extra": {"1,1": "first: note(0, step: 1)"}} -->
 ```cells
-world.cell(1, 1).set(\degree, rand(8))
-world.cell(1, 1).set(\amp, 0.05)
-world.cell(1, 1).replace({ note(7, step: 1/2) })
-world.cell(1, 1).transpose(12)
+first.set(\degree, rand(8))
+first.set(\amp, 0.05)
+first.replace({ note(7, step: 1/2) })
+first.transpose(12)
 ```
 
-`replace` swaps the whole instruction for a new one.
+`replace` swaps the whole instruction for a new one. The cell keeps its name, so you can change it again.
 
 Your saved score is safe. Changes made by cells last until you press **Stop** and **Play**, or choose **Playback → Restore Authored Grid**.
+
+### Addresses
+
+You can also point at a cell by its position. `world.cell(0, 2)` is column 0, row 2. **Columns and rows are counted from 0**, and the column comes first. An address works anywhere a name does:
+
+<!-- test {"setup": [], "extra": {"0,2": "note(4, step: 1/2)"}} -->
+```cells
+flow(world.cell(0, 2), 4)
+world.cell(0, 2).set(\degree, rand(8))
+```
+
+An address always means the same spot, whatever is there. Use one when you want to calculate which cell to visit, as in `world.cell(0, rand(4))`. For everything else, a name is easier to read and survives moving the music.
 
 ## 14. Scales and chords
 
@@ -724,18 +743,18 @@ You can make a whole song this way without writing any more code.
 
 The code panel under the timeline can hold instructions for the selected part. They run once, when the section starts. Write one on each line, or put semicolons between them, and click **Apply**. These are five separate examples:
 
-<!-- test {"extra": {"0,1": "def tune = steps([0, 2, 4, 7], step: 1/2)", "0,2": "note(4, step: 1/2)"}} -->
+<!-- test {"extra": {"0,1": "def tune = steps([0, 2, 4, 7], step: 1/2)", "0,2": "fill: note(4, step: 1/2)"}} -->
 ```entry
 set(cutoff: 2500)
 gain(-12); gain(0, beats: 8)
 play(tune, beats: sectionLength)
 set(cutoff: 400); ramp(\cutoff, to: 3000, beats: sectionLength); play(tune, beats: sectionLength)
-flow(world.cell(0, 2), \right, sectionLength)
+flow(fill, sectionLength)
 ```
 
 `sectionLength` is the length of the section in beats, so these keep fitting if you change it later. In the grid, `sectionProgress` runs from 0 to 1 across the section, and `sectionBeat` counts its beats.
 
-A good way to work is to keep phrases on spare rows and let each section `play` the ones it needs. The order inside a cell matters: put `set` before `play`, because the phrase reads its settings as it starts.
+A good way to work is to keep phrases and named rows out of the way, and let each section `play` or visit the ones it needs. The order inside a cell matters: put `set` before `play`, because the phrase reads its settings as it starts.
 
 ### Save and share it
 
@@ -746,32 +765,25 @@ A good way to work is to keep phrases on spare rows and let each section `play` 
 
 If a cell can't be understood, boustro refuses it and says why. If a problem only shows up during playback, that part stops at the cell while the others carry on. Fix the cell and press **Play**.
 
-Some messages and what causes them:
+The message says what to fix. Here are some you may meet:
 
 <!-- test {} -->
 ```errors
-note(0                 expected ,
-nte(0)                 unknown function
-note(0) note(1)        trailing input
-note(root)             undefined variable root
-note(0, step: 0)       duration must be positive
-note(0, amp: 3)        invalid control amp
-note([0, 2][5])        invalid index
-t = 3                  reserved variable t
->                      activation work budget exceeded
+note(0              note( is missing its closing )
+note(0, step 1)     Write a colon after step, as in step: 1
+nte(0)              There's no instruction called nte. Did you mean note?
+note(0) note(1)     A grid cell holds one instruction. Put the next one in its own cell
+turn(down)          Write \down, with a backslash
+note(root)          Nothing is called root yet
+note(0, amp: 3)     amp must be between 0 and 1
+note([0, 2][5])     There's no item 5. This list has 2, counted from 0
+t = 3               t is a reserved variable that boustro sets itself
+>                   The playhead went round without reaching a note, rest or wait
 ```
 
-| Message | What to do |
-|---|---|
-| `expected ,` | A bracket or comma is missing, often a `)` at the end. |
-| `unknown function` | Check the spelling. Capitals matter too. |
-| `trailing input` | There's something extra. A grid cell holds only one instruction. |
-| `undefined variable` | The name hasn't been set yet on this part, or it's misspelled. |
-| `duration must be positive` | Times must be more than 0. |
-| `invalid control` | The setting is outside the range this instrument accepts. |
-| `invalid index` | The list isn't that long. Remember that it counts from 0. |
-| `reserved variable` | boustro uses that name itself. Pick another. |
-| `activation work budget exceeded` | The playhead is going round without finding anything that takes time. Add a note or a rest, or check your arrows. |
+The left side is what you typed, and the right side is the message. For the last one, add a note or a rest to the loop, or check your arrows.
+
+If a name you did set is "not called" anything yet, check which part set it. Each playhead has its own variables.
 
 **No sound, and no message?** Check that the playhead reaches the notes, that `amp` isn't tiny, and that the note number suits the instrument. `note(4)` is a fine note on `glass`, but far too low to hear on a 303.
 
@@ -797,7 +809,11 @@ t = 3                  reserved variable t
 |---|---|
 | `>` `<` `^` `v` | turns |
 | `branch(question, \down, \right)` | turns one way for yes, another for no |
-| `flow(world.cell(x, y), \right, beats)` | visits another place and comes back |
+| `fill: note(0)` | names a place |
+| `flow(fill, 4)` | visits it for 4 beats and comes back |
+| `flow(fill, \down, 4)` | the same, heading down |
+| `fill.set(\degree, 7)` | changes the instruction there |
+| `world.cell(0, 2)` | the cell in column 0, row 2 |
 | `stop()` | ends the part |
 
 **Numbers**
@@ -827,7 +843,7 @@ t = 3                  reserved variable t
 | `( )` | what an instruction needs, or the order of a sum |
 | `[ ]` | a list, or picking from one |
 | `{ }` | an instruction handed to another |
-| `:` | a setting, as in `amp: 0.1` |
+| `:` | a setting, as in `amp: 0.1`, or a place name, as in `fill: note(0)` |
 | `=` and `==` | give a name, and ask if two things are equal |
 | `\` | a label, as in `\down` |
 | `_` | a rest in `steps` |

@@ -103,9 +103,9 @@ def authored(e):
     return dict(
         e.project,
         cells=[
-            dict(x=x, y=y, source=source(n))
-            for (x, y), n in e.grid.items()
-            if n.op != "empty"
+            dict(x=x, y=y, source=text)
+            for x, y in e.grid
+            if (text := e.cell_text((x, y)))
         ],
         sequences=[
             dict(id=k, x=r.x, y=r.y, width=r.w, height=r.h) for k, r in e.frames.items()
@@ -120,6 +120,7 @@ def snapshot(e):
     state["queue"] = pack([q for q in e.queue if not isinstance(q[2],AudioReplay)])
     for key in ("grooves","mods","evolution","automation"):
         state[key] = pack(getattr(e,key))
+    state["places"] = pack(e.places)
     state["forks"] = pack([(h,h.locals,h.defaults) for h in e.forks])
     state["harmonies"] = pack(e.harmonies)
     state["vocoders"] = pack({i: (v.mode, v.source, v.controls) for i,v in e.vocoders.items()})
@@ -150,7 +151,13 @@ def load(path):
     s = data["state"]
     for k in "grid frames heads voices now ordinal ordinal_beat history_floor evicted_through serial counter queue edits".split():
         setattr(e, k, unpack(s[k]))
+    e.places = unpack(s["places"]) if "places" in s else e.places
+    require(isinstance(e.places, dict) and len(set(e.places.values())) == len(e.places), "invalid saved places")
+    for name, pos in e.places.items():
+        require(isinstance(name, str) and isinstance(pos, tuple) and len(pos) == 2, "invalid saved place")
+        e.pos(*pos)
     e.definitions = definitions(e.grid)
+    e.check_places(e.places, e.definitions)
     for name, (params, _) in e.definitions.items():
         if params is None:
             e.named_phrase(name)

@@ -218,47 +218,47 @@
     {
       "x": 0,
       "y": 0,
-      "source": "flow(from: world.cell(1, 1), direction: \\right, beats: 4)"
+      "source": "flow(top_left, \\right, 4)"
     },
     {
       "x": 1,
       "y": 0,
-      "source": "flow(from: world.cell(5, 1), direction: \\down, beats: 4)"
+      "source": "flow(top_right, \\down, 4)"
     },
     {
       "x": 2,
       "y": 0,
-      "source": "flow(from: world.cell(5, 5), direction: \\left, beats: 4)"
+      "source": "flow(bottom_right, \\left, 4)"
     },
     {
       "x": 3,
       "y": 0,
-      "source": "flow(from: world.cell(1, 5), direction: \\up, beats: 4)"
+      "source": "flow(bottom_left, \\up, 4)"
     },
     {
       "x": 4,
       "y": 0,
-      "source": "flow(from: world.cell(1, 2), direction: \\down, beats: 4, curve: \\accelerate)"
+      "source": "flow(left_side, \\down, 4, curve: \\accelerate)"
     },
     {
       "x": 5,
       "y": 0,
-      "source": "flow(from: world.cell(2, 5), direction: \\right, beats: 4, curve: \\decelerate)"
+      "source": "flow(bottom_side, \\right, 4, curve: \\decelerate)"
     },
     {
       "x": 6,
       "y": 0,
-      "source": "flow(from: world.cell(5, 4), direction: \\up, beats: 4, curve: \\accelerate)"
+      "source": "flow(right_side, \\up, 4, curve: \\accelerate)"
     },
     {
       "x": 7,
       "y": 0,
-      "source": "flow(from: world.cell(4, 1), direction: \\left, beats: 4, curve: \\decelerate)"
+      "source": "flow(top_side, \\left, 4, curve: \\decelerate)"
     },
     {
       "x": 1,
       "y": 1,
-      "source": "note(62, step: 3/2, hold: 5/4)"
+      "source": "top_left: note(62, step: 3/2, hold: 5/4)"
     },
     {
       "x": 2,
@@ -273,17 +273,17 @@
     {
       "x": 4,
       "y": 1,
-      "source": "note(69, step: 3/2, hold: 3/4)"
+      "source": "top_side: note(69, step: 3/2, hold: 3/4)"
     },
     {
       "x": 5,
       "y": 1,
-      "source": "note(65, step: 3/4, hold: 1/2)"
+      "source": "top_right: note(65, step: 3/4, hold: 1/2)"
     },
     {
       "x": 1,
       "y": 2,
-      "source": "note(62, step: 2, hold: 3/2)"
+      "source": "left_side: note(62, step: 2, hold: 3/2)"
     },
     {
       "x": 5,
@@ -308,17 +308,17 @@
     {
       "x": 5,
       "y": 4,
-      "source": "note(57, step: 3/2, hold: 3/4)"
+      "source": "right_side: note(57, step: 3/2, hold: 3/4)"
     },
     {
       "x": 1,
       "y": 5,
-      "source": "note(64, step: 1, hold: 3/4)"
+      "source": "bottom_left: note(64, step: 1, hold: 3/4)"
     },
     {
       "x": 2,
       "y": 5,
-      "source": "note(67, step: 2, hold: 5/4)"
+      "source": "bottom_side: note(67, step: 2, hold: 5/4)"
     },
     {
       "x": 3,
@@ -333,7 +333,7 @@
     {
       "x": 5,
       "y": 5,
-      "source": "note(58, step: 1, hold: 3/4)"
+      "source": "bottom_right: note(58, step: 1, hold: 3/4)"
     },
     {
       "x": 0,

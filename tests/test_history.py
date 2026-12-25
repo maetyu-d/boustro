@@ -71,7 +71,7 @@ class ManualEdits(unittest.TestCase):
     def test_editor_transaction_shares_work_limit_with_its_source_transform(self):
         self.e.limit = 32
         grid = self.e.grid.copy()
-        with self.assertRaisesRegex(ValueError, "work budget"):
+        with self.assertRaisesRegex(ValueError, "too much work"):
             self.h.submit([(0, 0, "note(1)")], 0, prior_work=31)
         self.assertGreater(self.e.work, self.e.limit)
         self.assertFalse(self.e.edits)

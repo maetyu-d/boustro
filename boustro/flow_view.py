@@ -8,8 +8,8 @@ from .notation import literal, part_colour
 from .syntax import base_instruction, bind, node
 
 
-def preview_launch(instruction, caller, frame, size):
-    """Resolve literal grid addresses without running any part of the program."""
+def preview_launch(instruction, caller, frame, size, places={}):
+    """Resolve literal grid addresses and place names without running any part of the program."""
     instruction = base_instruction(instruction)
     if instruction.op != "call" or instruction.args[0] != "flow":
         return None
@@ -29,6 +29,8 @@ def preview_launch(instruction, caller, frame, size):
                 return None
         dx,dy = DIR[heading]
         return ((caller[0]+dx)%size[0],(caller[1]+dy)%size[1]),heading
+    if address.op == "id" and address.args[0] in places:
+        return heading_from(places[address.args[0]], args)
     if address.op not in ("call", "method"):
         return None
     name, arguments = address.args[-2:]
@@ -54,6 +56,10 @@ def preview_launch(instruction, caller, frame, size):
     target = tuple(a + int(b) for a, b in zip(base, values))
     if any(not 0 <= v < n for v, n in zip(target, size)):
         return None
+    return heading_from(target, args)
+
+
+def heading_from(target, args):
     direction = args["direction"]
     heading = direction.args[0] if direction.op in ("symbol", "string") else None
     if heading and args.get("reverse")==node("bool",True):
@@ -237,7 +243,7 @@ def passages(engine):
                 read[source] = entry.args if entry.op == "entry_list" else (entry,)
             for instruction in read[source]:
                 launch = preview_launch(instruction, (head["x"], head["y"]), engine.frames[head["sequence"]],
-                                        (engine.w, engine.h))
+                                        (engine.w, engine.h), engine.places)
                 if launch and launch[1] == "right":
                     sections = starts.setdefault(launch[0], {}).setdefault(head["id"], [])
                     if scene not in sections:

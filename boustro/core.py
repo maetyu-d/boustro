@@ -3,16 +3,17 @@ import heapq
 import math
 import operator
 import random
+import re
 from bisect import bisect_right
 from types import SimpleNamespace
 from collections import deque
 from dataclasses import dataclass, field, replace
 from fractions import Fraction as F
-from .syntax import declarations, Error, Node, node, parse, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
+from .syntax import cell_source, declarations, parse_cell, split_name, Error, Node, node, parse, suggest, functions, source, bind, validate, require, base_instruction, read_only_names, section_clocks, flow_clocks
 from .sampling import AudioReplay, SampleBank
 from .song import Song
 from . import harmony, composition, vocoder
-from .material import Material, WrittenEvent, WrittenPhrase, transformed, integer
+from .material import Material, WrittenEvent, WrittenPhrase, transformed, integer, described
 
 DIR = {"right": (1, 0), "left": (-1, 0), "up": (0, -1), "down": (0, 1)}
 ARROW = dict(zip("><^v", DIR))
@@ -23,7 +24,8 @@ RAMP_TICK = F(1, 96)
 
 
 def num(v):
-    require(type(v) in (F, int), "expected number")
+    if type(v) not in (F, int):
+        raise Error(f"Expected a number, not {described(v)}")
     v = F(v)
     require(
         v.numerator.bit_length() <= 127 and v.denominator.bit_length() <= 127,
@@ -61,7 +63,8 @@ def stroke_parameters(fields, controls, count, *, checking=False):
 
 
 def boolean(v):
-    require(type(v) is bool, "expected boolean")
+    if type(v) is not bool:
+        raise Error(f"Expected a question such as t % 4 == 0, or true or false, not {described(v)}")
     return v
 
 
@@ -74,7 +77,8 @@ def rhythm_pattern(value):
 
 
 def positive(v):
-    require(num(v) > 0, "duration must be positive")
+    if num(v) <= 0:
+        raise Error(f"A length or count must be more than 0, not {v}")
     return v
 
 
@@ -287,9 +291,25 @@ class RampStart(ControlChange):
     end: F
 
 
+class MissingControl(Error):
+    """This instrument lacks the control, though another in the score may have it."""
+
+
+def missing_control(binding, control):
+    known = {*binding.get("controls", {}), "hold", "step"}
+    return f"{binding['id']} has no setting called {control}" + suggest(control, known)
+
+
+def need_direction(value):
+    require(isinstance(value, str) and value in DIR, "Choose \\left, \\right, \\up or \\down as the direction")
+
+
 def ramp_control(binding, control):
-    require(binding["policy"] in ("gated", "persistent"), "ramp needs a gated or persistent instrument")
-    require(isinstance(control, str) and control in binding.get("controls", {}), "unknown ramp control")
+    if binding["policy"] not in ("gated", "persistent"):
+        raise MissingControl(f"ramp needs a gated or persistent instrument, one that can hold a note. {binding['id']} can't")
+    require(isinstance(control, str) and control, "Name the setting to ramp, such as \\cutoff")
+    if control not in binding.get("controls", {}):
+        raise MissingControl(missing_control(binding, control))
     spec = binding["controls"][control]
     mapped = spec.get("control", control)
     reserved = {binding["pitch"]["control"], binding.get("durationControl"), binding.get("tempoControl"),
@@ -299,9 +319,16 @@ def ramp_control(binding, control):
     return spec
 
 
+def limits_message(name, spec):
+    low, high = spec.get("min"), spec.get("max")
+    if low is None or high is None:
+        return f"{name} must be at least {low}" if high is None else f"{name} must be at most {high}"
+    return f"{name} must be between {low} and {high}"
+
+
 def ramp_level(spec, value):
     value = num(value)
-    require(spec.get("min", -math.inf) <= value <= spec.get("max", math.inf), "ramp level out of range")
+    require(spec.get("min", -math.inf) <= value <= spec.get("max", math.inf), lambda: limits_message("The ramp", spec))
     return value
 
 
@@ -378,6 +405,7 @@ class Engine:
         self.project = project = copy.deepcopy(project)
         self.grid = {}
         self.grid_revision = 0
+        self.places = {}  # Names written in front of cells, and where they are.
         self.samples = SampleBank()
         self.grooves = {}
         self.forks = []
@@ -516,8 +544,12 @@ class Engine:
             known(c, "x y source")
             p = self.pos(c["x"], c["y"])
             require(p not in self.grid, "duplicate cell")
-            self.grid[p] = parse(c["source"],custom=custom)
+            name, self.grid[p] = parse_cell(c["source"],custom=custom)
+            if name:
+                require(name not in self.places, f"Two cells are named {name}")
+                self.places[name] = p
         self.definitions = composition.definitions(self.grid)
+        self.check_places(self.places, self.definitions)
         self.named_phrases = {}
         for h in project["playheads"]:
             known(h, "id sequence x y direction instrument audible")
@@ -714,8 +746,14 @@ class Engine:
                 except (TypeError, ValueError, KeyError, ArithmeticError) as exc:
                     if self.work > self.limit:
                         raise
-                    failures.append(str(exc))
-            raise Error("invalid event instruction: " + ", ".join(failures))
+                    failures.append((b, exc))
+            # Only instruments that have every setting can say what else is wrong.
+            failures = [f for f in failures if not isinstance(f[1], MissingControl)] or failures
+            messages = {}
+            for b, exc in failures:
+                messages.setdefault(str(exc), b)
+            text, b = min(messages.items(), key=lambda m: "Did you mean" not in m[0])
+            raise Error(text if len(messages) == 1 or b in text else f"{b}: {text}")
         if instr.op in ("transpose", "mask") or (base.op == "call" and base.args[0] in ("harmony", "scale", "followHarmony", "flow", "recordAudio", "replayAudio", "chop")) or (
                 base.op == "method" and base.args[1] == "transpose"):
             self.check_instruction(instr, None)
@@ -723,7 +761,7 @@ class Engine:
     def pos(self, x, y):
         x = integer(x)
         y = integer(y)
-        require(0 <= x < self.w and 0 <= y < self.h, "address outside world")
+        require(0 <= x < self.w and 0 <= y < self.h, f"({x}, {y}) is outside the grid, which is {self.w} wide and {self.h} high. Counting starts at 0")
         return x, y
 
     def rect(self, x, y, w, h):
@@ -800,9 +838,33 @@ class Engine:
                 width=width, height=height
             )
 
+    def stuck(self, h):
+        """Explain a playhead that ran out of work by going round in no time."""
+        if self.work <= self.limit:
+            return ""
+        visits = [visit for beat, i, kind, visit in self.trace if kind == "visit" and beat == self.now and i == h.id]
+        if len(set(visits)) == len(visits):
+            return ""
+        return "The playhead went round without reaching a note, rest or wait, so no time passed"
+
+    def unknown_name(self, kind, name, known):
+        if not isinstance(name, str):
+            return f"Write the name of an {kind}, such as \\{next(iter(known), 'name')}"
+        return f"This score has no {kind} called {name}" + suggest(name, known)
+
+    def unknown_word(self, k, h):
+        if k in DIR:
+            return f"Write \\{k}, with a backslash"
+        if k in functions or k == "steps" or k in self.definitions:
+            return f"{k} needs brackets, as in {k}(…)"
+        if re.fullmatch(r"[A-G][sb]?-?\d", k):
+            return f"{k} only works as the root of a scale. Write a number for the note"
+        known = {*h.locals, *self.definitions, *self.places, *self.regions, *self.evolution, *self.mods, *read_only_names}
+        return f"Nothing is called {k} yet" + (suggest(k, known) or ". Give it a value first, or define it with def")
+
     def charge(self, n):
         self.work += n
-        require(self.work <= self.limit, "activation work budget exceeded")
+        require(self.work <= self.limit, "This cell asks for too much work at once")
 
     def measure(self, value):
         """Count logical references, including nested arrays sharing the same values."""
@@ -876,6 +938,34 @@ class Engine:
         self.grid_revision += 1
         self.trace.append((self.now, owner, "write", previous))
 
+    def cell_text(self, pos):
+        """A cell as it is written, with its place name."""
+        name = next((k for k, p in self.places.items() if p == pos), "")
+        return cell_source(name, self.grid.get(pos, EMPTY))
+
+    def check_places(self, places, definitions):
+        for name in places:
+            for kind, known in (("phrase or function", definitions), ("region", self.regions), ("sequence", self.frames)):
+                require(name not in known, lambda: f"{name} is already the name of a {kind}")
+
+    @staticmethod
+    def moved_places(places, changes, sources):
+        """Place names after an edit. An edited cell has only the name written in its new text."""
+        places = {name: pos for name, pos in places.items() if pos not in changes}
+        for pos, text in (sources or {}).items():
+            name = split_name(text or "")[0]
+            if name:
+                require(name not in places, lambda: f"{name} already names the cell at {places[name]}")
+                places[name] = pos
+        return places
+
+    def coming_places(self, *entries):
+        """Follow the names through edits still waiting for their beat, in the order they will happen."""
+        places = self.places
+        for entry in sorted([*self.edits, *entries], key=lambda e: e[:2]):
+            places = self.moved_places(places, entry[2], entry[3] if len(entry) > 3 else None)
+        return places
+
     def _check_area_name(self, name):
         require(
             parse(name) == node("id", name)
@@ -885,6 +975,7 @@ class Engine:
         require(
             name not in self.frames
             and name not in self.regions
+            and name not in self.places
             and all(name not in head.locals for head in self.heads.values()),
             "Name already in use",
         )
@@ -950,7 +1041,7 @@ class Engine:
             self.charge(1)
             pos = self.pos(x, y)
             require(pos not in changes, "duplicate edit coordinate")
-            changes[pos] = parse("" if s is None else s, custom=custom)
+            changes[pos] = parse_cell("" if s is None else s, custom=custom)[1]
             sources[pos] = s
             self.measure(changes[pos])
             self.check_authored_instruction(changes[pos])
@@ -963,12 +1054,15 @@ class Engine:
         require(len(self.edits) < 256, "pending edit limit")
         due = self.now if beat is None else F(beat)
         require(due >= self.now, "edit behind frontier")
+        places = self.coming_places((due, self.serial + 1, changes, sources))
+        self.check_places(places, composition.definitions({**self.grid, **changes}) if places else {})
         self.serial += 1
         heapq.heappush(self.edits, (due, self.serial, changes, sources))
         return self.serial
 
     def apply_editor(self, changes, sources=None):
         self.commit(changes, None)
+        self.places = self.moved_places(self.places, changes, sources)
         cells = {(c["x"], c["y"]): c for c in self.project["cells"]}
         for (x, y), instr in changes.items():
             text = source(instr) if sources is None else sources[x, y]
@@ -1194,7 +1288,7 @@ class Engine:
                 ) as e:
                     h.rng.setstate(rng)
                     h.status = "paused"
-                    h.error = f"({h.x},{h.y}) {source(n)} — {e}"
+                    h.error = f"({h.x},{h.y}) {source(n) or 'empty cell'} — {self.stuck(h) or e}"
         for child in self.forks:
             if child.error:
                 parent = self.heads[child.id]
@@ -1473,6 +1567,8 @@ class Engine:
                 return h.locals[k]
             if k in self.definitions and self.definitions[k][0] is None:
                 return self.named_phrase(k)
+            if k in self.places:
+                return Cell(*self.places[k])
             if k in self.evolution:
                 return self.evolution[k].value(min(self.now,self.evolution[k].end))
             if k in self.mods:
@@ -1481,7 +1577,7 @@ class Engine:
                 return self.regions[k]
             if k in self.frames or k in ("world", "here"):
                 return k
-            raise Error("undefined variable " + k)
+            raise Error(self.unknown_word(k, h))
         if op == "assign":
             require(a[0] in h.locals or len(h.locals) < 128, "variable limit")
             value = ev(a[1])
@@ -1504,7 +1600,10 @@ class Engine:
         if op == "index":
             arr = ev(a[0])
             i = integer(ev(a[1]))
-            require(type(arr) is tuple and 0 <= i < len(arr), "invalid index")
+            if type(arr) is not tuple:
+                raise Error(f"Only a list can be followed by [ ], not {described(arr)}")
+            if not 0 <= i < len(arr):
+                raise Error(f"There's no item {i}. This list has {len(arr)}, counted from 0" if arr else "This list is empty")
             return arr[i]
         if op == "unary":
             if a[0] == "-" and a[1].op == "number":
@@ -1548,7 +1647,9 @@ class Engine:
             if k in binary:
                 if k == "%":
                     integer(left)
-                    require(integer(right) > 0, "modulo requires positive divisor")
+                    require(integer(right) > 0, "The number after % must be more than 0")
+                if k == "/" and not right:
+                    raise Error("Can't divide by 0")
                 v = binary[k](left, right)
                 return v if type(v) is bool else num(v)
             left = integer(left)
@@ -1568,7 +1669,7 @@ class Engine:
         fields = bind(name, args, op == "method")
         if name == "branch":
             direction = ev(fields["yes" if boolean(ev(fields["condition"])) else "no"])
-            require(direction in DIR, "invalid direction")
+            need_direction(direction)
             h.direction = direction
             return
         if name in ("scale", "harmony", "followHarmony"):
@@ -1588,6 +1689,12 @@ class Engine:
                         "reserved harmony name or too many environments")
                 self.harmonies[key] = tuning
             return
+        start = fields.get("from")
+        if name in ("flow", "splitFlow") and start and start.op == "id":
+            k = start.args[0]
+            require(k in (*DIR, "here", "world") or any(k in known for known in (
+                h.locals, self.definitions, self.places, self.evolution, self.mods, self.regions, self.frames)),
+                lambda: f"There's no place called {k}" + (suggest(k, self.places) or f". Name a cell by writing {k}: in front of it"))
         p = {k: ev(v) for k, v in fields.items()}
         if name == "section":
             require(self.song and 0<self.song_index<=len(self.song.names),"section needs an arrangement")
@@ -1685,7 +1792,7 @@ class Engine:
             w, hgt = integer(p.get("width", 1)), integer(p.get("height", 1))
             require(
                 x >= 0 and y >= 0 and x + w <= f.w and y + hgt <= f.h,
-                "address outside frame",
+                f"cell or region ({x}, {y}) is outside this part's sequence, which is {f.w} wide and {f.h} high. Counting starts at 0",
             )
             return (
                 Cell(*self.pos(f.x + x, f.y + y))
@@ -1719,7 +1826,7 @@ class Engine:
                 while old.op in ("transpose", "mask"):
                     wrappers.append(old)
                     old = old.args[1]
-                require(old.op in ("call", "method"), "cell has no arguments")
+                require(old.op in ("call", "method"), f"The cell at ({receiver[0]}, {receiver[1]}) has no settings to change")
                 k = p["field"]
                 d = bind(old.args[-2], old.args[-1], old.op == "method")
                 if name == "get":
@@ -1765,16 +1872,9 @@ class Engine:
                     b = self.bindings[e.binding]
                     return replace(e, policy=b["policy"], version=b.get("version", 1))
 
-                m = type(m)(
-                    tuple(
-                        tuple(
-                            tuple((off, resolved(e)) for off, e in bundle)
-                            for bundle in row
-                        )
-                        for row in m.rows
-                    ),
-                    m.span,
-                )
+                m = replace(m, rows=tuple(
+                    tuple(tuple((off, resolved(e)) for off, e in bundle) for bundle in row)
+                    for row in m.rows))
             return m
         if name in ("resetCounter", "cancelReset", "rampCounter"):
             target = p["counter"]
@@ -1811,7 +1911,7 @@ class Engine:
             return
         if name == "rand":
             n = integer(p["n"])
-            require(n > 0, "invalid rand")
+            require(n > 0, "rand needs a number above 0")
             return h.rng.randrange(n)
         if name == "stop":
             if h.flow_returns:
@@ -1825,7 +1925,7 @@ class Engine:
                     and ("path" not in p or path), "invalid flow path")
             directions = p["directions"] if name=="splitFlow" else (p["direction"],)
             require(isinstance(directions,tuple) and 1<=len(directions)<=8 and all(d in DIR for d in directions),
-                    "invalid flow direction")
+                    "Choose \\left, \\right, \\up or \\down as the direction")
             cells = integer(p.get("cells",0))
             require(0<=cells<=65536 and ("cells" not in p or cells), "invalid cell limit")
             knots = flow_knots(p.get("curve","linear"))
@@ -1842,7 +1942,7 @@ class Engine:
                 if start=="here":
                     dx,dy = DIR[path[0] if path else direction]
                     start = Cell((h.x+dx)%self.w,(h.y+dy)%self.h)
-                require(isinstance(start,Cell), "flow must start from a cell")
+                require(isinstance(start,Cell), "flow needs a starting place, such as world.cell(0, 2)")
                 return TimedRoute(start,direction,end,self.now,knots,semitones=shift,path=path,cells=cells)
             if name=="flow":
                 return launch(directions[0])
@@ -1860,7 +1960,7 @@ class Engine:
             self.schedule_cell(h,end-self.now)
             return
         if name == "turn":
-            require(p["direction"] in DIR, "invalid direction")
+            need_direction(p["direction"])
             h.direction = p["direction"]
             return
         if name == "use":
@@ -1907,7 +2007,7 @@ class Engine:
             return
         if name in ("send", "fx"):
             effect = p.pop("effect")
-            require(isinstance(effect, str) and effect in self.effects, "unknown effect return")
+            require(isinstance(effect, str) and effect in self.effects, lambda: self.unknown_name("effect", effect, self.effects))
             if name == "send":
                 target = num(p["to"])
                 require(0 <= target <= 1, "send level must be between 0 and 1")
@@ -1952,7 +2052,7 @@ class Engine:
             return self.capture(p)
         if name == "play":
             m = p["phrase"]
-            require(isinstance(m, Material) and m.span, "expected phrase")
+            require(isinstance(m, Material) and m.span, "play needs a phrase, such as one named with def")
             length = m.w * m.span
             duration = positive(num(p["beats"])) if "beats" in p else length
             if not sounding:
@@ -1987,9 +2087,9 @@ class Engine:
         scale = h.scale
         voiced = None
         if name == "chord":
-            require(scale is not None, "chord requires scale or followHarmony")
+            require(scale is not None, "chord needs a scale first, such as scale(\\major)")
             if isinstance(scale, str):
-                require(scale in self.harmonies, f"undefined harmony {scale}")
+                require(scale in self.harmonies, f"No harmony called {scale} has been set yet")
                 scale = self.harmonies[scale]
             options = {key: p.pop(key) for key in harmony.VOICING if key in p}
             shift = semitones + (h.flow_returns[-1].semitones if h.flow_returns else 0)
@@ -2041,7 +2141,7 @@ class Engine:
         controls = self.bindings[b].get("controls", {})
         chord = degree if type(degree) is tuple else (degree,)
         if isinstance(scale, str):
-            require(scale in self.harmonies, f"undefined harmony {scale}")
+            require(scale in self.harmonies, f"No harmony called {scale} has been set yet")
             scale = self.harmonies[scale]
 
         def sound(d, params):
@@ -2100,7 +2200,8 @@ class Engine:
             column, offset = divmod(at, span)
             row[int(column)].append((offset, WrittenEvent(tuple({**shared, **fields}.items()))))
         # Keep simultaneous events in written order.
-        return WrittenPhrase((tuple(tuple(sorted(b, key=lambda e: e[0])) for b in row),), span, tuple(shared.items()))
+        return WrittenPhrase((tuple(tuple(sorted(b, key=lambda e: e[0])) for b in row),), span, tuple(shared.items()),
+                             num(shared["step"]) if steps and "column" not in dict(options) else F(0))
 
     def varied_phrase(self, phrase, method, changes, h):
         """Drop, change or add events at given beats, returning a new phrase."""
@@ -2207,7 +2308,7 @@ class Engine:
                         if column < phrase.w:
                             columns[int(column)].append((inside, stroke))
             rows.append(tuple(tuple(sorted(b, key=lambda e: e[0])) for b in columns))
-        return WrittenPhrase(tuple(rows), phrase.span)
+        return WrittenPhrase(tuple(rows), phrase.span, step=phrase.step)
 
     def schedule_cell(self, h, duration, pending=(), *, semitones=0):
         semitones += h.section_shift
@@ -2318,7 +2419,7 @@ class Engine:
                 self.spectral_change(h.id, **constants)
             if name in ("send", "fx") and is_constant(fields["effect"]):
                 key = self.eval(fields["effect"], h)
-                require(isinstance(key, str) and key in self.effects, "unknown effect return")
+                require(isinstance(key, str) and key in self.effects, lambda: self.unknown_name("effect", key, self.effects))
                 if name == "fx":
                     from .effects import checked_values
                     params = {k: v for k, v in fields.items() if k != "effect"}
@@ -2387,21 +2488,18 @@ class Engine:
             ):
                 positive(self.eval(fields["beats"], h))
             elif name == "use" and is_constant(fields["instrument"]):
-                require(
-                    self.eval(fields["instrument"], h) in self.bindings,
-                    "unknown binding",
-                )
+                key = self.eval(fields["instrument"], h)
+                require(key in self.bindings, lambda: self.unknown_name("instrument", key, self.bindings))
             elif name == "flow":
-                require(not is_constant(fields["from"]), "flow must start from a cell")
+                require(not is_constant(fields["from"]), "flow needs a starting place, such as world.cell(0, 2)")
                 if is_constant(fields["direction"]):
-                    direction = self.eval(fields["direction"], h)
-                    require(isinstance(direction, str) and direction in DIR, "invalid flow direction")
+                    need_direction(self.eval(fields["direction"], h))
                 if is_constant(fields["beats"]):
                     positive(self.eval(fields["beats"], h))
                 if "curve" in fields and is_constant(fields["curve"]):
                     flow_knots(self.eval(fields["curve"], h))
             elif name == "turn" and is_constant(fields["direction"]):
-                require(self.eval(fields["direction"], h) in DIR, "invalid direction")
+                need_direction(self.eval(fields["direction"], h))
 
     def check_count(self, n):
         self.immediate += n
@@ -2411,35 +2509,26 @@ class Engine:
         b = p.get("instrument", h.binding)
         if syntax and isinstance(b, Node):
             b = b.args[0] if b.op == "symbol" else h.binding
-        require(b in self.bindings, "unknown binding")
-        require(
-            set(p)
-            <= set(self.bindings[b].get("controls", {}))
-            | {"hold", "step", "degree", "instrument", "params"},
-            "unknown event field "
-            + ", ".join(sorted(set(p) - set(self.bindings[b].get("controls", {})) - {"hold", "step", "degree", "instrument", "params"})),
-        )
+        require(b in self.bindings, lambda: self.unknown_name("instrument", b, self.bindings))
+        controls = self.bindings[b].get("controls", {})
+        for k in sorted(set(p) - set(controls) - {"hold", "step", "degree", "instrument", "params"}):
+            raise MissingControl(missing_control(self.bindings[b], k))
         if syntax:
             for k in ("step", "hold", "degree"):
                 if k in p and p[k].op in ("symbol", "string", "bool"):
-                    raise Error("invalid " + k)
+                    raise Error(f"{'The note' if k == 'degree' else k} must be a number")
             for k in set(p) & set(self.bindings[b].get("controls", {})):
                 value = p[k]
                 if value.op in ("number", "symbol", "bool", "string"):
                     c = self.bindings[b]["controls"][k]
-                    require(
-                        value.op == "number"
-                        and c.get("min", -math.inf)
-                        <= value.args[0]
-                        <= c.get("max", math.inf),
-                        "invalid control " + k,
-                    )
+                    require(value.op == "number", f"{k} must be a number")
+                    require(c.get("min", -math.inf) <= value.args[0] <= c.get("max", math.inf), lambda: limits_message(k, c))
             if "degree" in p and p["degree"].op == "number":
                 mapped_pitch(self.bindings[b], p["degree"].args[0])
             if "step" in p and p["step"].op == "number":
                 positive(p["step"].args[0])
             if "hold" in p and p["hold"].op == "number":
-                require(p["hold"].args[0] >= 0, "negative hold")
+                require(p["hold"].args[0] >= 0, "hold can't be less than 0")
 
     def event(self, h, b, d, p):
         binding = self.bindings[b]
@@ -2473,13 +2562,13 @@ class Engine:
 
     def validate_event(self, e):
         b = self.bindings[e.binding]
-        require(num(e.hold) >= 0, "negative hold")
+        require(num(e.hold) >= 0, "hold can't be less than 0")
         mapped_pitch(b, e.degree, e.semitones)
         for k, v in e.controls:
             c = b["controls"][k]
             require(
                 c.get("min", -math.inf) <= num(v) <= c.get("max", math.inf),
-                "control out of range " + k,
+                lambda: limits_message(k, c),
             )
 
     def phrase_answer(self, phrase, method, args, head):

@@ -86,14 +86,14 @@ class WrittenPhrases(unittest.TestCase):
             "phrase(0,beats:1)": "beat, pitch", "phrase([0,1],beats:1,beats:2)": "duplicate beats",
             "phrase([0,1,beats:2],beats:1)": "whole phrase", "phrase([0,1,degree:2],beats:1)": "start of a phrase event",
             "phrase(beats:1,[0,1])": "come before", "def riff = 4": "phrase", "def note = phrase(beats:1)": "reserved",
-            "phrase([0,note(1)],beats:1)": "nested action", "def t = phrase(beats:1)": "reserved",
+            "phrase([0,note(1)],beats:1)": "note is an instruction", "def t = phrase(beats:1)": "reserved",
         }.items():
             with self.subTest(text), self.assertRaisesRegex(ValueError, message):
                 parse(text)
         for text, message in {
             "def riff = phrase([4,0],beats:4)": "outside 0 to 4", "def riff = phrase([0,t],beats:1)": "only constants",
             "def riff = phrase([0,0,stp:1],beats:1)": "stp", "p = phrase([0,0,amp:99],beats:1)": "amp",
-            "p = phrase([0,0],beats:1/3)": "column", "def riff = phrase([0,0],beats:0)": "positive",
+            "p = phrase([0,0],beats:1/3)": "column", "def riff = phrase([0,0],beats:0)": "more than 0",
         }.items():
             with self.subTest(text), self.assertRaisesRegex(ValueError, message):
                 engine([text])
@@ -141,7 +141,7 @@ class WrittenPhrases(unittest.TestCase):
         for beats in ("0", "-1"):
             e = engine([f"play(phrase([0,1],beats:1),beats:{beats})"])
             e.advance()
-            self.assertIn("positive", e.heads[0].error)
+            self.assertIn("more than 0", e.heads[0].error)
 
     def test_phrase_transpose(self):
         def shifts(*cells):
@@ -159,7 +159,7 @@ class WrittenPhrases(unittest.TestCase):
         self.assertEqual({getattr(v, "semitones", 0) for v in play(e)}, {0})
 
     def test_transpose_still_rewrites_cells_only_as_an_action(self):
-        with self.assertRaisesRegex(ValueError, "nested action"):
+        with self.assertRaisesRegex(ValueError, "is an instruction"):
             parse("x = cell(0,0).transpose(5)")
         e = engine(["c = cell(3,0)", "x = c.transpose(5)", "stop()", "note(0)"])
         while e.next_due() is not None:
@@ -409,6 +409,48 @@ class StepPatterns(unittest.TestCase):
             write(path, snapshot(e))
             copy = load(path)
         self.assertEqual(heard(play(copy, 9)), heard(play(e, 9)))
+
+    def reversed(self, *cells, end=8):
+        return [(v.beat, v.degree) for v in play(engine([*cells, "stop()"]), end)]
+
+    def test_mirror_reverses_whole_steps(self):
+        for step in (F(1), F(1, 2), F(1, 3), F(1, 4), F(1, 7), F(1, 8), F(3, 4)):
+            self.assertEqual(self.reversed(f"play(steps([0,_,4,7], step:{step}).mirror(axis:\\x))"),
+                             [(0, 7), (step, 4), (3 * step, 0)], step)
+        tune = "steps([0,2,4,7], step:1/2)"
+        backwards = [(0, 7), (F(1, 2), 4), (1, 2), (F(3, 2), 0)]
+        for text in (f"{tune}.mirror(axis:\\x)", f"{tune}.duplicate().mirror(axis:\\both)",
+                     f"{tune}.repeat(x:2).sliceX(start:0,end:8).mirror(axis:\\x)",
+                     "steps([0,2,4,7], step:1/2, column:1/2).mirror(axis:\\x)",
+                     f"{tune}.randomise(target:\\pitch, amount:0).mirror(axis:\\x)"):
+            self.assertEqual(self.reversed(f"play({text})", end=2), backwards, text)
+        self.assertEqual(self.reversed(f"play({tune}.mirror(axis:\\x).mirror(axis:\\x))"),
+                         self.reversed(f"play({tune})"))
+
+    def test_mirror_keeps_places_inside_a_step(self):
+        # A roll and an added offbeat stay the same distance after the start of their step.
+        self.assertEqual(self.reversed("play(steps([0,5], step:1, hits:[2,_]).with([7/4,9]).mirror(axis:\\x))"),
+                         [(0, 5), (F(3, 4), 9), (1, 0), (F(3, 2), 0)])
+
+    def test_columns_still_count_for_other_changes(self):
+        tune = "steps([0,2,4,7], step:1/2)"
+        # Slices and strips are still counted in ticks, and an explicit column still decides.
+        self.assertEqual(self.reversed(f"play({tune}.sliceX(start:0,end:4))"), [(0, 0), (F(1, 2), 2)])
+        self.assertEqual(self.reversed(f"play([{tune},phrase([0,9],beats:2)].interleaveX(strip:4))"),
+                         [(0, 0), (F(1, 2), 2), (1, 9), (2, 4), (F(5, 2), 7)])
+        self.assertEqual(self.reversed("play(steps([0,2], step:1/2, column:1/4).mirror(axis:\\x))"),
+                         [(F(1, 4), 2), (F(3, 4), 0)])
+        # A slice through the middle of a step is no longer made of whole steps.
+        self.assertEqual(self.reversed(f"play({tune}.sliceX(start:1,end:4).mirror(axis:\\x))"), [(F(1, 4), 2)])
+
+    def test_reversible_phrases_survive_a_snapshot(self):
+        e = engine(["p = steps([0,2], step:1)", "wait(1)", "play(p.mirror(axis:\\x))", "stop()"])
+        play(e, F(1, 2))
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "saved.json"
+            write(path, snapshot(e))
+            copy = load(path)
+        self.assertEqual([(v.beat, v.degree) for v in play(copy, 9)], [(1, 2), (2, 0)])
 
     def test_mistakes(self):
         for text, message in (("steps([0,1])", "step length"), ("steps([], step:1)", "at least one"),

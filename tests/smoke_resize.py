@@ -143,7 +143,7 @@ def main():
         ui.e.limit = 32
         undo_length = len(ui.history.undo)
         ui.edit_menu.invoke("Mirror Rows")
-        assert "work budget" in ui.message.get()
+        assert "too much work" in ui.message.get()
         assert len(ui.history.undo) == undo_length and not ui.e.edits
         assert [ui.e.grid[(0, y)] for y in range(2)] == before
         ui.e.limit = normal_limit

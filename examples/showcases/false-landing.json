@@ -786,7 +786,7 @@
     {
       "x": 14,
       "y": 0,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: steps)"
+      "source": "flow(figure, travel, curve: steps)"
     },
     {
       "x": 15,
@@ -816,7 +816,7 @@
     {
       "x": 20,
       "y": 0,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: steps)"
+      "source": "flow(figure, travel, curve: steps)"
     },
     {
       "x": 21,
@@ -826,7 +826,7 @@
     {
       "x": 0,
       "y": 1,
-      "source": "note(theme[0] + key + octave, amp: (level + rise * sectionProgress) * 1.10, params: touch[0])"
+      "source": "figure: note(theme[0] + key + octave, amp: (level + rise * sectionProgress) * 1.10, params: touch[0])"
     },
     {
       "x": 1,
@@ -921,7 +921,7 @@
     {
       "x": 11,
       "y": 2,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\accelerate)"
+      "source": "flow(figure, travel, curve: \\accelerate)"
     },
     {
       "x": 12,
@@ -946,7 +946,7 @@
     {
       "x": 16,
       "y": 2,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\decelerate)"
+      "source": "flow(figure, travel, curve: \\decelerate)"
     },
     {
       "x": 17,
@@ -1016,7 +1016,7 @@
     {
       "x": 12,
       "y": 3,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: [\\accelerate,[3,2,1,10,3,2,1,4]][warp[7]])"
+      "source": "flow(figure, travel, curve: [\\accelerate,[3,2,1,10,3,2,1,4]][warp[7]])"
     },
     {
       "x": 13,
@@ -1051,7 +1051,7 @@
     {
       "x": 19,
       "y": 3,
-      "source": "flow(from: world.cell(0, 1), direction: \\right, beats: travel, curve: \\decelerate)"
+      "source": "flow(figure, travel, curve: \\decelerate)"
     },
     {
       "x": 20,

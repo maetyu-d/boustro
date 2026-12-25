@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.11](https://github.com/maetyu-d/boustro/releases/tag/v0.1.11) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.12](https://github.com/maetyu-d/boustro/releases/tag/v0.1.12) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -54,7 +54,7 @@ To hear what forcing does, start **Back pressure** in Arrangement, then change t
 
 Open **File → Examples → Full pieces → Bell Siphon** for the refrain version of *Iron Current*. The GutterSynth breath opens with C♯–E–G♯–G♯, then A–G♯–E–C♯ in the same rhythm. Under it the overdriven Hotrod 309 and 303 approach G♯ through G. The transport runs at 88 BPM. At 0:22 the two-step enters at a 176 BPM feel and a brighter 309 takes up the tune. The sub-bass plays in its gaps. At 2:00, **Glass current** lifts the melody an octave over the choir. Galdr’s Funeral Organ and Frozen Choir sustain the harmony. The faster lines use Hotrod 309 with separate filter, drive and envelope settings.
 
-From 3:27, **Press** and **Release** exchange two bars at a time. The third reply takes the refrain up an octave into **Confluence** at 4:00. **Silt** stretches it to twice its length, with a final D over the low C♯. In Grid, select the `bell` and `siphon` playheads to follow the accelerating mallet and slowing 303 through the same eight pitches from world cell (0, 1). Their first Arrangement `cfg` value sets the handoff. [Editable score](examples/showcases/bell-siphon.json)
+From 3:27, **Press** and **Release** exchange two bars at a time. The third reply takes the refrain up an octave into **Confluence** at 4:00. **Silt** stretches it to twice its length, with a final D over the low C♯. In Grid, select the `bell` and `siphon` playheads to follow the accelerating mallet and slowing 303 through the same eight pitches from the row named `shared_line`. Their first Arrangement `cfg` value sets the handoff. [Editable score](examples/showcases/bell-siphon.json)
 
 **Small Hall** and **Concert Hall** are stereo NHHall send returns. The first gives percussion a quick, dense tail. The second gives sustained notes a slower bloom. Set bass and midrange decay independently in seconds, for example `fx(\concertHall, bassDecay:5, midDecay:3)`. Both use a fully wet bus, with the dry signal retained on the instrument lane.
 
@@ -293,21 +293,25 @@ Open **File → Examples → Routing and flows → Timed Flows**. The four calls
 
 Open **File → Examples → Routing and flows → Compass Rose · Four-way flows** to start in the dedicated **Flows** tab. Over eight bars at 120 BPM, the Hotrod 309 plays around a square clockwise, then retraces the notes counterclockwise with alternating speed curves. Select a grid launch to preview its entry and direction. During playback, the map shows the paths being heard and the table shows each active playhead’s current cell and return beat. [Editable score](examples/showcases/compass-rose.json)
 
-In **Grid**, **Flows** is on by default. Flow instructions have a teal background. Select one to see a dashed link to its starting cell and an arrow for its initial direction. The preview can resolve literal world addresses, offsets from the selected cell and local addresses in the selected playhead’s sequence.
+In **Grid**, **Flows** is on by default. Flow instructions have a teal background. Select one to see a dashed link to its starting cell and an arrow for its initial direction. The preview can resolve place names, literal world addresses, offsets from the selected cell and local addresses in the selected playhead’s sequence.
 
 During playback, a diamond marks the entry. Each playhead tints the cells it has visited and connects them with a solid line in its own colour. The stronger outline and directional arrow mark its current cell. The line follows actual turns and breaks at wrapping grid edges. A strip along the calling cell shows elapsed time, with timing marks for speed curves when there is room. Flows launched by an Arrangement cell show the strip at their grid entry. Computed addresses appear as soon as their flow runs. Pause to inspect a route or untick **Flows** to hide the overlay and its key.
 
 Open **File → Examples → Routing and flows → Borrowed Seconds · Variable-speed flow**. Listen to the eight-note melody against the steady kick. The first pass gathers speed from its opening D to its final D. At 0:04.29 the answering pass begins quickly and slows down. The Hotrod 309 filter opens according to `flowProgress` on both passes, while `accents[flowStep]` keeps each accent on its written note. The clap keeps beats two and four, with an extra quiet hit that changes position every four bars as its mask rotates. Grid cells (1, 0) and (2, 0) call the same route with opposite curves. In Arrangement, `travel` sets the length of a pass, from eight beats down to two and back. [Editable score](examples/showcases/borrowed-seconds.json)
 
 ```text
+answer: note(4)
+flow(answer, 2)
 flow(from: cell(2, 1), direction: \left, beats: 3/2)
 ```
 
-The playhead starts at local cell (2, 1) on this beat and heads left. After exactly 1½ beats, it resumes at the cell following the call in its original direction. The route uses the rhythm written in the visited cells. It can turn, wrap, change instruments or rewrite the grid. A long wait ends at the return beat, and a note struck before the return keeps its hold.
+Write a name and a colon in front of an instruction to name its cell. `flow(answer, 2)` then starts there, heads right and returns after two beats. The name appears in the Grid and moves with the cell when you cut and paste it. **Score → Places → Name This Place…** names the selected cell and can replace its coordinates throughout the score. **Rename Place…** changes a name everywhere it is used. A copied cell leaves the name with the original.
+
+The last line uses a local address instead. The playhead starts at local cell (2, 1) on this beat and heads left. After exactly 1½ beats, it resumes at the cell following the call in its original direction. The route uses the rhythm written in the visited cells. It can turn, wrap, change instruments or rewrite the grid. A long wait ends at the return beat, and a note struck before the return keeps its hold.
 
 Add `curve: \accelerate` to shorten the gaps as a pass unfolds, or `curve: \decelerate` to lengthen them. To draw your own timing, try `curve: [3, 1]`. This gives the first half of the written rhythm three quarters of the available time, leaving one quarter for the second half. The same curve shapes steps, rests, ratchets and note holds.
 
-Use `world.cell(x, y)` for an absolute start or `here.offset(dx, dy)` for a relative one. In an Arrangement entry, try `flow(world.cell(4, 1), \down, sectionLength)` to read a column for the entire section. The next section can select another route on its downbeat.
+Use `world.cell(x, y)` for an absolute start or `here.offset(dx, dy)` for a relative one. In an Arrangement entry, try `flow(column, \down, sectionLength)` to read a named column for the entire section. The next section can select another route on its downbeat.
 
 ### Transposing cells
 

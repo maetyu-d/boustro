@@ -167,7 +167,7 @@ class ControlRamps(unittest.TestCase):
                 Engine(project)
         e = engine([r"ramp(\amp,to:0.8,beats:1)", "bad = 2", r"ramp(\amp,to:bad,beats:1)"])
         e.advance()
-        self.assertIn("range", e.heads[0].error)
+        self.assertIn("must be between 0 and 1", e.heads[0].error)
         self.assertEqual(next(iter(e.ramps.values())).target, F(4,5))
         self.assertEqual(entry_instruction(r"ramp(\amp,to:1,beats:sectionLength)").args[0], "ramp")
         b["policy"] = "oneShot"

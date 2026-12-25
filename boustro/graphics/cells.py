@@ -43,4 +43,5 @@ def describe(engine, pos, node, owners):
             direction = args["direction"]
             mark = ARROWS.get(direction.args[0], "ƒ") if direction.op in ("symbol","string") else "ƒ"
     return dict(idx=pos[1]*engine.w+pos[0], caption=title, detail=detail, hue=ink,
-                mark=mark, kind=kind, hits=hits, slide=slide, filled=node != EMPTY)
+                mark=mark, kind=kind, hits=hits, slide=slide, filled=node != EMPTY,
+                place=next((name for name, at in engine.places.items() if at == pos), ""))

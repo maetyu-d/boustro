@@ -480,12 +480,12 @@
     {
       "x": 0,
       "y": 0,
-      "source": "world.cell(6,1).set(\\degree, [43,46,48,39,50,43,41,34][(t >> 4) % 8])"
+      "source": "coil_answer.set(\\degree, [43,46,48,39,50,43,41,34][(t >> 4) % 8])"
     },
     {
       "x": 1,
       "y": 0,
-      "source": "world.cell(0,1).set(\\cutoff, 320 + ((t >> 4) % 8) * 95)"
+      "source": "coil_start.set(\\cutoff, 320 + ((t >> 4) % 8) * 95)"
     },
     {
       "x": 2,
@@ -495,7 +495,7 @@
     {
       "x": 0,
       "y": 1,
-      "source": "note(36, hit:1, accent:0, slide:0, cutoff:320)"
+      "source": "coil_start: note(36, hit:1, accent:0, slide:0, cutoff:320)"
     },
     {
       "x": 1,
@@ -525,7 +525,7 @@
     {
       "x": 6,
       "y": 1,
-      "source": "note(43, cutoff:350 + 1800 * sectionProgress)"
+      "source": "coil_answer: note(43, cutoff:350 + 1800 * sectionProgress)"
     },
     {
       "x": 7,
@@ -785,7 +785,7 @@
     {
       "x": 0,
       "y": 11,
-      "source": "set(step: 1/4, cutoff: 700, hit: 0, accent: 1, slide: sectionLength / 160)"
+      "source": "pressure_coil: set(step: 1/4, cutoff: 700, hit: 0, accent: 1, slide: sectionLength / 160)"
     },
     {
       "x": 1,
@@ -873,7 +873,7 @@
         "1": "set(step: 1/2, cutoff: 350, hit: 0, accent: 0.8, slide: 0.26)"
       },
       "Pressure": {
-        "1": "flow(world.cell(0, 11), \\right, 2)",
+        "1": "flow(pressure_coil, 2)",
         "4": "strokes = 2"
       },
       "Bleed": {

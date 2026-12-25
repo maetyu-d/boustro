@@ -1,11 +1,25 @@
 from dataclasses import dataclass, replace
 from fractions import Fraction as F
 import random
-from .syntax import Node, node, require, validate, directions
+from .syntax import Error, Node, node, require, validate, directions
+
+
+def described(v):
+    """A value in the words a reader would use."""
+    if type(v) in (int, F, bool):
+        return str(v).lower()
+    if isinstance(v, str):
+        return "text" if type(v) is str else "\\" + v
+    if type(v) is tuple:
+        return "a list"
+    if isinstance(v, Material):
+        return "a phrase" if v.span else "a block of cells"
+    return "an instruction" if type(v).__name__ == "Node" else "this"
 
 
 def integer(v):
-    require(type(v) in (int, F) and v == int(v), "expected integer")
+    if type(v) not in (int, F) or v != int(v):
+        raise Error(f"Expected a whole number, not {described(v)}")
     return int(v)
 
 
@@ -24,6 +38,10 @@ class Material:
             key=lambda stroke: stroke[0],
         )
 
+    def reversed_rows(self):
+        """Rows with their columns in reverse order."""
+        return tuple(row[::-1] for row in self.rows)
+
     @property
     def w(self):
         return len(self.rows[0])
@@ -37,6 +55,24 @@ class Material:
 class WrittenPhrase(Material):
     """Authored events. A one-lane written phrase sounds on its part's own voice."""
     shared: tuple = ()  # Parameters for events added later by with(...).
+    step: F = F(0)  # The length of each step in a phrase written with steps, unless it chose a column.
+
+    def reversed_rows(self):
+        """Reverse whole steps, so notes stay on the beat when a step is not one column long."""
+        if not self.step:
+            return super().reversed_rows()
+        last = self.w * self.span - self.step
+        rows = []
+        for row in self.rows:
+            columns = [[] for _ in row]
+            for x, bundle in enumerate(row):
+                for offset, event in bundle:
+                    at = x * self.span + offset
+                    inside = at % self.step
+                    column, offset = divmod(last - (at - inside) + inside, self.span)
+                    columns[int(column)].append((offset, event))
+            rows.append(tuple(tuple(sorted(b, key=lambda e: e[0])) for b in columns))
+        return tuple(rows)
 
     @property
     def pending(self):
@@ -73,11 +109,18 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
 
     kind = WrittenPhrase if all(isinstance(p, WrittenPhrase) for p in items) else Material
 
-    def make(rows):
+    step = m.step if kind is WrittenPhrase and all(p.step == m.step for p in items) else F(0)
+
+    def make(rows, whole=True):
+        """New material. It keeps its step length if it is still made of whole steps."""
         rows = tuple(tuple(r) for r in rows)
         if kind is Material:
             return Material(rows, span)
-        return WrittenPhrase(rows, span, m.shared if all(p.shared == m.shared for p in items) else ())
+        return WrittenPhrase(rows, span, m.shared if all(p.shared == m.shared for p in items) else (),
+                             step if whole else F(0))
+
+    def whole_steps(*columns):
+        return bool(step) and all(n * span % step == 0 for n in columns)
 
     def transpose(r):
         return tuple(zip(*r))
@@ -93,19 +136,16 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
     if op == "mirror":
         axis = a["axis"]
         require(axis in ("x", "y", "both"), "invalid axis")
-        return make(
-            [
-                r[::-1] if axis != "y" else r
-                for r in (rows[::-1] if axis != "x" else rows)
-            ]
-        )
+        if axis != "y":
+            rows = m.reversed_rows()
+        return make(rows[::-1] if axis != "x" else rows)
     if op.startswith("slice"):
         x = op == "sliceX"
         size = w if x else h
         key = "width" if x else "height"
 
         def cut(i, j):
-            return make([r[i:j] for r in rows] if x else rows[i:j])
+            return make([r[i:j] for r in rows], whole_steps(i, min(j, w))) if x else make(rows[i:j])
 
         if key in a:
             n = integer(a[key])
@@ -132,7 +172,7 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
             for s in strips
             for r in s[i : i + n]
         ]
-        return make(transpose(result) if x else result)
+        return make(transpose(result), whole_steps(n)) if x else make(result)
     require(op == "randomise", "unknown transform")
     target = a["target"]
     method = a.get("method", "shuffle")
@@ -198,7 +238,7 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
         else:
             groups = mix(groups)
         flat = [r for group in groups for r in group]
-        return make(transpose(flat) if target == "columns" else flat)
+        return make(transpose(flat), whole_steps(n)) if target == "columns" else make(flat)
     if span and target == "bundles":
         if method == "replace":
             require(
@@ -210,7 +250,7 @@ def transformed(op, items, a, rng, charge, check_event=lambda e: None):
                 "expected one-slot phrase values",
             )
             values = [v.rows[0][0] for v in values]
-        return make([mix(r) for r in rows])
+        return make([mix(r) for r in rows], whole_steps(1))
     if not span and target == "cells":
         cells = iter(mix([v for r in rows for v in r], lambda v: isinstance(v, Node)))
         return make([[next(cells) for v in r] for r in rows])

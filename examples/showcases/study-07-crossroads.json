@@ -102,27 +102,27 @@
     {
       "x": 0,
       "y": 0,
-      "source": "flow(world.cell(0,1),path:[right,right,down,left,left,up],beats:4)"
+      "source": "flow(square,path:[right,right,down,left,left,up],beats:4)"
     },
     {
       "x": 1,
       "y": 0,
-      "source": "flow(world.cell(0,1),path:[down,right,right,up,left,left],beats:4)"
+      "source": "flow(square,path:[down,right,right,up,left,left],beats:4)"
     },
     {
       "x": 2,
       "y": 0,
-      "source": "splitFlow([right,left],from:world.cell(2,3),beats:4,cells:8,collision:\\swap)"
+      "source": "splitFlow([right,left],from:middle,beats:4,cells:8,collision:\\swap)"
     },
     {
       "x": 3,
       "y": 0,
-      "source": "flow(world.cell(0,1),path:[right,right,down,left,left,up],beats:4,curve:\\accelerate)"
+      "source": "flow(square,path:[right,right,down,left,left,up],beats:4,curve:\\accelerate)"
     },
     {
       "x": 0,
       "y": 1,
-      "source": "note(0,step:1/2,hold:1/3)"
+      "source": "square: note(0,step:1/2,hold:1/3)"
     },
     {
       "x": 1,
@@ -162,7 +162,7 @@
     {
       "x": 2,
       "y": 3,
-      "source": "note(0,step:1/2,hold:1/3)"
+      "source": "middle: note(0,step:1/2,hold:1/3)"
     },
     {
       "x": 3,

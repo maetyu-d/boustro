@@ -678,7 +678,7 @@
   {
    "x": 0,
    "y": 4,
-   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+   "source": "plate_vinegar: chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
   },
   {
    "x": 1,
@@ -733,7 +733,7 @@
   {
    "x": 0,
    "y": 5,
-   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+   "source": "plate_engine: chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
   },
   {
    "x": 1,
@@ -853,7 +853,7 @@
   {
    "x": 0,
    "y": 6,
-   "source": "chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
+   "source": "plate_teeth: chop(\\plate,32,[4,5,0,1,2,3,12,13,10,11,4,4,0,1,30,31],1/4)"
   },
   {
    "x": 1,
@@ -1008,7 +1008,7 @@
   {
    "x": 0,
    "y": 7,
-   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7],1/2)"
+   "source": "plate_wrong_speed: chop(\\plate,32,[0,1,2,3,4,5,6,7],1/2)"
   },
   {
    "x": 1,
@@ -1068,7 +1068,7 @@
   {
    "x": 0,
    "y": 8,
-   "source": "chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
+   "source": "plate_full: chop(\\plate,32,[0,1,2,3,4,5,2,3,20,21,10,11,12,13,30,31],1/4)"
   },
   {
    "x": 1,
@@ -1223,7 +1223,7 @@
   {
    "x": 0,
    "y": 9,
-   "source": "chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
+   "source": "plate_rinse: chop(\\plate,32,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],1/4)"
   },
   {
    "x": 1,
@@ -1258,7 +1258,7 @@
   {
    "x": 0,
    "y": 10,
-   "source": "wait(8)"
+   "source": "spool_cut_the_plate: wait(8)"
   },
   {
    "x": 1,
@@ -1273,7 +1273,7 @@
   {
    "x": 0,
    "y": 11,
-   "source": "wait(30)"
+   "source": "spool_short: wait(30)"
   },
   {
    "x": 1,
@@ -1283,7 +1283,7 @@
   {
    "x": 0,
    "y": 12,
-   "source": "wait(62)"
+   "source": "spool_engine: wait(62)"
   },
   {
    "x": 1,
@@ -1293,7 +1293,7 @@
   {
    "x": 0,
    "y": 13,
-   "source": "wait(56)"
+   "source": "spool_teeth: wait(56)"
   },
   {
    "x": 1,
@@ -1313,7 +1313,7 @@
   {
    "x": 0,
    "y": 14,
-   "source": "wait(28)"
+   "source": "spool_full: wait(28)"
   },
   {
    "x": 1,
@@ -1554,24 +1554,24 @@
     "0": "send(\\smash,0.3); play(kicks,beats:16)",
     "1": "send(\\smash,0.35); send(\\hall,0.05); play(snares,beats:16)",
     "2": "play(tins,beats:16)",
-    "4": "fx(\\smash,crush:14,crunch:7,attack:0.006,release:0.11,tone:8200,trim:-9); fx(\\hall,decay:3.6,damp:0.4,low:0.5); fx(\\dub,time:3/4,decay:1.8); flow(from:world.cell(0,10),direction:\\right,beats:16)"
+    "4": "fx(\\smash,crush:14,crunch:7,attack:0.006,release:0.11,tone:8200,trim:-9); fx(\\hall,decay:3.6,damp:0.4,low:0.5); fx(\\dub,time:3/4,decay:1.8); flow(spool_cut_the_plate,16)"
    },
    "Vinegar": {
-    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.0); flow(from:world.cell(0,4),direction:\\right,beats:32)",
-    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,11),direction:\\right,beats:32)",
+    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.0); flow(plate_vinegar,32)",
+    "4": "gain(-6); send(\\hall,0.3); flow(spool_short,32)",
     "5": "set(amp:0.46,rq:0.17,decay:0.18,sweep:1500,open:1); send(\\dub,0.06); ramp(\\cutoff,from:160,to:900,beats:32); play(acid,beats:32)"
    },
    "Engine": {
     "0": "play(march,beats:64)",
-    "3": "gain(-5); send(\\smash,0.18); send(\\dub,0.03); flow(from:world.cell(0,5),direction:\\right,beats:64)",
-    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,12),direction:\\right,beats:64)",
+    "3": "gain(-5); send(\\smash,0.18); send(\\dub,0.03); flow(plate_engine,64)",
+    "4": "gain(-6); send(\\hall,0.3); flow(spool_engine,64)",
     "5": "set(amp:0.46,rq:0.14,decay:0.2,sweep:2200); send(\\dub,0.08); ramp(\\cutoff,from:420,to:1500,beats:64); play(bent,beats:64)",
     "6": "set(amp:0.2,cutoff:900,sweep:2600,rq:0.16,decay:0.16); send(\\dub,0.3); send(\\hall,0.12); play(squeal,beats:64)",
     "7": "set(amp:0.26,cutoff:240,resonance:0.2,drive:1.4,release:0.08); play(pedal,beats:64)"
    },
    "Soft hands": {
     "2": "gain(-3); send(\\hall,0.1); play(tins,beats:32)",
-    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,11),direction:\\right,beats:32)",
+    "4": "gain(-6); send(\\hall,0.3); flow(spool_short,32)",
     "5": "set(amp:0.3,rq:0.2,decay:0.12,sweep:700); send(\\dub,0.2); ramp(\\cutoff,from:700,to:190,beats:32); play(ask,beats:32)",
     "7": "set(amp:0.26,cutoff:220,resonance:0.2,release:0.3); play(floor,beats:32)",
     "8": "set(amp:0.075); send(\\hall,0.45); play(sighs,beats:32)",
@@ -1579,22 +1579,22 @@
    },
    "Teeth": {
     "0": "play(march,beats:64)",
-    "3": "gain(-5); send(\\smash,0.22); send(\\dub,0.03); flow(from:world.cell(0,6),direction:\\right,beats:64)",
-    "4": "gain(-6); send(\\hall,0.3); flow(from:world.cell(0,13),direction:\\right,beats:64)",
+    "3": "gain(-5); send(\\smash,0.22); send(\\dub,0.03); flow(plate_teeth,64)",
+    "4": "gain(-6); send(\\hall,0.3); flow(spool_teeth,64)",
     "5": "set(amp:0.46,rq:0.12,decay:0.24,sweep:2800); send(\\dub,0.08); ramp(\\cutoff,from:500,to:2100,beats:64); play(acid,beats:64)",
     "7": "set(amp:0.26,cutoff:240,resonance:0.2,release:0.1); play(floor,beats:64)",
     "8": "set(amp:0.035); send(\\hall,0.4); play(sighs,beats:64)"
    },
    "Wrong speed": {
-    "3": "gain(-3); send(\\smash,0.25); send(\\dub,0.12); flow(from:world.cell(0,7),direction:\\right,beats:32)",
-    "4": "gain(-6); send(\\hall,0.4); flow(from:world.cell(0,11),direction:\\right,beats:32)",
+    "3": "gain(-3); send(\\smash,0.25); send(\\dub,0.12); flow(plate_wrong_speed,32)",
+    "4": "gain(-6); send(\\hall,0.4); flow(spool_short,32)",
     "5": "set(amp:0.4,rq:0.13,decay:0.5,sweep:1800); send(\\dub,0.2); ramp(\\cutoff,from:1500,to:300,beats:32); play(reply.transpose(-2),beats:32)",
     "8": "set(amp:0.03); send(\\hall,0.5); play(sighs,beats:32)"
    },
    "Vinegar engine": {
     "0": "play(march,beats:64)",
-    "3": "gain(-5); send(\\smash,0.25); send(\\dub,0.03); flow(from:world.cell(0,8),direction:\\right,beats:64)",
-    "4": "gain(-12); send(\\hall,0.12); flow(from:world.cell(0,14),direction:\\right,beats:64)",
+    "3": "gain(-5); send(\\smash,0.25); send(\\dub,0.03); flow(plate_full,64)",
+    "4": "gain(-12); send(\\hall,0.12); flow(spool_full,64)",
     "5": "set(amp:0.46,rq:0.11,decay:0.26,sweep:3200); send(\\dub,0.08); ramp(\\cutoff,from:700,to:2600,beats:64); play(bent,beats:64)",
     "6": "set(amp:0.19,cutoff:1300,sweep:3000,rq:0.14,decay:0.2); send(\\dub,0.3); send(\\hall,0.12); play(squeal,beats:64)",
     "7": "set(amp:0.26,cutoff:250,resonance:0.2,release:0.1); play(floor,beats:64)",
@@ -1602,7 +1602,7 @@
     "9": "set(amp:0.1,cutoff:2000,resonance:0.8,attack:0.008,release:0.4,pan:0.1); send(\\dub,0.25); send(\\hall,0.25); play(tune,beats:64)"
    },
    "Rinse": {
-    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.15); send(\\hall,0.12); gain(to:-20,beats:24); flow(from:world.cell(0,9),direction:\\right,beats:32)",
+    "3": "gain(-5); send(\\smash,0.12); send(\\dub,0.15); send(\\hall,0.12); gain(to:-20,beats:24); flow(plate_rinse,32)",
     "5": "set(amp:0.4,rq:0.15,decay:0.16,sweep:900); send(\\dub,0.3); ramp(\\cutoff,from:1600,to:120,beats:28); gain(to:-24,beats:32); play(acid,beats:32)",
     "8": "set(amp:0.05); send(\\hall,0.5); play(sighs,beats:32)",
     "9": "set(amp:0.05,cutoff:1100,attack:0.03,release:0.8); send(\\dub,0.3); send(\\hall,0.4); play(tune,beats:24)"

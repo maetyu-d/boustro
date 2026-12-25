@@ -205,7 +205,7 @@ class Graphics(QObject):
         owners = self.owners(ui.sel)
         frames = {p["sequence"] for p in owners}
         frame = ui.e.frames[next(iter(frames))] if len(frames)==1 else None
-        launch = preview_launch(self.tiles.get(ui.sel, EMPTY),ui.sel,frame,(ui.e.w,ui.e.h))
+        launch = preview_launch(self.tiles.get(ui.sel, EMPTY),ui.sel,frame,(ui.e.w,ui.e.h),ui.e.places)
         pos,direction = launch or ((-1,-1),None)
         self.grid.setProperty("launchX",pos[0])
         self.grid.setProperty("launchY",pos[1])
@@ -219,8 +219,9 @@ class Graphics(QObject):
     def passage(self,pos):
         """The arrangement passage a cell belongs to, or None."""
         e = self.editor.e
-        if self.rows_engine is not e:
-            self.rows, self.rows_engine = passages(e), e
+        key = e,frozenset(e.places.items())
+        if self.rows_engine!=key:
+            self.rows, self.rows_engine = passages(e), key
         return next((p for p in self.rows.get(pos[1],()) if p["x"]<=pos[0]<p["end"]),None)
 
     def readers(self,pos):
@@ -288,7 +289,8 @@ class Graphics(QObject):
         parts = e.project["playheads"]
         key = (e,e.w,e.h,tuple((p["id"],p["sequence"],p["instrument"],p["direction"],p["x"],p["y"],
                                  e.frames[p["sequence"]].w,e.frames[p["sequence"]].h,
-                                 e.frames[p["sequence"]].x,e.frames[p["sequence"]].y) for p in parts))
+                                 e.frames[p["sequence"]].x,e.frames[p["sequence"]].y) for p in parts),
+               frozenset(e.places.items()))
         tile = self.tile
         revision = e.grid_revision
         new = key!=self.grid_key
@@ -367,9 +369,10 @@ class Graphics(QObject):
             nodes=self.tiles.items()
         used=set()
         items=[]
+        named=set(ui.e.places.values())
         for (x,y),node in nodes:
             bucket=x//step_x,y//step_y
-            if node==EMPTY or bucket in used or not (x0<=x<x1 and y0<=y<y1):
+            if node==EMPTY and (x,y) not in named or bucket in used or not (x0<=x<x1 and y0<=y<y1):
                 continue
             used.add(bucket)
             items.append(self.tile((x,y),node))

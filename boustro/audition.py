@@ -129,9 +129,8 @@ def phrase_events(phrase, mirror=False):
     from dataclasses import replace
 
     events = []
-    for lane, row in enumerate(phrase.rows):
-        columns = reversed(row) if mirror else row
-        for x, bundle in enumerate(columns):
+    for lane, row in enumerate(phrase.reversed_rows() if mirror else phrase.rows):
+        for x, bundle in enumerate(row):
             for offset, event in bundle:
                 events.append(
                     replace(
