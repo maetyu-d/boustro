@@ -33,6 +33,10 @@ def save_code_side(side):
         pass  # The panel still moves for this session.
 
 
+# The panels beside the grid open at this width, and Reset Grid Layout returns to it.
+INSPECTOR_WIDTH = 272
+
+
 class GridLayout:
     def __init__(self, split, inspectors, cell):
         self.path = preference_path()
@@ -76,7 +80,7 @@ class GridLayout:
         if self.ratios is None and not self.changed:
             return
         if self.ratios is None:
-            target = self.cell.winfo_reqheight() if axis else extent - 252
+            target = self.cell.winfo_reqheight() if axis else extent - INSPECTOR_WIDTH
         else:
             target = round(extent * self.ratios[axis])
         first, second = pane.panes()

@@ -31,7 +31,7 @@ from .material import transformed
 from .history import EditHistory
 from .syntax import base_instruction
 from .panels import CodeBox, Panel
-from .layout import GridLayout
+from .layout import GridLayout, INSPECTOR_WIDTH
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
 from .flow_monitor import FlowMonitor
 from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, overview_label, part_colour, pitch_paper, pitch_colours, written_interval
@@ -324,7 +324,7 @@ class Editor:
             split, orient="vertical", sashwidth=7, sashrelief="flat",
             opaqueresize=True, borderwidth=0, background="#d4dddd",
         )
-        split.add(side, width=272, minsize=242, stretch="never")
+        split.add(side, width=INSPECTOR_WIDTH, minsize=242, stretch="never")
         cell = Panel(side, "Cell", inspector=True, padding=6)
         side.add(cell, minsize=178, stretch="never")
         self.coord = cell.heading
