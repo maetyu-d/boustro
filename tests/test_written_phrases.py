@@ -126,7 +126,7 @@ class WrittenPhrases(unittest.TestCase):
             self.assertEqual(heard(play(copy, 9)), heard(play(e, 9)))
 
     def test_grid_label(self):
-        self.assertEqual(notation(parse("def riff = phrase([0,1],[1,2],beats:4)"))[:2], ("♫ riff", "2 notes · 4 beats"))
+        self.assertEqual(notation(parse("def riff = phrase([0,1],[1,2],beats:4)"))[:2], ("♫ riff", "4 beats · 2 notes"))
 
     def test_beats_loops_and_cuts(self):
         e = engine(["play(phrase([0,1],[3/2,2],beats:2),beats:5)", "note(9)", "stop()"])
@@ -399,7 +399,7 @@ class StepPatterns(unittest.TestCase):
                     "def bass(root) { play(steps([root,_,root+4,_], step:1/4)) }"])
         self.assertEqual([(v.beat, v.degree + v.semitones) for v in play(e, 9)], [(0, 2), (F(3, 2), 7), (2, 3), (F(5, 2), 7)])
         title, detail, *_ = notation(e.grid[0, 1])
-        self.assertEqual((title, detail), ("♫ pulse", "2 notes · 2 beats"))
+        self.assertEqual((title, detail), ("♫ pulse", "2 beats · 2 notes"))
 
     def test_snapshot(self):
         e = engine(["p = steps([0,_,1,_], step:1/2, amp:[0.1,0.2])", "wait(1)", "play(p)", "stop()"])

@@ -113,13 +113,17 @@ def main():
         settle()
         v=graphics.views["grid"]
         assert v.isExposed() and not graphics.views["song"].isVisible()
-        w,h=v.width()/editor.e.w,v.height()/editor.e.h
-        click(v,1.5*w,1.5*h,right_arrow=True)
+        # Fitted cells start to the right of the row names.
+        editor.fit_view()
+        settle()
+        edge=graphics.grid.property("gutter")
+        w,h=(v.width()-edge)/editor.e.w,v.height()/editor.e.h
+        click(v,edge+1.5*w,1.5*h,right_arrow=True)
         assert editor.sel==(2,1), editor.sel
-        click(v,3.5*w,2.5*h,Qt.ShiftModifier)
+        click(v,edge+3.5*w,2.5*h,Qt.ShiftModifier)
         assert editor.anchor==(2,1) and editor.sel==(3,2)
         editor.use_template("rest(3/4)")
-        click(v,.5*w,.5*h)
+        click(v,edge+.5*w,.5*h)
         assert editor.sel==(3,2) and editor.input.edit_modified()
         editor.edit()
         assert "rest" in source(editor.e.grid[(3,2)])

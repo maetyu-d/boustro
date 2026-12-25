@@ -247,9 +247,37 @@ class Graphics(QObject):
             self.overview_revision += 1
             self.grid.setProperty("picture",f"image://score/{self.overview_revision}")
 
+    def tile(self,pos,node):
+        """A cell's notation, with its part's colour and any playhead parked on it."""
+        e = self.editor.e
+        item = describe(e,pos,node,self.readers(pos) if node!=EMPTY else [])
+        passage = self.passage(pos)
+        item["tint"] = part_colour(passage["id"]) if passage and node!=EMPTY else ""
+        if item["kind"]=="stop":
+            home = next((p for p in e.project["playheads"] if (p["x"],p["y"])==pos),None)
+            if home:
+                item.update(caption=home["sequence"],detail=home["instrument"],tint=part_colour(home["id"]))
+        return item
+
+    def row_titles(self):
+        """Headings for rows that no arrangement passage names."""
+        e = self.editor.e
+        rows = {}
+        for (x,y),node in sorted(self.tiles.items()):
+            if node!=EMPTY and y not in self.rows:
+                rows.setdefault(y,[]).append(node)
+        titles = {}
+        for y,ops in rows.items():
+            starts = sum(p["y"]==y for p in e.project["playheads"])
+            if starts>1:
+                titles[str(y)] = ["Playheads",f"{starts} parts wait here"]
+            elif not starts and all(n.op=="definition" for n in ops):
+                titles[str(y)] = ["Named phrases" if all(n.args[1] is None for n in ops) else "Definitions",f"{len(ops)} defined"]
+        return titles
+
     def first_written(self):
-        """Where a large score opens: its first arrangement passage, or its first cell."""
-        if self.rows:
+        """Where a score opens: its first cell, or its first arrangement passage if it is large."""
+        if self.rows and self.editor.e.w*self.editor.e.h>4096:
             y = min(self.rows)
             return self.rows[y][0]["x"],y
         return min((p for p,node in self.tiles.items() if node!=EMPTY),key=lambda p:(p[1],p[0]),default=(0,0))
@@ -261,8 +289,7 @@ class Graphics(QObject):
         key = (e,e.w,e.h,tuple((p["id"],p["sequence"],p["instrument"],p["direction"],p["x"],p["y"],
                                  e.frames[p["sequence"]].w,e.frames[p["sequence"]].h,
                                  e.frames[p["sequence"]].x,e.frames[p["sequence"]].y) for p in parts))
-        def tile(pos,node):
-            return describe(e,pos,node,self.readers(pos) if node!=EMPTY else [])
+        tile = self.tile
         revision = e.grid_revision
         new = key!=self.grid_key
         if new or revision!=self.revision or future or self.had_future:
@@ -277,8 +304,10 @@ class Graphics(QObject):
                 self.document_path = document
                 self.tiles = snapshot
                 cells = [] if e.w*e.h>4096 else [tile((x,y),snapshot.get((x,y),EMPTY)) for y in range(e.h) for x in range(e.w)]
-                heads = [dict(id=h.id,title=h.sequence,x=h.x,y=h.y,direction=ARROWS[h.direction],
+                instruments = {p["id"]:p["instrument"] for p in parts}
+                heads = [dict(id=h.id,title=h.sequence,instrument=instruments[h.id],x=h.x,y=h.y,direction=ARROWS[h.direction],
                               colour=part_colour(h.id),ink=ink(part_colour(h.id))) for h in e.heads.values()]
+                self.grid.setProperty("titles",self.row_titles())
                 self.grid.document(e.w,e.h,cells,heads,stay,*self.first_written())
                 self.grid.setProperty("passages",{str(y):[dict(p,colour=part_colour(p["id"]),ink=ink(part_colour(p["id"])))
                                                           for p in row] for y,row in self.rows.items()})
@@ -343,7 +372,7 @@ class Graphics(QObject):
             if node==EMPTY or bucket in used or not (x0<=x<x1 and y0<=y<y1):
                 continue
             used.add(bucket)
-            items.append(describe(ui.e,(x,y),node,self.readers((x,y))))
+            items.append(self.tile((x,y),node))
         self.grid.replaceTiles(items)
 
     @Slot(int,int,bool)

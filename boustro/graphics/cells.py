@@ -15,7 +15,13 @@ def describe(engine, pos, node, owners):
     mark = {"rest":"–", "wait":"·", "assign":"≔", "set":"=", "stop":"■", "branch":"⑂", "play":"♫", "def":"ƒ"}.get(
         kind, "ƒ" if base.op == "call" and kind not in functions else "·")
     if title.startswith("♫"):
-        mark = "♫"
+        mark = title[2:4]  # Two letters tell the named phrases apart in a small cell.
+    elif kind == "chop":
+        mark = "✂"
+    elif kind == "recordAudio":
+        mark = "●"
+    elif kind == "replayAudio":
+        mark = "×" + title.split("×")[1] if title.startswith("Roll") else title[0]
     if degrees and b and b["pitch"]["mode"] in ("raw", "variant"):
         detail = title if not detail else title + " · " + detail
         title = b["id"]

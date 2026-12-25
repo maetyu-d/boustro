@@ -26,12 +26,15 @@ Rectangle {
     property string launchHeading: ""
     property real zoom: 1
     property var passages: ({})
+    property var titles: ({})
+    // Fitted to the window, the cells of this score would be too small to read.
+    readonly property bool dense: sparse || width/Math.max(1,cols)<60 || height/Math.max(1,rows)<30
     property string picture: ""
     // Until the user moves the view, keep the opening position as the window settles.
     property bool opening: false
     property int openCol: 0
     property int openRow: 0
-    readonly property bool named: sparse && Object.keys(passages).length>0
+    readonly property bool named: dense && (!sparse || Object.keys(passages).length>0)
     readonly property real gutter: named && height/Math.max(1,rows)*zoom>=13 && width>420 ? 148 : 0
     // Cells this small cannot hold text. Show the painted score instead.
     readonly property bool overview: field.cellW<20 || field.cellH<13
@@ -52,10 +55,10 @@ Rectangle {
     function open() {
         if(!opening || width<2 || height<2) return
         zoom=1
-        if(overview) read(openCol,openRow)
+        if(sparse ? overview : dense) read(openCol,openRow)
     }
     function read(col,row) {
-        zoom=Math.max(1,74*cols/(width-(named && width>420 ? 148 : 0)),34*rows/height)
+        zoom=Math.max(1,(sparse?74:96)*cols/(width-(named && width>420 ? 148 : 0)),(sparse?34:40)*rows/height)
         field.contentX=Math.max(0,Math.min(field.contentWidth-field.width,col*field.cellW))
         field.contentY=Math.max(0,Math.min(field.contentHeight-field.height,row*field.cellH))
     }
@@ -140,7 +143,7 @@ Rectangle {
         onCellWChanged:if(win.sparse)Qt.callLater(win.updateViewport)
         onCellHChanged:if(win.sparse)Qt.callLater(win.updateViewport)
         readonly property real cellW:Math.min(Math.max(190,width/win.cols),width/Math.max(1,win.cols)*win.zoom)
-        readonly property real cellH:Math.min(Math.max(win.sparse?44:100,height/win.rows),height/Math.max(1,win.rows)*win.zoom)
+        readonly property real cellH:Math.min(Math.max(win.dense?44:100,height/win.rows),height/Math.max(1,win.rows)*win.zoom)
         contentWidth:win.cols*cellW;contentHeight:win.rows*cellH
         Image {
             visible:win.overview;source:win.picture;cache:false
@@ -155,6 +158,7 @@ Rectangle {
                 required property string caption
                 required property string detail
                 required property string hue
+                required property string tint
                 required property string mark
                 required property string kind
                 required property int hits
@@ -167,7 +171,7 @@ Rectangle {
                 visible:!win.overview
                 x:(idx%win.cols)*field.cellW;y:Math.floor(idx/win.cols)*field.cellH
                 width:Math.max(1,field.cellW-1);height:Math.max(1,field.cellH-1)
-                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.32)) : kind==="flow" ? "#25403d" : silent && win.sparse ? "#161c1e" : filled ? "#293134" : "#1a2022"
+                color: hue ? Qt.tint("#22272a",Qt.alpha(hue,.32)) : tint && !(silent && win.sparse) ? Qt.tint("#22272a",Qt.alpha(tint,silent ? .16 : .42)) : kind==="flow" ? "#25403d" : silent && win.sparse ? "#161c1e" : filled ? "#293134" : "#1a2022"
                 radius: roomy ? 6 : 0
                 Mono {
                     visible: tile.roomy
@@ -180,6 +184,7 @@ Rectangle {
                 Rectangle {visible:!!tile.hue;x:3;y:parent.height-(tile.roomy?7:4);width:Math.max(0,parent.width-6);height:tile.roomy?4:2;radius:2;color:tile.hue || "transparent"}
                 Label {
                     anchors.left:parent.left;anchors.right:parent.right;anchors.margins:tile.wide?9:2
+                    anchors.rightMargin:tile.wide && tile.kind==="stop" ? 28 : anchors.margins
                     anchors.verticalCenter:parent.verticalCenter
                     anchors.verticalCenterOffset:tile.wide && tile.detail ? -7 : 1
                     horizontalAlignment:tile.wide && !tile.roomy ? Text.AlignLeft : Text.AlignHCenter
@@ -189,7 +194,7 @@ Rectangle {
                     fontSizeMode:Text.HorizontalFit;minimumPixelSize:Math.min(11,font.pixelSize)
                     font.weight:Font.DemiBold
                 }
-                Mono {visible:tile.wide && !!tile.detail;horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:win.quiet}
+                Mono {visible:tile.wide && !!tile.detail;horizontalAlignment:tile.roomy ? Text.AlignHCenter : Text.AlignLeft;x:9;y:parent.height/2+4;width:parent.width-18;text:tile.detail;color:tile.tint ? "#d3dad6" : win.quiet;fontSizeMode:Text.HorizontalFit;minimumPixelSize:9}
                 Row {
                     x:4;y:3;visible:tile.hits>1;width:parent.width-8
                     Repeater {model:tile.hits;Rectangle {width:Math.max(1,(tile.width-8)/Math.max(1,tile.hits)-1);height:2;color:tile.hue||win.accent}}
@@ -267,7 +272,8 @@ Rectangle {
                 }
                 Rectangle {
                     visible:!win.overview
-                    x:cursor.col*field.cellW+2;y:cursor.row*field.cellH+2
+                    // Wide cells start their text at the left, so the tag sits at the right.
+                    x:cursor.col*field.cellW+(field.cellW>=70 && field.cellH<83 ? field.cellW-width-4 : 2);y:cursor.row*field.cellH+2
                     height:Math.max(8,Math.min(17,field.cellH*.35));width:Math.min(field.cellW-3,tag.implicitWidth+5)
                     radius:3;color:cursor.modelData.colour
                     Mono {id:tag;anchors.centerIn:parent;font.bold:true;font.pixelSize:Math.max(7,parent.height-4);text:cursor.modelData.id+(cursor.current?cursor.current[2]:cursor.modelData.direction);color:cursor.modelData.ink}
@@ -318,7 +324,8 @@ Rectangle {
                 readonly property var runs:win.passages[line] || []
                 readonly property var run:runs.find(p=>p.end>edge+.5) || runs[runs.length-1] || null
                 readonly property var home:run ? null : win.heads.find(h=>h.y===line) || null
-                readonly property var part:run || home
+                readonly property var part:run || (title ? null : home)
+                readonly property var title:run ? null : win.titles[line] || null
                 readonly property bool tall:height>=30
                 y:field.y+line*field.cellH-field.contentY;width:parent.width;height:field.cellH-1
                 visible:line<win.rows
@@ -327,11 +334,11 @@ Rectangle {
                 Label {
                     x:11;y:heading.tall?3:0;width:parent.width-15;height:heading.tall?parent.height/2-1:parent.height
                     font.pixelSize:Math.min(12,parent.height-2);font.weight:Font.DemiBold
-                    text:!heading.part ? "" : !heading.run ? heading.home.title : heading.tall ? heading.run.section : heading.run.section+" · "+heading.run.part
+                    text:heading.title ? heading.title[0] : !heading.part ? "" : !heading.run ? heading.part.title || "" : heading.tall ? heading.run.section : heading.run.section+" · "+heading.run.part
                 }
                 Label {
-                    visible:heading.tall && !!heading.part;x:11;y:parent.height/2;width:parent.width-15;height:parent.height/2-2
-                    font.pixelSize:11;color:win.quiet;text:heading.run ? heading.run.part : "playhead starts here"
+                    visible:heading.tall && !!(heading.part || heading.title);x:11;y:parent.height/2;width:parent.width-15;height:parent.height/2-2
+                    font.pixelSize:11;color:win.quiet;text:heading.title ? heading.title[1] : heading.run ? heading.run.part : heading.part && heading.part.instrument || ""
                 }
             }
         }

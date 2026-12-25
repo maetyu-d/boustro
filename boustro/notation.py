@@ -68,6 +68,17 @@ def short(n):
     return FRACTIONS.get(text, text)
 
 
+def slice_runs(slices):
+    """Write consecutive slices as ranges: 0, 1, 2, 3, 8 becomes 0–3 8."""
+    runs = []
+    for n in slices:
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return " ".join(str(a) if a == b else f"{a}–{b}" if b > a + 1 else f"{a} {b}" for a, b in runs)
+
+
 def interval_label(amount):
     value = literal(amount)
     shift = source(amount) if value is None else ("+" if value > 0 else "") + str(value)
@@ -104,7 +115,7 @@ def notation(n):
     if n.op == "phrase":
         events, options = n.args[:2]
         length = short(dict(options)["beats"])
-        return "Phrase", f"{len(events)} note{'s' * (len(events) != 1)} · {length} beat{'s' * (length != '1')}", (), None, False
+        return "Phrase", f"{length} beat{'s' * (length != '1')} · {len(events)} note{'s' * (len(events) != 1)}", (), None, False
     if n.op == "definition" and n.args[1] is None:
         body = n.args[2]
         return "♫ " + n.args[0], notation(body)[1] if body.op == "phrase" else source(body), (), None, False
@@ -130,7 +141,14 @@ def notation(n):
         root = short(fields["root"]) if "root" in fields else "C4"
         return root + " " + short(fields["mode"]), short(fields["name"]) if "name" in fields else "Local", (), None, False
     if name == "chop":
-        return "Chop "+short(fields["name"]), short(fields["order"]), (), None, False
+        order = fields["order"]
+        slices = [literal(v) for v in order.args] if order.op == "array" else [None]
+        if None in slices or not slices:
+            return "Chop "+short(fields["name"]), short(order), (), None, False
+        detail = f"{len(slices)} × {short(fields['step'])}" if "step" in fields else f"{len(slices)} slices"
+        if "reverse" in fields and fields["reverse"].args[:1] == (True,):
+            detail = "back · " + detail
+        return "✂ " + slice_runs(slices), detail, (), None, False
     if name in ("recordAudio", "replayAudio"):
         target = fields["name"]
         label = target.args[0] if target.op in ("string", "symbol") else short(target)
@@ -145,8 +163,14 @@ def notation(n):
             detail = "Slice " + short(fields["slice"]) + "/" + short(fields["slices"])
         if "hits" in fields:
             detail += " ×" + short(fields["hits"])
-        action = "Record" if name == "recordAudio" else "Replay"
-        return f"{action} {label}", detail, (), None, False
+        if name == "recordAudio":
+            return f"● Rec {label}", detail, (), None, False
+        hits = literal(fields["hits"]) if "hits" in fields else None
+        if hits and hits > 1:
+            part = "slice " + short(fields["slice"]) if "slice" in fields else label
+            return f"Roll ×{hits}", part + (" · " + short(fields["step"]) if "step" in fields else ""), (), None, False
+        speed = literal(fields["speed"]) if "speed" in fields else None
+        return ("◀ " if speed is not None and speed < 0 else "▶ ") + label, detail, (), None, False
     if name == "gain":
         detail = f"{short(fields['beats'])} beats" if "beats" in fields else ""
         return f"Gain {short(fields['to'])} dB", detail, (), None, False

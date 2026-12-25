@@ -4,6 +4,23 @@ import unittest
 from boustro.core import Engine
 from boustro.files import EXAMPLES, load
 from boustro.flow_view import passages
+from boustro.notation import notation
+from boustro.syntax import parse
+
+
+class TapeLabels(unittest.TestCase):
+    def test_each_kind_of_cut_reads_differently(self):
+        for source, label in (
+            (r"chop(\break,16,[0,1,2,3,8,9,5],1/4)", ("✂ 0–3 8 9 5", "7 × ¼")),
+            (r"chop(\break,16,[4,5],1/2,reverse:true)", ("✂ 4 5", "back · 2 × ½")),
+            (r"chop(\break,16,order,1/4)", (r"Chop \break", "order")),
+            (r"replayAudio(\break,slice:8,slices:64,hits:6,step:1/2)", ("Roll ×6", "slice 8 · ½")),
+            (r"replayAudio(\break,speed:-1)", ("◀ break", "-1× speed")),
+            (r"replayAudio(\break)", ("▶ break", "1× duration")),
+            (r"recordAudio(\break,beats:8)", ("● Rec break", "8 beats")),
+        ):
+            with self.subTest(source=source):
+                self.assertEqual(notation(parse(source))[:2], label)
 
 
 class GridPassages(unittest.TestCase):
