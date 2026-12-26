@@ -156,6 +156,8 @@ class VoiceBrowser(simpledialog.Dialog):
         ttk.Button(files, text="Open SynthDefs…", command=self.open_files).pack(side="left")
         self.mapping = ttk.Button(files, text="Edit mapping…", command=self.edit_mapping)
         self.mapping.pack(side="left")
+        self.part = ttk.Button(files, text="Add part", command=self.add_part)
+        self.part.pack(side="left")
         self.add = ttk.Button(files, text="Add to project", command=self.add_selected)
         self.add.pack(side="left")
         ttk.Checkbutton(files, text="Opened files only", variable=self.only_opened,
@@ -208,6 +210,7 @@ class VoiceBrowser(simpledialog.Dialog):
         if not selected:
             self.write_note.state(["disabled"])
             self.add.state(["disabled"])
+            self.part.state(["disabled"])
             self.mapping.state(["disabled"])
             self.info.set("")
             return
@@ -217,6 +220,7 @@ class VoiceBrowser(simpledialog.Dialog):
         matches = self.voices[i].matches(self.editor.e.bindings.get(b["id"]), self.editor.asset_dir)
         self.write_note.state(["!disabled"] if matches else ["disabled"])
         self.add.state(["disabled"] if installed else ["!disabled"])
+        self.part.state(["!disabled"])
         self.mapping.state(["!disabled"] if i in self.opened.values() else ["disabled"])
         text = f'{b["pitch"]["control"]} · {b["pitch"]["mode"]} · {b["policy"]}'
         try:
@@ -328,6 +332,17 @@ class VoiceBrowser(simpledialog.Dialog):
             return
         self.update_actions()
         self.status.set(f'Added {binding["id"]} to the project')
+
+    def add_part(self):
+        voice = self.voices[int(self.listing.selection()[0])]
+        self.stop()
+        try:
+            report = self.editor.add_part(voice.binding, voice.directory)
+        except (ValueError, OSError, ArithmeticError) as exc:
+            self.status.set(str(exc))
+            return
+        self.update_actions()
+        self.status.set(report)
 
     def select(self, index):
         item = str(index)

@@ -1,14 +1,15 @@
 """Score tile notation shared by the embedded view and the standalone study."""
 from ..core import EMPTY
-from ..notation import ARROWS, PITCH_NAMES, WHEEL, literal, notation, pitch_colours, written_interval
+from ..notation import ARROWS, PITCH_NAMES, WHEEL, in_scale, literal, notation, pitch_colours, written_interval
 from ..syntax import base_instruction, bind, functions
 
-def describe(engine, pos, node, owners):
+def describe(engine, pos, node, owners, scale=None):
     title, detail, degrees, explicit, arrow = notation(node)
     base = base_instruction(node)
     aligned = [p for p in owners if (p["y"] == pos[1] if p["direction"] in ("left","right") else p["x"] == pos[0])]
     names = {p["instrument"] for p in aligned or owners}
     b = engine.bindings.get(explicit or (next(iter(names)) if len(names) == 1 else ""))
+    degrees, b = in_scale(degrees, b, scale)
     colours = pitch_colours(degrees, b, written_interval(node))
     ink = colours[0] if colours else ""
     kind = base.args[0] if base.op == "call" else base.op

@@ -1,10 +1,33 @@
 import unittest
 
-from boustro.notation import notation, pitch_colours, WHEEL
+from boustro.core import Engine
+from boustro.graphics.cells import describe
+from boustro.notation import VARIES, notation, pitch_colours, row_scales, WHEEL
+from boustro.starters import STARTERS
 from boustro.syntax import parse
 
 
 class GridNotation(unittest.TestCase):
+    def test_notes_in_a_scale_are_named_as_they_sound(self):
+        engine = STARTERS[2].build()
+        parts = engine.project["playheads"]
+        scales = row_scales(engine)
+        def caption(x, y):
+            return describe(engine, (x, y), engine.grid[x, y], [parts[y]], scales.get(y))["caption"]
+        self.assertEqual([caption(x, 1) for x in range(1, 5)], ["C2", "A1", "F2", "G1"])
+        self.assertEqual(caption(1, 3), "D3")  # The snare follows no harmony.
+        heard = []
+        while engine.next_due() < 16:
+            heard += [e.degree for e in engine.advance() if getattr(e, "binding", "") == "fmBass"]
+        self.assertEqual(heard, [36, 33, 41, 31])
+
+    def test_notes_have_no_fixed_name_while_the_key_changes(self):
+        project = STARTERS[2].build().project
+        project["cells"].append(dict(x=6, y=0, source=r"harmony(\song, D4, \major)"))
+        self.assertEqual(row_scales(Engine(project)), {0: VARIES, 1: VARIES})
+        project["cells"][-1]["source"] = r"followHarmony(\off)"
+        self.assertEqual(row_scales(Engine(project)), {0: VARIES, 1: (60, "major")})
+
     def test_switchback_fit_labels(self):
         note = notation(parse("note(38, step:1/2, accent:1)"))
         self.assertEqual(note[:3], ("♪ 38", "½ beat · accent 1", (38,)))

@@ -232,21 +232,25 @@ note(0, step: 1) | note(4, step: 1) | stop()
 
 ## 7. Several parts at once
 
-One playhead plays one part. For a second part, add a second playhead.
+One playhead plays one part. For a second part, add a second playhead with its own instrument.
 
-**First, add a drum.** Choose **Instruments → Acid presets → kick309**. In the window that opens, click **Add to project**. Do the same for **snare309** and **hat**.
+Choose **Score → Add Part…**. In the window that opens, find **kick309** and click **Add part**. boustro puts the drum on the next free row, with its own playhead and a short pattern to start from. Without closing the window, do the same for **snare309** and **hat**. Close it, then write a tune in the first row:
 
-**Then add its playhead.** Click the first cell of the second row and choose **Score → Playheads → Add Playhead…**. Set **Instrument** to `kick309` and leave the rest as it is. Add one for the snare on the third row and one for the hat on the fourth.
-
-<!-- test {"beats": 4, "heads": [[0, 0, "glass"], [0, 1, "kick309"], [0, 2, "snare309"], [0, 3, "hat"]], "hearhead": {"0": "0@0 2@1 4@2 2@3", "1": "1@0 1@2", "2": "50@1 50@3", "3": "8000@1/2 8000@3/2 8000@5/2 8000@7/2"}} -->
+<!-- test {"beats": 4, "heads": [[0, 0, "glass"], [0, 1, "kick309"], [0, 2, "snare309"], [0, 3, "hat"]], "hearhead": {"0": "0@0 2@1 4@2 2@3", "1": "1@0 1@1 1@2 1@3", "2": "50@1 50@3", "3": "8000@1/2 8000@3/2 8000@5/2 8000@7/2"}} -->
 ```grid
 note(0, step: 1) | note(2, step: 1)  | note(4, step: 1) | note(2, step: 1)
-note(1, step: 2) | note(1, step: 2)  |                  |
+note(1, step: 1) |                   |                  |
 rest(1)          | note(50, step: 1) |                  |
 rest(1/2)        | note(8000, step: 1/2) |              |
 ```
 
 Every playhead keeps its own time, so rows don't have to be the same length. Here the hat's row lasts one beat and goes round four times while the tune goes round once. If you make one row three beats long and another four, they drift apart and meet again every twelve beats.
+
+If you add a part you don't want, **Edit → Undo Grid Edit** takes away its row, its playhead and its instrument together.
+
+> **Try it.** The patterns are ordinary cells. Change the kick to `note(1, step: 3/2)` and hear it pull against the snare.
+
+You can also add a playhead by hand, for example to put two on the same row. Click the cell where it should start and choose **Score → Playheads → Add Playhead…**.
 
 ### What the number means
 
@@ -772,6 +776,10 @@ To hear how far this can go, open **File → Examples → Full pieces → Vinega
 
 A grid loops until you stop it. A **song** says which parts play, and for how long.
 
+The quick way is **Score → Make Song from Grid…**. It turns your loop into an intro, main section, break, second main section and outro, and chooses which parts play in each. Set a length to 0 to leave that section out. Then change anything you like in the **Arrangement** tab.
+
+To build one yourself:
+
 1. Open the **Arrangement** tab. Each row is a part and each column is a section.
 2. Click **Add Section…**, give it a name such as `Intro`, and set its length.
 3. Select a section, click a part's cell, and tick or clear **Play this part**.
@@ -891,6 +899,7 @@ If a name you did set is "not called" anything yet, check which part set it. Eac
 
 ### Where to go next
 
+- **File → New from Starter** opens a small beat, acid line, chord progression or ambient loop to build on.
 - **File → Examples → Start here** has five small scores to take apart. The other groups cover one topic each.
 - **Routing and flows → Trapdoor** builds a whole piece from names, detours, `jump` and `if`, with no arrangement.
 - **Use template…** in the cell editor writes many of these instructions for you to edit.

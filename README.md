@@ -2,7 +2,7 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.19](https://github.com/maetyu-d/boustro/releases/tag/v0.1.19) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.20](https://github.com/maetyu-d/boustro/releases/tag/v0.1.20) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
@@ -198,6 +198,14 @@ Try these cells in the bundled songs:
 At a boundary, newly included parts start at their declared cell with fresh local state. Parts shared by adjacent scenes keep their clock, position, variables and voices. Leaving parts cancel queued onsets and release their gated and persistent voices; one-shot sounds finish naturally. The evolved grid carries across the entire song. The transport shows the current scene and finishes at the final beat. Press Play to replay from beat zero.
 
 Save As preserves the arrangement in the portable project. CLI trace and play default to the full length of an arranged score. Stereo WAV export defaults to the same duration plus the chosen release tail.
+
+## Start a new piece
+
+- **File → New Project** opens an empty grid with one note. **File → New from Starter** opens a small loop to build on: **Beat**, **Acid Line**, **Chords and Bass** or **Ambient**. Every part is an ordinary row of cells. The last three set their key in one `harmony` cell, so changing that cell moves the pitched parts together.
+- **Score → Add Part…** opens the instrument browser. Choose a voice and click **Add part**. boustro adds the instrument, a playhead on the next free row and a short pattern suited to that voice. The grid grows when it needs to. If the score has a shared harmony, a pitched part follows it. If playheads cross between rows, the new part gets a sequence of its own that they never enter. In an arranged song, the part joins every section. Imported SynthDefs start with one plain note.
+- **Score → Make Song from Grid…** turns a loop into an intro, main, break, main and outro. Kick, snare, clap, toms and bass wait for the main section, and the break drops the drums. When that would leave nothing out, the opening takes the first half of the parts and the break takes the second half. Parts that set the harmony, a modulator or a groove play throughout. Set a length to 0 to leave a section out, then edit the result in **Arrangement**.
+
+**Edit → Undo Grid Edit** reverses either step as a whole, and keeps other changes made since. Each step returns playback to beat zero.
 
 ## Create and move a project
 

@@ -195,6 +195,7 @@ class ArrangementView(ttk.Frame):
         ttk.Button(
             bar, text="Add Section…", command=lambda: editor.guard(self.add_section)
         ).pack(side="left")
+        self.make_song = ttk.Button(bar, text="Make Song from Grid…", command=lambda: editor.guard(editor.make_song))
         self.actions = []
         for title, fn in (
             ("Edit Section…", self.edit_section),
@@ -677,6 +678,10 @@ class ArrangementView(ttk.Frame):
                 self.actions, (n, n, self.index > 0, self.index + 1 < n, n > 1)
             ):
                 b.state(["!disabled" if enabled else "disabled"])
+            if song:
+                self.make_song.pack_forget()
+            elif not self.make_song.winfo_manager():
+                self.make_song.pack(side="left", before=self.actions[0])
             if not song:
                 self.part = None
                 self.load_cell()
@@ -687,7 +692,7 @@ class ArrangementView(ttk.Frame):
                 c.create_text(
                     20,
                     24,
-                    text="Choose Add Section… to start arranging this grid.",
+                    text="Choose Make Song from Grid… for a first arrangement, or Add Section… to build your own.",
                     anchor="nw",
                 )
                 if native:

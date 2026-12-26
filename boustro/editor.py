@@ -10,7 +10,7 @@ from tkinter.scrolledtext import ScrolledText
 import tkinter as tk
 from tkinter import ttk, filedialog, simpledialog, messagebox
 from pathlib import Path
-from .core import DIR, Engine, EMPTY, F, source, parse, parse_cell, positive, ramp_control, ramp_level
+from .core import DIR, Engine, EMPTY, F, require, source, parse, parse_cell, positive, ramp_control, ramp_level
 from .catalogue import GROUPS
 from .files import (
     EXAMPLES,
@@ -23,12 +23,13 @@ from .files import (
     write,
     snapshot,
     restart,
+    store_instrument,
 )
 from .audio_settings import load_blocks, save_blocks
 from .server import playback_block, AUTO_LIVE_BLOCK, BLOCK_SIZES, Server
 from .editor_transport import EditorTransport
 from .material import transformed
-from .history import EditHistory
+from .history import EditHistory, ScoreEdit, carry_change
 from .places import addresses, check_rename, count, followed, marked, mentions, names_in, pasted, rewritten
 from .syntax import base_instruction, bind
 from .load_meter import LoadMeter
@@ -36,14 +37,17 @@ from .panels import CodeBox, Panel
 from .layout import GridLayout, INSPECTOR_WIDTH
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
 from .flow_monitor import FlowMonitor
-from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, overview_label, part_colour, pitch_paper, pitch_colours, written_interval
+from .notation import ARROWS, PITCH_NAMES, SELECTION, WHEEL, ink, notation, overview_label, part_colour, pitch_paper, pitch_colours, in_scale, row_scales, written_interval
 from .arranger import ArrangementView, SongDialog
 from .dialogs import fields, show_phrase_events
 from .render import Exporter
 from .instruments import controls, standard_banks
 from .phrases import cell_phrase, converted_row, needs_step, unused_name
 from .audition import Audition, capture_head, phrase_events, vary_phrase
-from .voice_browser import VoiceBrowser
+from .form import FORM, song_from_grid
+from .parts import add_part, shared_harmony, starter_cells, unused
+from .starters import STARTERS
+from .voice_browser import Voice, VoiceBrowser
 
 class Editor:
     def __init__(self, root, path, *, block_size=None):
@@ -108,6 +112,9 @@ class Editor:
 
         file_menu = submenu(menu, "File")
         command(file_menu, "New Project", self.new)
+        starters = submenu(file_menu, "New from Starter")
+        for starter in STARTERS:
+            command(starters, starter.label, lambda item=starter: self.new(item))
         command(file_menu, "Open…", self.open)
         command(file_menu, "Open Project Folder…", self.open_folder)
         examples_menu = submenu(file_menu, "Examples")
@@ -153,6 +160,9 @@ class Editor:
         )
 
         score_menu = submenu(menu, "Score")
+        command(score_menu, "Add Part…", lambda: VoiceBrowser(self))
+        command(score_menu, "Make Song from Grid…", self.make_song)
+        score_menu.add_separator()
         command(score_menu, "Set Tempo…", self.tempo)
         command(score_menu, "Resize Grid…", self.resize_grid)
         score_menu.add_separator()
@@ -780,11 +790,94 @@ class Editor:
         return note
 
     def reverse(self, redo):
+        stack = self.history.redo if redo else self.history.undo
+        if stack and isinstance(stack[-1], ScoreEdit):
+            return self.reverse_score(redo)
         with self.t.state_lock:
             self.history.reverse(redo, self.edit_beat())
         self.finish_edit("Redo grid edit" if redo else "Undo grid edit")
         if not self.input.edit_modified():
             self.refresh()
+
+    def reverse_score(self, redo):
+        self.arrangement.require_applied()
+        history = self.history
+        origin, destination = (history.redo, history.undo) if redo else (history.undo, history.redo)
+        edit = origin[-1]
+        versions = (edit.source, edit.target) if redo else (edit.target, edit.source)
+        self.replace_score(carry_change(authored_for_save(self.e), *versions))
+        destination.append(origin.pop())
+        for action in (*history.undo, *history.redo):
+            action.pending_id = None
+        history.engine = self.e
+        self.history = history
+        self.update_history_menu()
+        self.message.set(f"{'Redo' if redo else 'Undo'} · {edit.label}")
+
+    def replace_score(self, project):
+        """Open a changed version of this score, at beat zero."""
+        for binding in project["bindings"]:
+            if self.is_project_folder() and Path(binding["file"]).is_absolute():
+                binding["file"] = store_instrument(Path(binding["file"]), self.asset_dir)
+        engine = Engine(project)
+        self.disconnect()
+        self.install(engine)
+        self.arrangement.discard()
+        self.arrangement.index = 0
+        self.arrangement.part = None
+        self.arrangement.invalidate()
+        self.arrangement.draw()
+
+    def change_score(self, label, change):
+        """Make one undoable step from change(project), which returns the new project and a result."""
+        self.arrangement.require_applied()
+        if self.input.edit_modified():
+            self.edit()
+        source = copy.deepcopy(authored_for_save(self.e))
+        project, result = change(source)
+        target = copy.deepcopy(project)
+        previous = self.history
+        self.replace_score(project)
+        self.history.follow(previous, ScoreEdit(label, source, target))
+        self.update_history_menu()
+        return result
+
+    def add_part(self, binding, directory):
+        """Add an instrument, its playhead and a starter pattern. Returns a short report."""
+        binding = dict(binding, file=str((directory / binding["file"]).resolve()))
+        voice = Voice("", binding, directory)
+        while binding["id"] in self.e.bindings and not voice.matches(
+                self.e.bindings[binding["id"]], self.asset_dir):
+            binding["id"] = unused(binding["id"], self.e.bindings)
+
+        def change(project):
+            cells = starter_cells(binding, directory, shared_harmony(project))
+            changed, head, row = add_part(project, binding, cells)
+            return changed, (head, row)
+
+        head, row = self.change_score(f"add {binding['id']} part", change)
+        self.selected.set(str(head))
+        self.sel = self.anchor = (0, row)
+        self.refresh()
+        if self.graphics and self.graphics.active == "grid":
+            self.graphics.grid.follow(*self.sel)
+        where = ", in every section" if self.e.song else ""
+        report = f"Added {binding['id']} on row {row}{where} · press Play to hear it"
+        self.message.set(report)
+        return report
+
+    def make_song(self):
+        require(not self.e.song, "This score already has an arrangement. Use Add Section to extend it")
+        require(self.e.project["playheads"], "Add a part first")
+        form = fields(self.root, "Make song from grid", ("Beats per bar", 4, None),
+                      *((f"{name} (bars)", bars, None) for name, bars in FORM))
+        if not form:
+            return
+        meter = int(form.pop("Beats per bar"))
+        bars = [F(value or 0) for value in form.values()]
+        self.change_score("make song from grid", lambda project: (song_from_grid(project, meter, bars), None))
+        self.arrange_song()
+        self.message.set("Made a song from the grid · click a part's block to turn it on or off in a section")
 
     def history_key(self, redo, draft=False):
         if draft and (redo or self.input.edit_modified()):
@@ -1376,9 +1469,12 @@ class Editor:
             name = self.path.parent.name
         self.root.title("boustro · " + name)
 
-    def new(self):
+    def new(self, starter=None):
         if self.can_leave():
-            self.switch_project(new_project(), None)
+            self.switch_project(starter.build() if starter else new_project(), None)
+            if starter:
+                self.message.set(f"{starter.label} · press Play, then change any cell")
+                return
             self.input.focus_set()
             self.input.tag_add("sel", "1.0", "end-1c")
 
@@ -2166,6 +2262,7 @@ class Editor:
             cells |= lit_cells.keys()
         has_flow = False
         named = {pos: name for name, pos in self.e.places.items()}
+        scales = row_scales(self.e)
         canvas_width, canvas_height = c.winfo_width(), c.winfo_height()
         for p in cells:
             left, t, r, b = box(p)
@@ -2177,6 +2274,7 @@ class Editor:
             base = base_instruction(n)
             shift = written_interval(n)
             binding = binding_at(p, explicit) if degrees else None
+            degrees, binding = in_scale(degrees, binding, scales.get(p[1]))
             colours = pitch_colours(degrees, binding, shift)
             raw = binding and binding["pitch"]["mode"] in ("raw", "variant")
             flow_cell = base.op == "call" and base.args[0] == "flow"

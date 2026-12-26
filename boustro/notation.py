@@ -4,7 +4,8 @@ import math
 from functools import lru_cache
 
 from .core import mapped_pitch
-from .syntax import bind, source
+from .harmony import pitch, tuning
+from .syntax import base_instruction, bind, source
 
 # Chromatic order, sampled from the supplied Scriabin colour wheel.
 WHEEL = ("#ff0000", "#9000ff", "#ffff00", "#b7468b", "#c3f2ff", "#ab0034",
@@ -137,6 +138,8 @@ def notation(n):
             if key in fields:
                 details.append(key + " " + short(fields[key]))
         return "Chord " + short(fields["degree"]), " · ".join(details), (), None, False
+    if name == "followHarmony":
+        return "Follow", short(bind(*n.args)["name"]), (), None, False
     if name in ("scale", "harmony"):
         root = short(fields["root"]) if "root" in fields else "C4"
         return root + " " + short(fields["mode"]), short(fields["name"]) if "name" in fields else "Local", (), None, False
@@ -254,6 +257,73 @@ def pitch_colours(degrees, binding, semitones=0):
             continue
         colours.append(WHEEL[pc])
     return tuple(colours)
+
+
+VARIES = "varies"
+
+
+def written_scale(fields):
+    """A scale or harmony written with a fixed root and mode, or VARIES."""
+    root, mode = fields.get("root"), fields.get("mode")
+    value = literal(root) if root is not None else 60
+    if value is None and root.op in ("id", "string"):
+        value = root.args[0]
+    if mode is None or mode.op != "symbol" or value is None:
+        return VARIES
+    try:
+        return tuning(value, mode.args[0])
+    except ValueError:
+        return VARIES
+
+
+def row_scales(engine):
+    """The scale that each row's notes count in, for rows that choose one scale.
+
+    VARIES marks a row whose key changes, so its notes have no single pitch name.
+    """
+    shared, rows = {}, {}
+
+    def calls(node):
+        base = base_instruction(node)
+        for action in base.args if base.op == "entry_list" else (base,):
+            action = base_instruction(action)
+            if action.op == "call" and action.args[0] in ("scale", "harmony", "followHarmony"):
+                yield action.args[0], bind(*action.args)
+
+    def share(fields):
+        name = fields["name"].args[0] if fields["name"].op == "symbol" else None
+        scale = written_scale(fields)
+        shared[name] = scale if shared.get(name, scale) == scale else VARIES
+
+    for (_, y), node in engine.grid.items():
+        for call, fields in calls(node):
+            if call == "harmony":
+                share(fields)
+            elif call == "scale":
+                rows.setdefault(y, set()).add(written_scale(fields))
+            else:
+                rows.setdefault(y, set()).add(fields["name"].args[0] if fields["name"].op == "symbol" else VARIES)
+    if engine.song:
+        written = [*engine.song.entries.values(), *(node for cells in engine.song.overrides for _, node in cells.values())]
+        for node in written:
+            for call, fields in calls(node):
+                if call == "harmony":
+                    share(fields)
+    result = {}
+    for y, chosen in rows.items():
+        choice = next(iter(chosen)) if len(chosen) == 1 else VARIES
+        if choice != "off":
+            result[y] = choice if isinstance(choice, tuple) else shared.get(choice, VARIES)
+    return result
+
+
+def in_scale(degrees, binding, scale):
+    """Turn scale steps into the MIDI notes they play, with a binding that reads them."""
+    if scale is None or not binding or not degrees or binding["pitch"]["mode"] in ("raw", "variant"):
+        return degrees, binding
+    if scale == VARIES or any(d is None or d.denominator != 1 for d in degrees):
+        return degrees, None
+    return tuple(type(d)(pitch(scale, d)) for d in degrees), dict(binding, pitch=dict(mode="midi", control=binding["pitch"]["control"]))
 
 
 PITCH_NAMES = ("C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")

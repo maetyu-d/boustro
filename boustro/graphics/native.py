@@ -10,7 +10,7 @@ from PySide6.QtQuick import QQuickImageProvider, QQuickView, QQuickWindow, QSGRe
 
 from ..core import EMPTY
 from ..flow_view import passages, preview_launch
-from ..notation import ARROWS, ink, part_colour
+from ..notation import ARROWS, ink, part_colour, row_scales
 from ..syntax import base_instruction
 from .cells import describe
 
@@ -62,7 +62,7 @@ class Graphics(QObject):
         self.sparse_revision = 0
         self.last_tracks = None
         self.rows = {}
-        self.rows_engine = self.document_path = None
+        self.rows_engine = self.scales_key = self.document_path = None
         self.overview = Overview()
         self.overview_revision = 0
         self.views = {}
@@ -248,10 +248,18 @@ class Graphics(QObject):
             self.overview_revision += 1
             self.grid.setProperty("picture",f"image://score/{self.overview_revision}")
 
+    def scales(self):
+        """The scale of each row, read again when the grid changes."""
+        e = self.editor.e
+        key = e,e.grid_revision
+        if self.scales_key!=key:
+            self.row_scales, self.scales_key = row_scales(e), key
+        return self.row_scales
+
     def tile(self,pos,node):
         """A cell's notation, with its part's colour and any playhead parked on it."""
         e = self.editor.e
-        item = describe(e,pos,node,self.readers(pos) if node!=EMPTY else [])
+        item = describe(e,pos,node,self.readers(pos) if node!=EMPTY else [],self.scales().get(pos[1]))
         passage = self.passage(pos)
         item["tint"] = part_colour(passage["id"]) if passage and node!=EMPTY else ""
         if item["kind"]=="stop":
@@ -290,7 +298,7 @@ class Graphics(QObject):
         key = (e,e.w,e.h,tuple((p["id"],p["sequence"],p["instrument"],p["direction"],p["x"],p["y"],
                                  e.frames[p["sequence"]].w,e.frames[p["sequence"]].h,
                                  e.frames[p["sequence"]].x,e.frames[p["sequence"]].y) for p in parts),
-               frozenset(e.places.items()))
+               frozenset(e.places.items()),frozenset(self.scales().items()))
         tile = self.tile
         revision = e.grid_revision
         new = key!=self.grid_key
