@@ -1035,7 +1035,7 @@
     {
       "x": 0,
       "y": 8,
-      "source": "choir_pad: chord(0,voices:3,step:2,hold:1.92,voiceLead:true,pan:0.32,amp:0.026,attack:0.13,release:0.34)"
+      "source": "choir_pad: chord(0,voices:3,step:2,hold:1.92,voiceLead:true,pan:0.32,amp:0.02,attack:0.13,release:0.34,revMix:0)"
     },
     {
       "x": 0,
@@ -12982,7 +12982,7 @@
         "1": "followHarmony(\\band); turns = 1; space = 0; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:540,to:1330,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_d_major,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "4": "flow(kick_2,32)",
         "5": "flow(snare_2,32)",
         "6": "flow(hats_2,32)",
@@ -12993,7 +12993,7 @@
         "1": "followHarmony(\\band); turns = 0; space = 1; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:540,to:1330,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_f,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "9": "followHarmony(\\band); send(\\smallHall,0.24); flow(reply_line,32)",
         "4": "flow(kick_2,32)",
         "5": "flow(snare_2,32)",
@@ -13017,7 +13017,7 @@
         "1": "followHarmony(\\band); turns = -1; space = 0; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:630,to:1670,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_side_door,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "4": "flow(kick_3,32)",
         "5": "flow(snare_3,32)",
         "6": "flow(hats_3,32)",
@@ -13040,7 +13040,7 @@
         "1": "followHarmony(\\band); turns = 0; space = 0; send(\\smallHall,0.15); flow(keys_chords,32)",
         "10": "followHarmony(\\band); flow(anchor_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_d_minor,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "4": "flow(kick_undertow,32)",
         "6": "flow(hats_undertow,32)",
         "11": "gain(-5); flow(tape_undertow,32)",
@@ -13050,7 +13050,7 @@
         "0": "flow(chords_e,32)",
         "1": "followHarmony(\\band); turns = 0; space = 1; send(\\smallHall,0.15); flow(keys_chords,32)",
         "10": "followHarmony(\\band); flow(anchor_line,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "9": "followHarmony(\\band); send(\\smallHall,0.24); flow(reply_line,32)"
       },
       "Glass choir": {
@@ -13058,7 +13058,7 @@
         "1": "followHarmony(\\band); turns = -1; space = 1; send(\\smallHall,0.15); flow(keys_chords,32)",
         "10": "followHarmony(\\band); flow(anchor_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_e_flat,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)"
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)"
       },
       "Rip current": {
         "0": "flow(chords_d_minor,32)",
@@ -13088,7 +13088,7 @@
         "1": "followHarmony(\\band); turns = 0; space = 0; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:720,to:2010,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_e,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "4": "flow(kick_4,32)",
         "5": "flow(snare_4,32)",
         "6": "flow(hats_4,32)",
@@ -13099,7 +13099,7 @@
         "1": "followHarmony(\\band); turns = -1; space = 1; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:720,to:2010,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_e_flat,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "9": "followHarmony(\\band); send(\\smallHall,0.24); flow(reply_line,32)",
         "4": "flow(kick_4,32)",
         "5": "flow(snare_4,32)",
@@ -13111,7 +13111,7 @@
         "1": "followHarmony(\\band); turns = 1; space = 1; send(\\smallHall,0.15); flow(keys_chords,32)",
         "3": "followHarmony(\\band); ramp(\\cutoff,from:720,to:2010,beats:32); flow(reed_line,32)",
         "2": "send(\\smallHall,0.24); flow(melody_d_major,32)",
-        "8": "followHarmony(\\band); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); send(\\smallHall,0.35); flow(choir_pad,32)",
         "9": "followHarmony(\\band); send(\\smallHall,0.24); flow(reply_line,32)",
         "4": "flow(kick_4,32)",
         "5": "flow(snare_4,32)",
@@ -13124,7 +13124,7 @@
         "1": "followHarmony(\\band); turns = 0; space = 0; send(\\smallHall,0.15); gain(to:-24,beats:32); flow(keys_chords,32)",
         "10": "followHarmony(\\band); gain(to:-24,beats:32); flow(anchor_line,32)",
         "2": "send(\\smallHall,0.24); gain(to:-24,beats:32); flow(melody_sparse,32)",
-        "8": "followHarmony(\\band); gain(to:-24,beats:32); flow(choir_pad,32)",
+        "8": "followHarmony(\\band); gain(to:-24,beats:32); send(\\smallHall,0.35); flow(choir_pad,32)",
         "11": "gain(-5); flow(tape_afterglow,32)"
       }
     },
