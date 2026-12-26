@@ -38,6 +38,7 @@ class FakeScsynth:
         self.silent = False  # Stop answering, as a crashed or unplugged server would.
         self.refuse = {}  # address -> reason, answered with /fail
         self.keep_released = False  # Released voices never end, as with a missing doneAction.
+        self.load = 0.0, 0.0  # Average and peak percent reported by /status.
         self.lock = threading.Lock()
         self.running = True
         self.thread = threading.Thread(target=self.serve, daemon=True)
@@ -69,7 +70,7 @@ class FakeScsynth:
         if address in self.refuse:
             return [message("/fail", address, self.refuse[address])]
         if address == "/status":
-            return [message("/status.reply", 1, 0, len(self.nodes), 1, 0, 0.0, 0.0, float(RATE), float(RATE))]
+            return [message("/status.reply", 1, 0, len(self.nodes), 1, 0, *self.load, float(RATE), float(RATE))]
         if address == "/notify":
             return [message("/done", "/notify", self.client, self.logins)]
         if address in ("/d_recv", "/d_load", "/b_alloc", "/b_free"):

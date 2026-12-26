@@ -47,7 +47,7 @@ def check_synth_timing(root):
 
 def check_held_gain(root):
     banks = standard_banks(EXAMPLES)
-    for family, name, voice_params in (("Galdr", "galdrFuneralOrgan", ""),
+    for family, name, voice_params in (("Galdr", "galdrFuneralOrgan", ",revMix:0,delayMix:0"),
                                        ("GutterSynth", "gutterBody", ",contact:1"),
                                        ("GutterSynth", "gutterSynth", "")):
         project = dict(version=1, tempo=120, grid=dict(width=4, height=1),
@@ -69,12 +69,37 @@ def check_held_gain(root):
         print(name, "held gain ramp verified")
 
 
+def check_room_after_fade(root):
+    """A faded Galdr note leaves its reverb to die away; gain silences both."""
+    project = dict(version=1, tempo=120, grid=dict(width=4, height=1),
+                   bindings=[standard_banks(EXAMPLES)["Galdr"]["galdrFuneralOrgan"]])
+
+    def levels(action):
+        instructions = ["emit(55,hold:8,amp:0.25)", "wait(1/2)", action, "wait(8)"]
+        project["cells"] = [dict(x=i, y=0, source=c) for i, c in enumerate(instructions)]
+        x = array("h", samples(export_wav(project, EXAMPLES, root / "room.wav", 0, 8, tail=0)))
+
+        def rms(start, end):
+            part = x[2 * round(start * 48000):2 * round(end * 48000)]
+            return (sum(v * v for v in part) / len(part)) ** 0.5
+        # Before the fade, just after it, then one, two and three seconds in.
+        return [rms(*r) for r in ((0.1, 0.25), (0.33, 0.48), (1, 1.2), (2, 2.2), (3, 3.2))]
+
+    note, *ringing = levels(r"ramp(\amp,from:0.25,to:0,beats:1/8)")
+    assert note / 2 > ringing[0] > 32, (note, ringing)
+    assert all(a > b * 1.4 for a, b in zip(ringing, ringing[1:])), ringing
+    note, *silent = levels("gain(to:-90,beats:1/8)")
+    assert note > 32 and max(silent) <= 1, (note, silent)
+    print("Galdr reverb rings on after an amp fade and gain silences it")
+
+
 def main():
     project = load(EXAMPLES / "overlap.json").project
     with tempfile.TemporaryDirectory() as d:
         root = Path(d)
         check_synth_timing(root)
         check_held_gain(root)
+        check_room_after_fade(root)
         full = root / "full.wav"
         clip = root / "clip.wav"
         export_wav(project, EXAMPLES, full, 0, 2, F(1, 4))

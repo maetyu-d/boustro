@@ -117,6 +117,35 @@ class Connection(unittest.TestCase):
         self.assertNotIn(node, s.live)
         self.assertEqual(len(s.notices), 1)
 
+    def test_an_overload_is_reported_once_and_names_the_heaviest_instrument(self):
+        with patch.object(server, "PING_SECONDS", 0.02):
+            s, _, _ = self.play_first_note()
+            self.fake.load = 41.0, 64.0
+            self.assertTrue(wait(lambda: (s.poll(), s.load == (41.0, 64.0))[1]))
+            self.assertEqual((s.notices, s.overloaded_at), ([], None))
+            s.sounding = {1: "glass", 2: "glass", 3: "tick", 4: "tick", 5: "tick"}
+            s.graph_sizes = {"glass": 40000, "tick": 900}
+            self.fake.load = 72.0, 161.0
+            self.assertTrue(wait(lambda: (s.poll(), s.notices)[1]))
+            for _ in range(10):  # Still overloaded: the meter shows it, without repeating the message.
+                time.sleep(0.02)
+                s.poll()
+        self.assertEqual(s.notices, ["Sound overloaded at 161%, so it may break up · heaviest: glass, 2 voices"])
+
+    def test_a_later_overload_is_reported_again(self):
+        s = self.connect()
+        for now, peak in ((100, 130), (105, 110), (110, 60), (114, 101), (130, 140)):
+            s.note_load(50.0, float(peak), now)
+        self.assertEqual([n.split(",")[0] for n in s.notices],
+                         ["Sound overloaded at 130%", "Sound overloaded at 140%"])
+
+    def test_a_finished_voice_no_longer_counts_towards_the_load(self):
+        s, _, _ = self.play_first_note()
+        self.assertEqual(s.heaviest(), ("glass", 1))
+        s.send(server.message("/n_free", next(iter(s.live))))
+        self.assertTrue(wait(lambda: (s.poll(), not s.live)[1]))
+        self.assertIsNone(s.heaviest())
+
     def test_a_server_that_stops_answering_is_noticed(self):
         with patch.object(server, "PING_SECONDS", 0.02), patch.object(server, "LOST_SECONDS", 0.15):
             s = self.connect()

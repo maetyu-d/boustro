@@ -26,7 +26,9 @@ note(72, instrument: \galdrIronBell, step: 2, hold: 1, fmAmt: 0.68)
 
 One SynthDef instance plays one gated note. boustro supplies chords, arpeggio notes and tuning. The three arp patches have timed example phrases in the browser. Standalone SuperCollider can retune a held node with `freq` and `glide`. Use `bend` in semitones and `pressure` for note expression.
 
-The native UGens implement Galdr’s PolyBLEP oscillators, unison, hard sync, oscillator FM, mipmapped wavetables and Blizzard grains. The SynthDef implements the filters, three envelopes, eight modulation slots and effects. Each note has its own LFOs, Blizzard envelope and effects. Overlapping notes therefore interact differently from Galdr’s shared post-mix chain. The nonlinear stages run at server rate. Chorus and octave shimmer use SuperCollider delay and pitch-shift units. boustro frees quiet effect tails after note release and caps long tails at 12 seconds.
+The native UGens implement Galdr’s PolyBLEP oscillators, unison, hard sync, oscillator FM, mipmapped wavetables and Blizzard grains. The SynthDef implements the filters, three envelopes, eight modulation slots and effects. Each note has its own LFOs, Blizzard envelope, distortion and chorus. The nonlinear stages run at server rate. Chorus and octave shimmer use SuperCollider delay and pitch-shift units.
+
+The echo and cavern reverb are shared, as in Galdr. boustro starts one room for each part and instrument that needs it, after the part’s voices and before its gain and sends. Each note brings its own `delayMix` and `revMix` amounts. The other echo and reverb settings belong to the room, so the latest note’s values apply to the whole part. A voice ends with its release and the room carries the tail. Fading a held note with `ramp(\amp, to: 0)` silences the note, and the echo and reverb already in the room die away after it. To silence the room as well, fade the part with `gain(-90, beats: 1/8)`. With `delayMix: 0` and `revMix: 0` a part starts no room. A project that carries an older compiled copy of a voice keeps a separate reverb for each note.
 
 ## Standalone SuperCollider
 
@@ -37,6 +39,8 @@ x = Synth(\galdrFrozenChoir, [\freq, 220, \amp, 0.12, \vowel, 0.4]);
 x.set(\vowel, 0.75);
 x.set(\gate, 0);
 ```
+
+Played this way a voice is dry. To add the echo and reverb, load `boustro/dsp/boustroGaldrRoom.scsyndef`, start that synth after the voices, and give both the same private audio buses as `boustroEchoBus` (stereo) and `boustroRoomBus` (mono).
 
 Evaluate `voices.scd` in place to regenerate the definitions. It reads `presets.scd` and the shared boustro gain-ramp function in `../../ramp_level.scd`. The repository includes the language classes in `examples/synthdefs/collections/classes/Galdr.sc`, the arm64 server plugin in `packaging/macos/voice-plugins/Galdr.scx` and the native sources in this bank’s `native` directory. The repository’s `scripts/build_voice_plugins.py` builds the plugin using the SuperCollider headers.
 

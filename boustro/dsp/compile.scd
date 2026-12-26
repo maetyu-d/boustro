@@ -153,5 +153,40 @@ SynthDef(\boustroAlign, { |prior|
         FreeSelf.kr(TDelay.kr(T2K.kr(stop), frames * SampleDur.ir + 0.015));
     }).writeDefFile(dir);
 };
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Echo and cavern reverb adapted from Galdr by Andrea De Murtas. One instance
+// serves every note of an instrument on a part, so voices can end with their notes.
+SynthDef(\boustroGaldrRoom, { |out=0, boustroEchoBus, boustroRoomBus, pan=0, bpm=120|
+    var blend = { |a,b,m| a + ((b-a) * m.clip(0,1)) };
+    var echoIn = In.ar(boustroEchoBus, 2), roomIn = In.ar(boustroRoomBus, 1);
+    var beats = [8,4,2,1,0.5,1/3,0.25,1/6,0.125] * (60/bpm.clip(20,999));
+    var revMix = \revMix.kr(0.25).clip(0,1);
+    var delayTime = Select.kr(\delaySync.kr(0).clip(0,9), [\delayTime.kr(0.45)] ++ beats).clip(0.02,2);
+    var decayTime = 0.4*(40**\revSize.kr(0.8).clip(0,1));
+    var pre = \revPre.kr(0.02).clip(0,0.25), width = \revWidth.kr(1).clip(0,1);
+    var damp = 12000*((1/12)**\revDamp.kr(0.3).clip(0,1));
+    var feedback = LocalIn.ar(10), echoes = feedback.keep(2), room = feedback.copyRange(2,9);
+    var lines, wet, input, diffused;
+    // Local feedback is one server block old. Subtract it from each tap length.
+    lines = Array.fill(2, { |i|
+        DelayC.ar(echoIn[i]+(echoes[i]*\delayFb.kr(0.4).clip(0,0.95)), 2,
+            (delayTime.lag(0.05)-ControlDur.ir).max(SampleDur.ir))
+    });
+    wet = [room[0]-room[2]+room[4]-room[6], room[1]-room[3]+room[5]-room[7]]*0.35;
+    // Voices send placed echoes. Undo that placement's centre gain for the tank.
+    input = DelayC.ar(roomIn+(Mix(echoes)*0.5*2.sqrt*revMix), 0.25, pre.lag(0.05));
+    diffused = [142,379,613].inject(input, { |x,samples|
+        var sec = samples/44100;
+        AllpassN.ar(x, sec, sec, sec*6.907755/(0.68.log.neg))
+    });
+    diffused = diffused+(PitchShift.ar(Mix(wet)*0.5, 0.09, 2)*\revShimmer.kr(0).clip(0,1)*0.7);
+    LocalOut.ar(lines ++ [1237,1381,1597,1867,2053,2251,2399,2617].collect { |len,i|
+        var sec = len/44100, reflection = room[i]-(Mix(room)*0.25);
+        var v = (reflection*(0.001**(sec/decayTime)))+(diffused*[0.25,-0.25].wrapAt(i));
+        DelayN.ar(OnePole.ar(v, (-2pi*damp*SampleDur.ir).exp), sec, (sec-ControlDur.ir).max(SampleDur.ir))
+    });
+    wet = [blend.(Mix(wet)*0.5,wet[0],width), blend.(Mix(wet)*0.5,wet[1],width)];
+    Out.ar(out, LeakDC.ar((echoes*(1-(0.5*revMix))) + Balance2.ar(wet[0], wet[1], pan.clip(-1,1))));
+}).writeDefFile(dir);
 0.exit;
 )

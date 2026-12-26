@@ -2,13 +2,15 @@
 
 boustro plays a grid of instructions. Arrows route playheads, notes and waits advance their individual clocks, and instructions can rewrite other cells as the piece runs. The desktop editor and command-line player share the same interpreter. SuperCollider’s scsynth supplies the sound.
 
-[Download original boustro v0.1.18](https://github.com/maetyu-d/boustro/releases/tag/v0.1.18) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
+[Download original boustro v0.1.19](https://github.com/maetyu-d/boustro/releases/tag/v0.1.19) · [Native iPlug2 edition and releases](https://github.com/maetyu-d/boustro_native)
 
 **New to boustro?** [Learn the language from the ground up](GUIDE.md). The guide starts with one note, ends with a whole song and assumes no programming or music theory.
 
 ## Standalone macOS app
 
 Double-click **dist/boustro.app** in Finder. You can also drag it to Applications. Press **Play** to hear a one-bar count-in before the score begins. The first click is accented. Songs use their beats per bar and patterns count four beats. All three views show the count, including during silent playback. Toggle **Playback → One-bar count-in** to start immediately. Resuming mid-score skips the count-in. The app includes Python, Tcl/Tk, Qt Quick with the Metal renderer, the sound server, its standard plug-ins and the example scores. boustro opens on **First Steps**, the first of five introductory loops. Pause and resume reuse the same server. Quitting boustro closes it. **All Sound Off** (Escape in the editor) cuts playback and auditions, clears queued notes and stops the playheads. **Play** starts the authored score again after Stop, All Sound Off, or the end of a song. A private sound server also exits if its editor is force-quit. External servers keep running. For silent editing, select **Playback → Silent playback** before pressing Play.
+
+The meter beside **All Sound Off** shows how much of the available time the sound server is using, at its busiest in the last second. It turns amber from 70% and red with **Overload** at 100%, where the sound can break up. The status line then names the heaviest instrument and how many of its voices are sounding. Shorter holds, shorter releases or smaller chords for that instrument reduce the load. The meter shows a dash when nothing is playing.
 
 This local build targets Apple Silicon and uses an ad-hoc signature. Public Developer ID signing and notarization require separate release credentials.
 
@@ -120,7 +122,7 @@ Choose demo **05 Acid Circuit** for a 126 BPM 303 quartet. Each row has its own 
 | GutterSynth | 2 | Use `hold` to gate a strike or sustain a rub. Both voices support native gain ramps and sample-offset note starts. |
 | Galdr | 27 | The base synth and 26 patches follow song BPM for synced effects and modulation. Each chord tone or ratchet stroke starts its own gated voice. All support native gain ramps and sample-offset note starts. |
 
-For a three-stroke Gutter figure, try `note(48, hits:3, step:1/2, hardness:[0.3,0.6,0.9], amp:[0.10,0.06,0.08])` on a `gutterBody` playhead. To swell a Galdr chord, place `ramp(\amp, from:0, to:0.12, beats:2)` immediately before `note([48,55,63], hold:3, step:4)`. The synth renders the fade between sequencer events.
+For a three-stroke Gutter figure, try `note(48, hits:3, step:1/2, hardness:[0.3,0.6,0.9], amp:[0.10,0.06,0.08])` on a `gutterBody` playhead. To swell a Galdr chord, place `ramp(\amp, from:0, to:0.12, beats:2)` immediately before `note([48,55,63], hold:3, step:4)`. The synth renders the fade between sequencer events. If you fade a Galdr note’s `amp` to 0, its echo and reverb die away naturally. Fade the part with `gain(-90, beats: 1/8)` to silence them too.
 
 All 42 examples use the standard Acid, GutterSynth and Galdr instruments. **Full pieces** includes **Slip Casting**, **The Kite String** and **Rooms Left Lit** with new parts voiced for these banks. A portable project carries its own compiled voices. Additional definitions can be opened with **Instruments → Import SynthDefs…**.
 

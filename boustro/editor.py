@@ -31,6 +31,7 @@ from .material import transformed
 from .history import EditHistory
 from .places import addresses, check_rename, count, followed, marked, mentions, names_in, pasted, rewritten
 from .syntax import base_instruction, bind
+from .load_meter import LoadMeter
 from .panels import CodeBox, Panel
 from .layout import GridLayout, INSPECTOR_WIDTH
 from .flow_view import audible_flows, draw_flows, flow_cells, flow_fill, preview_launch
@@ -284,6 +285,9 @@ class Editor:
                 width=len(label) if label != "All Sound Off" else 10,
                 command=lambda f=fn: self.guard(f),
             ).pack(side="left")
+        ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=9)
+        self.load_meter = LoadMeter(bar)
+        self.load_meter.pack(side="left")
         ttk.Label(bar, textvariable=self.beat, font=("Helvetica Neue", -13, "bold"), anchor="e", width=1).pack(side="right", padx=8, fill="x", expand=True)
         ttk.Separator(root).pack(fill="x")
         # Reserve the status line before the expanding notebook claims the window.
@@ -1996,6 +2000,7 @@ class Editor:
                     self.message.set(str(exc))
             self.release_exited_audio()
             self.t.pump()
+            self.load_meter.show(self.server if self.t.playing else None)
             if self.server and self.server.notices:
                 self.message.set(self.server.notices.pop(0))
             if self.graphics:

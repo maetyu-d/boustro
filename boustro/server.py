@@ -1,5 +1,6 @@
 """OSC wire format and a client that owns exactly one server group."""
 
+from collections import Counter
 import heapq
 from dataclasses import dataclass, replace
 from fractions import Fraction
@@ -12,7 +13,7 @@ import tempfile
 import time
 from pathlib import Path
 from .core import Spectral, SPECTRAL_MODES, ControlChange, EffectSend, EffectControl, PartGain, RampStart, mapped_pitch, Error, require
-from .instruments import bound_definitions
+from .instruments import ROOM_BUSES, bound_definitions, definition_controls
 from .vocoder import Vocoder, BANDS, window
 from .sampling import AudioTake, AudioReplay, CAPACITY_MS
 
@@ -162,6 +163,30 @@ class BusRamp:
         return ("a" if self.audio else "c") + str(self.bus)
 
 
+# Settings of the shared room. Each note brings its own; the latest one wins.
+ROOM_CONTROLS = ("bpm", "pan", "revMix", "revSize", "revPre", "revWidth", "revDamp", "revShimmer",
+                 "delaySync", "delayTime", "delayFb")
+
+
+def room_defaults(data):
+    """The wet settings of a graph that shares its echo and reverb, or None."""
+    if data is None or data[:10] != b"SCgf\x00\x00\x00\x02\x00\x01" or b"boustroRoomBus" not in data:
+        return None
+    _, params = definition_controls(data)
+    return {k: v for k, (v, _) in params.items()} if all(k in params for k in ROOM_BUSES) else None
+
+
+def is_dry(values):
+    """Whether a note can never reach the room, counting per-voice modulation of either mix."""
+    def nonzero(name):
+        return values.get(name, 0) != 0  # A mapped bus is text, and counts as wet.
+    if nonzero("revMix") or nonzero("delayMix"):
+        return False
+    return not any(nonzero(f"modAmt{i}") and nonzero(f"modSrc{i}")
+                   and (isinstance(values.get(f"modDst{i}"), str) or round(values.get(f"modDst{i}", 0)) in (13, 14))
+                   for i in range(1, 9))
+
+
 def timing_definition(definitions, name):
     data = (Path(__file__).with_name("dsp") / (name + ".scsyndef")).read_bytes()
     original = name
@@ -209,6 +234,11 @@ class VoiceCommands:
         self.sample_players = {}
         self.part_scratch = None
         self.synth_names = {}
+        self.room_defaults = {}
+        self.rooms = {}  # (head, binding) -> node, two buses and the settings in force
+        self.part_tails = {}
+        self.sounding = {}  # Live voice -> its instrument, to name the heaviest in an overload.
+        self.graph_sizes = {}
         self.timed_gates = set()
         self.render_rate = None
         self.server_rate = None
@@ -217,6 +247,11 @@ class VoiceCommands:
     def instrument_definitions(self, bindings, directory):
         definitions, self.synth_names, self.native_controls = bound_definitions(
             bindings, directory, timed_gates=self.timed_gates, audio_controls=self.audio_controls)
+        graphs = {name: room_defaults(data) for name, (_, data) in definitions.items()}
+        self.room_defaults = {k: graphs[name] for k, name in self.synth_names.items() if graphs[name]}
+        self.graph_sizes = {k: len(definitions[name][1]) for k, name in self.synth_names.items()}
+        if self.room_defaults:
+            self.room_synth = timing_definition(definitions, "boustroGaldrRoom")
         self.line_synth = timing_definition(definitions, "boustroControlLine")
         self.audio_line_synth = timing_definition(definitions, "boustroAudioLine")
         self.part_input_synth = timing_definition(definitions, "boustroPartInput")
@@ -310,7 +345,7 @@ class VoiceCommands:
 
     def finish_range(self):
         """End persistent voices at the selection edge and let written holds ring out."""
-        msgs = []
+        msgs = self.freeze_rooms()
         for _, nid, _, _, binding, head in self.releases:
             if fields := self.freeze_fields(head, binding):
                 msgs.append(message("/n_set", nid, *fields))
@@ -375,8 +410,51 @@ class VoiceCommands:
         nodes.extend(nid for _, nid, _, _, binding, head in self.releases
                      if head == e.head and binding == e.binding)
         flat = [i for pair in fields.items() for i in pair]
+        setup.extend(self.set_room((e.head, e.binding), fields))
         return setup + [message("/n_set", nid, *flat) for nid in nodes
                         if self.live is None or nid in self.live]
+
+    def set_room(self, key, fields):
+        if key not in self.rooms:
+            return []
+        node, _, _, current = self.rooms[key]
+        changed = {k: v for k, v in fields.items() if k in ROOM_CONTROLS and current.get(k) != v}
+        current.update(changed)
+        return [message("/n_set", node, *(i for pair in changed.items() for i in pair))] if changed else []
+
+    def freeze_rooms(self, heads=None):
+        """Hold a room's swept settings before their ramp buses are recycled."""
+        msgs = []
+        for (head, binding, name), ramp in self.bus_ramps.items():
+            if heads is None or head in heads:
+                msgs.extend(self.set_room((head, binding), {name: self.segment_value(ramp.segment, self.last_beat)}))
+        return msgs
+
+    def room_sends(self, head, binding, controls, msgs, retuned=False):
+        """Give a wet note the room it shares with this part's other notes on the instrument."""
+        defaults = self.room_defaults.get(binding)
+        if defaults is None:
+            return {}
+        key = head, binding
+        values = {**defaults, **controls}
+        dry = is_dry(values)
+        if key not in self.rooms:
+            if dry:
+                return {}
+            fields = {k: values[k] for k in ROOM_CONTROLS if k in values}
+            echo, room, node = self.stereo_bus(), self.stereo_bus(), self.allocate()
+            group, output = self.part_group(head, msgs), self.part_outputs.get(head)
+            # Rooms follow every voice in the part and precede its fader and sends.
+            msgs.append(message("/s_new", self.room_synth, node, 2 if output else 1, output or group,
+                                "boustroEchoBus", echo, "boustroRoomBus", room,
+                                *(i for pair in fields.items() for i in pair)))
+            self.rooms[key] = node, echo, room, fields
+            self.part_tails.setdefault(head, node)
+        elif retuned or not dry:
+            # A held node keeps the settings its new pitch leaves out.
+            msgs.extend(self.set_room(key, controls if retuned else values))
+        _, echo, room, _ = self.rooms[key]
+        return {"boustroEchoBus": echo, "boustroRoomBus": room}
 
     def part_group(self, head, msgs):
         if head not in self.part_groups:
@@ -641,6 +719,7 @@ class VoiceCommands:
                     )
                     del self.persistent[key]
             self.native_ramps = {k: v for k, v in self.native_ramps.items() if k[0] not in stopped}
+            msgs.extend(self.freeze_rooms(stopped))
             msgs.extend(self.free_bus_ramp(k) for k in list(self.bus_ramps) if k[0] in stopped)
         while self.releases and self.releases[0][0] <= beat:
             _, nid, gate, val, binding, head = heapq.heappop(self.releases)
@@ -715,6 +794,7 @@ class VoiceCommands:
                 controls[b["durationControl"]] = self.hold_timing(beat, e.hold)[0]
             if b.get("tempoControl"):
                 controls.setdefault(b["tempoControl"], float(60 / self.seconds_per_beat))
+            controls.update(self.room_sends(e.lane[0], e.binding, controls, msgs, bool(existing)))
             flat = [i for pair in controls.items() for i in pair]
             if existing:
                 msgs.append(message("/n_set", existing, *flat))
@@ -725,8 +805,9 @@ class VoiceCommands:
             nid = self.allocate()
             if self.live is not None:
                 self.live.add(nid)
+                self.sounding[nid] = e.binding
             group = self.part_group(e.lane[0], msgs) if self.synth_names else self.group
-            output = self.part_outputs.get(e.lane[0])
+            output = self.part_tails.get(e.lane[0]) or self.part_outputs.get(e.lane[0])
             msgs.append(message("/s_new", self.synth_names.get(e.binding, b["synthDef"]), nid,
                                 2 if output else 1, output or group, *flat))
             if policy == "persistent":
@@ -755,6 +836,8 @@ class VoiceCommands:
 
 MAX_VOICES = 512
 PING_SECONDS = 1.0  # How often a playing server is asked whether it is still there.
+OVERLOAD = 100.0  # Percent of the audio deadline. Beyond it the output has gaps.
+OVERLOAD_QUIET = 10.0  # Seconds without an overload before the next one is reported again.
 LOST_SECONDS = 5.0  # An unanswered question this old means the server has gone.
 STUCK_SECONDS = 120.0  # A released voice still sounding after this long is freed.
 # scsynth reports these when a message reaches a voice that has already ended, which is harmless.
@@ -779,6 +862,8 @@ class Server(VoiceCommands):
         self.process = None
         self.group = None
         self.live = set()
+        self.load = None  # Average and peak percent of the audio deadline, about once a second.
+        self.overloaded_at = None
         self.persistent = {}
         self.releases = []
         self.horizon = 0
@@ -927,8 +1012,11 @@ class Server(VoiceCommands):
         if path == "/n_end":
             self.watched.pop(args[0], None)
             self.live.discard(args[0])
+            self.sounding.pop(args[0], None)
             self.ends = (self.ends + [args[0]])[-256:]
             self.persistent = {k: v for k, v in self.persistent.items() if v != args[0]}
+        if path == "/status.reply" and self.ready and len(args) >= 7:
+            self.note_load(args[5], args[6], self.answered)
         if path == "/n_go":
             self.starts = (self.starts + [args[0]])[-256:]
         return path, args
@@ -968,6 +1056,25 @@ class Server(VoiceCommands):
             self.send(message("/status"))
         self.free_stuck(now)
 
+    def note_load(self, average, peak, now):
+        """Keep the latest load, and report an overload once until it has passed."""
+        self.load = average, peak
+        if peak < OVERLOAD:
+            return
+        fresh = self.overloaded_at is None or now - self.overloaded_at > OVERLOAD_QUIET
+        self.overloaded_at = now
+        if fresh:
+            text = f"Sound overloaded at {round(peak)}%, so it may break up"
+            if heaviest := self.heaviest():
+                binding, count = heaviest
+                text += f" · heaviest: {binding}, {count} {'voice' if count == 1 else 'voices'}"
+            self.notices.append(text)
+
+    def heaviest(self):
+        """The instrument with the most graph sounding. Its file size stands in for the cost of a voice."""
+        counts = Counter(self.sounding.values())
+        return max(counts.items(), key=lambda item: item[1] * self.graph_sizes.get(item[0], 1), default=None)
+
     def watch_release(self, nid, binding, seconds=0.0):
         if getattr(self, "ready", False):
             self.watched[nid] = (time.monotonic() + seconds + STUCK_SECONDS, binding)
@@ -981,6 +1088,7 @@ class Server(VoiceCommands):
         for nid in overdue[:256]:
             binding = self.watched.pop(nid)[1]
             self.live.discard(nid)
+            self.sounding.pop(nid, None)
             if binding not in self.stuck:
                 self.stuck.add(binding)
                 self.notices.append(
@@ -1076,6 +1184,10 @@ class Server(VoiceCommands):
         self.spectral_strips.clear()
         self.spectral_sources.clear()
         self.return_group = None
+        for _, echo, room, _ in self.rooms.values():
+            self.free_audio_buses.extend((echo, echo + 1, room, room + 1))
+        self.rooms.clear()
+        self.part_tails.clear()
         self.part_groups.clear()
         self.part_outputs.clear()
         if self.part_scratch is not None:
@@ -1088,6 +1200,7 @@ class Server(VoiceCommands):
         self.sample_prior = self.sample_group = None
         self.sample_players.clear()
         self.live.clear()
+        self.sounding.clear()
         self.watched.clear()
 
     def panic(self):

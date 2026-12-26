@@ -75,6 +75,10 @@ def definition_controls(data, *, audio_controls=None, name_offsets=None):
     return name, {k: (params[i], i in initial) for k, i in names.items()}
 
 
+# A graph with both of these sends its echo and reverb to one shared room per part.
+ROOM_BUSES = ("boustroEchoBus", "boustroRoomBus")
+
+
 def ramp_ports(params):
     """An opt-in linear segment has a destination, duration and restart trigger."""
     return {k for k in params if all(prefix + k in params and not params[prefix + k][1]
@@ -87,6 +91,7 @@ def controls(path):
               for prefix in ("boustroTo_", "boustroTime_", "t_boustroRamp_")}
     if params.get("i_boustroHold") == (-1.0, True):
         hidden.add("i_boustroHold")
+    hidden.update(k for k in ROOM_BUSES if k in params)
     return name, {k: v for k, v in params.items() if k not in hidden}
 
 
